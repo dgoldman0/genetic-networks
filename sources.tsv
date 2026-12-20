@@ -1,0 +1,16 @@
+name	role	repository	path	file
+jewish	main	genetic-network-discovery	applications/jewish/update/outputs/panel.jsonl	jewish.jsonl
+pacific	main	adna-cross-site-kinship	02_pacific/network/outputs/panel.jsonl	pacific.jsonl
+mediterranean	main	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/panel.jsonl	mediterranean.jsonl
+jewish-exploratory	alternative	genetic-network-discovery	applications/jewish/update/outputs/exploratory.jsonl	alternatives/jewish-exploratory.jsonl
+jewish-original	archive	genetic-network-discovery	applications/jewish/outputs/panel.jsonl	archive/jewish-original.jsonl
+jewish-replay	replay	genetic-network-discovery	applications/jewish/automation/outputs/panel.jsonl	archive/jewish-replay.jsonl
+pacific	context	adna-cross-site-kinship	02_pacific/network/outputs/people.tsv	context/pacific/people.tsv
+pacific	context	adna-cross-site-kinship	02_pacific/network/outputs/relationships.tsv	context/pacific/relationships.tsv
+pacific	context	adna-cross-site-kinship	02_pacific/network/outputs/map.tsv	context/pacific/map.tsv
+mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/people.tsv	context/mediterranean/people.tsv
+mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/segments.tsv	context/mediterranean/segments.tsv
+mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/pending.tsv	context/mediterranean/pending.tsv
+mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/contacts.tsv	context/mediterranean/contacts.tsv
+mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/first.tsv	context/mediterranean/first.tsv
+mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/screen_review.tsv	context/mediterranean/screen_review.tsv

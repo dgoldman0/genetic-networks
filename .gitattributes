@@ -1,0 +1,3 @@
+# Keep the original bytes, including trailing tabs for empty membership columns.
+releases/** -text
+releases/*/membership.tsv whitespace=-blank-at-eol
