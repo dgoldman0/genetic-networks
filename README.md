@@ -13,7 +13,7 @@
 | [alternatives/jewish-exploratory.jsonl](current/alternatives/jewish-exploratory.jsonl) | Shorter Jewish network segments for sensitivity analysis |
 | [archive](current/archive/) | The earlier Jewish release and its separate withheld-link replay |
 
-The [counts](current/counts.tsv) separate profiles, pairs, segments, modern entries and proposals. The [manifest](current/manifest.tsv) records each source tree revision, path, size and SHA-256. The network builder owns the portable Jewish release. An investigation in the Jewish studies repository can advance before the builder publishes a revised panel. A changed report, local database or working file alone cannot add a relationship here.
+The [counts](current/counts.tsv) separate profiles, pairs, segments, modern entries and proposals. The [manifest](current/manifest.tsv) records each source tree revision, path, size and SHA-256. The network builder supplies measured Jewish intervals and modern starting observations. The Jewish studies repository supplies the family records and review tables. Changes to a study report leave both sources intact.
 
 ## What the merged graph means
 
@@ -25,17 +25,30 @@ The individual source panels retain their own pending nominations. Use the sourc
 
 ## Look for intermediaries
 
-The [Pacific family records](current/context/pacific/pedigrees.jsonl) go with the Pacific panel. The [combined release copy](current/context/merged/pedigrees.jsonl) goes with the merged panel. Both contain the same reviewed Pacific records. The refresh checks the release, individual, assay and network membership before binding this information to the combined file. A changed Pacific panel needs matching evidence. Older releases without the optional file remain readable.
+Use the companion file for the exact panel supplied to Genetic Network Discovery.
 
-Run the following from the Genetic Network Discovery checkout, setting `COLLECTION` to the portable `current` directory. This example hides a recorded comparison between a grandmother and grandson. The result lists every eligible intermediary. Only the Pacific study contributes extra family roles and separate genome-wide leads. The other networks still supply their measured links.
+| Panel | Family evidence |
+|---|---|
+| Jewish | [Family records, screened comparisons and medieval birth ranges](current/context/jewish/pedigrees.jsonl) |
+| Jewish exploratory | [The same records bound to the shorter-segment panel](current/context/jewish/exploratory.jsonl) |
+| Pacific | [Family records, screened comparisons and birth ranges](current/context/pacific/pedigrees.jsonl) |
+| Merged | [The Jewish and Pacific records together](current/context/merged/pedigrees.jsonl) |
+
+The [Jewish comparison table](current/context/jewish/relationships.tsv) separates records, genome-wide leads, read checks and segment counts. The [eastern review](current/context/jewish/reviews.tsv) reports the status of earlier nominations. Two proposals share [one chromosome 3 test](current/context/jewish/intersection.tsv) for Qornet ed-Deir and Erfurt. That test remains open. A proposal alone creates no contact. Only measured intervals can carry a modern starting observation.
+
+Run the following from the Genetic Network Discovery checkout with `COLLECTION` set to the portable `current` directory. The first example hides a documented Erfurt sibling comparison and finds the mother through her two recorded relationships. The second hides the Pacific comparison between a grandmother and grandson. Each command needs a fresh output directory.
 
 ```sh
+python3 -B -m genetic_network.pedigrees "$COLLECTION/jewish.jsonl" \
+  --evidence "$COLLECTION/context/jewish/pedigrees.jsonl" \
+  --between I14853.AG I14898.AG --hide I14853.AG I14898.AG --out work/erfurt
+
 python3 -B -m genetic_network.pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \
   --between I24576.AG I24596.AG --hide I24576.AG I24596.AG --out work/indirect
 ```
 
-These records preserve uncertain directions and leads without adding edges to the merged graph. Model scores, simulation results and marker observations remain with the measurement study.
+The refresh checks the source digest, reviewed identities, assay and panel membership before attaching records to the merged digest. A new panel requires matching family evidence. Older releases remain verifiable. The historical studies retain the model scores, simulations and underlying observations.
 
 ## Refresh and replay
 

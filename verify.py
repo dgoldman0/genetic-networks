@@ -3,7 +3,8 @@ import argparse
 from pathlib import Path
 import sys
 
-from catalog import HERE, MERGED_ROLES, PACIFIC_ROLES, table, verify
+from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, MERGED_ROLES, PACIFIC_ROLES,
+                     table, verify)
 from schema_v1 import require
 
 
@@ -17,15 +18,31 @@ def compare(folder, tool):
     if (folder / PACIFIC_ROLES).exists():
         from genetic_network.model import decode
         from genetic_network.pedigrees.search import Layer
-        source = Panel.read(folder / "pacific.jsonl")
-        layers = []
-        for panel, name in ((source,PACIFIC_ROLES), (merged,MERGED_ROLES)):
-            rows = [decode(r) for r in (folder / name).read_text().splitlines()]
-            layers.append(Layer(panel, rows))
-        for person in source.people:
-            require(layers[0].adj[person] == layers[1].adj[person], "Changed family contacts")
-        print(f"Verified {len(layers[1].births)} Pacific ranges and "
-              f"{len(layers[1].evidence)} separate comparisons in both releases.")
+        def layer(panel, name):
+            return Layer(panel, [decode(r) for r in (folder / name).read_text().splitlines()])
+
+        combined = layer(merged, MERGED_ROLES)
+        contexts = [("pacific", PACIFIC_ROLES)]
+        if (folder / JEWISH_ROLES).exists():
+            contexts.append(("jewish", JEWISH_ROLES))
+            alt = Panel.read(folder / "alternatives/jewish-exploratory.jsonl")
+            layer(alt, EXPLORATORY_ROLES)
+        for network, name in contexts:
+            source = Panel.read(folder / (network+".jsonl"))
+            original = layer(source, name)
+            for person in source.people:
+                # A reviewed shared person may also have contacts in a different source.
+                contacts = combined.adj[person]
+                if len(merged.people[person]["networks"]) > 1:
+                    contacts = contacts & source.people.keys()
+                require(original.adj[person] == contacts, "Changed family contacts")
+            for before, after in ((original.births, combined.births),
+                                  (original.evidence, combined.evidence)):
+                for key, record in before.items():
+                    require(after[key] == dict(record, release=merged.digest,
+                            source=network + "/" + record["source"]), "Changed family record")
+            print(f"Verified {len(original.births)} {network} birth ranges and "
+                  f"{len(original.evidence)} comparisons in both releases.")
     observed = {(r.entry, r.people, r.span, r.references)
                 for r in routes(merged, {}, all_entries=True)}
     expected, starts, registered, tested = set(), set(), set(), 0

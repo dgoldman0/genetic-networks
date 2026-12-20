@@ -15,3 +15,10 @@ mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/o
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/first.tsv	context/mediterranean/first.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/screen_review.tsv	context/mediterranean/screen_review.tsv
 pacific	context	adna-cross-site-kinship	08_joint_pedigrees/outputs/evidence.jsonl	context/pacific/pedigrees.jsonl
+jewish	context	jewish-genetics	modern_placement/13_family_evidence/outputs/people.tsv	context/jewish/people.tsv
+jewish	context	jewish-genetics	modern_placement/13_family_evidence/outputs/relationships.tsv	context/jewish/relationships.tsv
+jewish	context	jewish-genetics	modern_placement/13_family_evidence/outputs/reviews.tsv	context/jewish/reviews.tsv
+jewish	context	jewish-genetics	modern_placement/13_family_evidence/outputs/intersection.tsv	context/jewish/intersection.tsv
+jewish	context	jewish-genetics	modern_placement/13_family_evidence/outputs/inputs.tsv	context/jewish/inputs.tsv
+jewish	context	jewish-genetics	modern_placement/13_family_evidence/outputs/pedigrees.jsonl	context/jewish/pedigrees.jsonl
+jewish	context	jewish-genetics	modern_placement/13_family_evidence/outputs/exploratory.jsonl	context/jewish/exploratory.jsonl

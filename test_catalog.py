@@ -5,7 +5,8 @@ import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
-from catalog import HERE, assemble, digest, parsed, publish, table, tsv, verify, collect
+from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, MERGED_ROLES, PACIFIC_ROLES,
+                     assemble, collect, digest, parsed, publish, table, tsv, verify)
 
 
 def sources(folder):
@@ -48,10 +49,65 @@ class Collection(unittest.TestCase):
         for name,panel in [("pacific",source),("merged",merged)]:
             records = [json.loads(line) for line in result[f"context/{name}/pedigrees.jsonl"].splitlines()]
             self.assertEqual({r["release"] for r in records},{panel.digest})
-            self.assertEqual({r["person"] for r in records if r["kind"]=="birth"},source.people.keys())
+            self.assertEqual({r["person"] for r in records if r["kind"]=="birth"
+                              and r["person"] in source.people},source.people.keys())
         change(self.files, "pacific.jsonl", lambda rows: rows[0].update(name="Changed"))
         with self.assertRaisesRegex(ValueError, "Outdated"):
             assemble(self.files)
+
+    def test_jewish_context(self):
+        result = assemble(self.files)
+        source = parsed(result["jewish.jsonl"])[1]
+        merged = parsed(result["merged.jsonl"])[1]
+        rows = [json.loads(line) for line in result[JEWISH_ROLES].splitlines()]
+        expected = [dict(r, release=merged.digest, source="jewish/"+r["source"]) for r in rows]
+        actual = [json.loads(line) for line in result[MERGED_ROLES].splitlines()]
+        self.assertEqual(expected,[r for r in actual if r["source"].startswith("jewish/")])
+        self.assertEqual(source.roots,{r["person"] for r in rows if r["kind"]=="birth"})
+        pairs = {(r["a"],r["b"]) for r in rows if r["kind"]=="arm"}
+        self.assertIn(("I14850.AG","I14898.AG"),pairs)
+        self.assertNotIn(("I14741.AG.TW","QED-7.SG"),pairs)
+        self.assertNotIn(("I14850.AG","I14898.AG"),{(l.a,l.b) for l in merged.links})
+
+    def test_outdated_jewish_release(self):
+        change(self.files,"jewish.jsonl",lambda rows: rows[0].update(name="Revised"))
+        with self.assertRaisesRegex(ValueError,"Outdated"):
+            assemble(self.files)
+
+    def test_distinct_alternative(self):
+        change(self.files,EXPLORATORY_ROLES,lambda rows: rows[0].update(early=0))
+        with self.assertRaisesRegex(ValueError,"Exploratory"):
+            assemble(self.files)
+
+    def test_cross_panel_contact(self):
+        def bad(rows):
+            next(r for r in rows if r.get("evidence")=="lead")["a"]="QED-7.SG"
+        for key in (JEWISH_ROLES, EXPLORATORY_ROLES):
+            change(self.files,key,bad)
+        with self.assertRaisesRegex(ValueError,"Invalid pedigree comparison"):
+            assemble(self.files)
+
+    def test_pending_and_retired(self):
+        name = "context/jewish/reviews.tsv"
+        rows = table(self.files[name])
+        next(r for r in rows if r["window"]=="W0147")["proposal"]="retired"
+        self.files[name] = tsv(rows)
+        manifest = table(self.files["manifest.tsv"])
+        next(r for r in manifest if r["file"]==name).update(
+            bytes=len(self.files[name]),sha256=digest(self.files[name]))
+        self.files["manifest.tsv"] = tsv(manifest)
+        with self.assertRaisesRegex(ValueError,"Review proposal"):
+            assemble(self.files)
+
+    def test_pacific_only_release(self):
+        before = assemble(self.files)
+        manifest = table(self.files["manifest.tsv"])
+        old = {path:data for path,data in self.files.items()
+               if not path.startswith("context/jewish/")}
+        old["manifest.tsv"] = tsv([r for r in manifest if r["file"] in old])
+        after = assemble(old)
+        self.assertEqual(before["merged.jsonl"],after["merged.jsonl"])
+        self.assertEqual(len(after[MERGED_ROLES].splitlines()),len(old[PACIFIC_ROLES].splitlines()))
 
     def test_inferred_roles_excluded(self):
         def bad(rows):
@@ -93,7 +149,8 @@ class Collection(unittest.TestCase):
             old = (root / "current").resolve()
             self.assertFalse(publish(root, ready))
             # A real source edit must change the generation without replacing the old one.
-            change(self.files, "jewish.jsonl", lambda rows: rows[0].update(name="Changed"))
+            change(self.files, "archive/jewish-original.jsonl",
+                   lambda rows: rows[0].update(name="Changed"))
             new = assemble(self.files)
             self.assertTrue(publish(root, new))
             self.assertNotEqual(old, (root / "current").resolve())

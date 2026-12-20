@@ -1,6 +1,6 @@
 """Build a portable, read-only union from committed genetic-network panels."""
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import csv
 import fcntl
 from hashlib import sha256
@@ -38,11 +38,19 @@ def git(repo, *args):
 
 
 PACIFIC_ROLES = "context/pacific/pedigrees.jsonl"
+JEWISH_ROLES = "context/jewish/pedigrees.jsonl"
+EXPLORATORY_ROLES = "context/jewish/exploratory.jsonl"
 MERGED_ROLES = "context/merged/pedigrees.jsonl"
 
 
-def rebind(data, source, merged):
+def rebind(data, source, merged, network="pacific"):
     """Carry reviewed historical context to identical profiles in this particular union."""
+    require(network in {"pacific", "jewish"}, "Unknown family context")
+    def eligible(who):
+        return (who in source.people and who not in source.reserved and who not in merged.reserved
+                and merged.people[who]["networks"] == [network]
+                and merged.people[who]["assay"] == source.people[who]["assay"])
+
     lines, births, arms = [], set(), set()
     for line in data.decode().splitlines():
         row = decode(line)
@@ -53,27 +61,85 @@ def rebind(data, source, merged):
             require(set(row) == {"person","source","release","kind","early","late","sex"} and
                     type(row["early"]) is int and type(row["late"]) is int and
                     row["early"] <= row["late"] and row["sex"] in {"?","M","F"}, "Birth range")
-            require(who not in births and who in source.people and who not in source.reserved
-                    and who not in merged.reserved and merged.people[who]["networks"] == ["pacific"]
-                    and merged.people[who]["assay"] == source.people[who]["assay"],
-                    "Review pedigree identity")
+            require(who not in births and eligible(who), "Review pedigree identity")
             births.add(who)
         else:
             require(row["kind"] == "arm" and row["evidence"] in
                     {"recorded","hold","parent_child","lead","screen_segment"}, "Unknown pedigree evidence")
             require(set(row) == {"kind","release","source","a","b","evidence","copy","markers",
-                                  "parent","detection"} and type(row["markers"]) is int and
-                    row["markers"] >= 0 and row["copy"] == "unknown" and row["detection"] is None,
-                    "Review changed Pacific observation fields")
+                                  "parent","detection"} and row["copy"] == "unknown"
+                    and row["detection"] is None, "Review changed observation fields")
+            n = row["markers"]
+            require((type(n) is int and n >= 0) or (network == "jewish" and n is None),
+                    "Invalid marker count")
             pair = tuple(sorted((row["a"], row["b"])))
-            require(pair[0] != pair[1] and pair not in arms and set(pair) <= source.people.keys(),
+            require(pair[0] != pair[1] and pair not in arms and all(map(eligible, pair)),
                     "Invalid pedigree comparison")
             require(row["parent"] == "unknown" or (row["evidence"] == "parent_child"
                     and row["parent"] in pair), "Invalid parental direction")
             arms.add(pair)
-        lines.append(encode(dict(row,release=merged.digest,source="pacific/"+row["source"]))+"\n")
-    require(births == source.people.keys() and arms, "Incomplete Pacific context")
+        lines.append(encode(dict(row,release=merged.digest,source=network+"/"+row["source"]))+"\n")
+    expected = source.people.keys() if network == "pacific" else source.roots
+    require(births == expected and arms, "Incomplete family context")
     return "".join(lines).encode()
+
+
+def jewish_context(files, source, alternative, merged, approved, pac, med):
+    """Check both release bindings and the evidence carried by each contact."""
+    rows = table(files["context/jewish/people.tsv"])
+    people = {r["id"]: r for r in rows}
+    masters = {r["master_id"]: r["id"] for r in rows}
+    require(len(masters) == len(people) == len(rows) and people.keys() == source.people.keys()
+            and source.people == alternative.people, "Jewish roster")
+    require(not masters.keys() & {r["master_id"] for r in pac.values()}, "Duplicate Pacific master ID")
+    for who, r in people.items():
+        profile = source.people[who]
+        require(r["master_id"] not in {"", "..", "NA"} and r["build"] == source.build and
+                r["root"] == str(int(profile["root"])) and all(r[k] == profile[k]
+                for k in ("site","assay","mean_ce","date","review")), "Jewish profile changed")
+        if who in med:
+            require(all(r[k] == approved[who][k] for k in ("master_id","skeletal_code")),
+                    "Review shared Jewish identity")
+    for who, r in med.items():
+        require(masters.get(r["master_id"],who) == who, "Review Mediterranean master ID")
+
+    main = [decode(line) for line in files[JEWISH_ROLES].decode().splitlines()]
+    alt = [decode(line) for line in files[EXPLORATORY_ROLES].decode().splitlines()]
+    require(alt == [dict(r, release=alternative.digest) for r in main],
+            "Exploratory evidence differs from primary context")
+    result = rebind(files[JEWISH_ROLES], source, merged, "jewish")
+    counts = [Counter(tuple(sorted((l.a,l.b))) for l in panel.links)
+              for panel in (source, alternative)]
+    arms = {}
+    for r in main:
+        if r["kind"] == "birth":
+            require(r["sex"] == people[r["person"]]["sex"], "Recorded sex changed")
+        else:
+            arms[tuple(sorted((r["a"], r["b"])))] = r
+    seen = set()
+    for r in table(files["context/jewish/relationships.tsv"]):
+        p = r["a"], r["b"]
+        require(p[0] < p[1] and p not in seen and set(p) <= people.keys(),
+                "Invalid relationship row")
+        seen.add(p)
+        require([int(r[k]) for k in ("main_segments","exploratory_segments")] ==
+                [c[p] for c in counts], "Segment counts changed")
+        if r["evidence"] in {"measured_only","time_review"}:
+            require(p not in arms, "Unreviewed family contact")
+            continue
+        arm = arms.pop(p, None)
+        markers = None if r["markers"] == "NA" else int(r["markers"])
+        require(arm and markers == arm["markers"] and all(r[k] == arm[k]
+                for k in ("evidence","parent","source")), "Jewish comparison changed")
+    require(not arms and all(c.keys() <= seen for c in counts), "Missing relationship record")
+    for panel in (source, alternative):
+        proposals = {(p.origin, p.target, *p.span.values()) for p in panel.candidates.values()}
+        for r in table(files["context/jewish/reviews.tsv"]):
+            key = (r["a"], r["b"], int(r["chrom"]), int(r["start_bp"]), int(r["end_bp"]),
+                   r["start_cm"], r["end_cm"])
+            require(r["proposal"] in {"pending","retired"} and
+                    (key in proposals) == (r["proposal"] == "pending"), "Review proposal status")
+    return result
 
 
 def specifications():
@@ -85,7 +151,7 @@ def specifications():
         for k in ("path", "file"):
             p = Path(r[k])
             require(not p.is_absolute() and ".." not in p.parts and "work" not in p.parts, r)
-            is_table = r["role"] == "context" and r["file"] != PACIFIC_ROLES
+            is_table = r["role"] == "context" and r["file"] not in {PACIFIC_ROLES, JEWISH_ROLES, EXPLORATORY_ROLES}
             require(p.suffix == (".tsv" if is_table else ".jsonl"), r)
     return specs
 
@@ -214,7 +280,7 @@ def merge(panels, approved, evidence):
 def assemble(files):
     files = dict(files)
     require(digest((HERE / "schema_v1.py").read_bytes()) == SCHEMA_DIGEST, "schema reader changed")
-    inventories, main = [], {}
+    inventories, main, alternative = [], {}, None
     for meta in table(files["manifest.tsv"]):
         data = files[meta["file"]]
         require(digest(data) == meta["sha256"] and len(data) == int(meta["bytes"]), meta["file"])
@@ -223,6 +289,8 @@ def assemble(files):
         rows, panel = parsed(data)
         name = meta["name"]
         inventories.append(counts(name, meta["role"], panel))
+        if name == "jewish-exploratory" and meta["role"] == "alternative":
+            alternative = panel
         if meta["role"] == "main":
             require(name not in main, name)
             main[name] = (meta, rows, panel)
@@ -266,6 +334,26 @@ def assemble(files):
                   "[Mediterranean family evidence](context/mediterranean/segments.tsv)", ""])
     if PACIFIC_ROLES in files:
         files[MERGED_ROLES] = rebind(files[PACIFIC_ROLES], main["pacific"][2], panel)
+    if JEWISH_ROLES in files or EXPLORATORY_ROLES in files:
+        require(alternative and PACIFIC_ROLES in files and JEWISH_ROLES in files
+                and EXPLORATORY_ROLES in files, "Incomplete family release")
+        files[MERGED_ROLES] += jewish_context(files, main["jewish"][2], alternative, panel,
+                                              approved, pac, med)
+        index.extend(["## Family searches", "",
+                      "Choose the file for the panel you search. "
+                      "[Jewish](context/jewish/pedigrees.jsonl) · "
+                      "[Jewish exploratory](context/jewish/exploratory.jsonl) · "
+                      "[Pacific](context/pacific/pedigrees.jsonl) · "
+                      "[Merged](context/merged/pedigrees.jsonl)", "",
+                      "Recorded roles and screened contacts can suggest whom to check. "
+                      "Only measured intervals support placement. The merged file carries "
+                      "the Jewish and Pacific records, including their comparison families.", "",
+                      "[Jewish evidence by pair](context/jewish/relationships.tsv) · "
+                      "[Eastern reviews](context/jewish/reviews.tsv) · "
+                      "[Shared chromosome 3 test](context/jewish/intersection.tsv) · "
+                      "[Study inputs](context/jewish/inputs.tsv)", ""])
+    elif PACIFIC_ROLES in files:
+        # Keep the original index byte-identical for offline verification of older releases.
         index.extend(["[Pacific family records](context/pacific/pedigrees.jsonl) · "
                       "[The same records for the merged panel](context/merged/pedigrees.jsonl)", "",
                       "Use the matching file with the pedigree search. It includes recorded roles, "
