@@ -37,6 +37,45 @@ def git(repo, *args):
     return subprocess.check_output(["git", "-C", repo, *args], timeout=30)
 
 
+PACIFIC_ROLES = "context/pacific/pedigrees.jsonl"
+MERGED_ROLES = "context/merged/pedigrees.jsonl"
+
+
+def rebind(data, source, merged):
+    """Carry reviewed historical context to identical profiles in this particular union."""
+    lines, births, arms = [], set(), set()
+    for line in data.decode().splitlines():
+        row = decode(line)
+        require(row["release"] == source.digest, "Outdated pedigree evidence")
+        require(isinstance(row["source"],str) and row["source"].strip(), "Missing pedigree reference")
+        if row["kind"] == "birth":
+            who = row["person"]
+            require(set(row) == {"person","source","release","kind","early","late","sex"} and
+                    type(row["early"]) is int and type(row["late"]) is int and
+                    row["early"] <= row["late"] and row["sex"] in {"?","M","F"}, "Birth range")
+            require(who not in births and who in source.people and who not in source.reserved
+                    and who not in merged.reserved and merged.people[who]["networks"] == ["pacific"]
+                    and merged.people[who]["assay"] == source.people[who]["assay"],
+                    "Review pedigree identity")
+            births.add(who)
+        else:
+            require(row["kind"] == "arm" and row["evidence"] in
+                    {"recorded","hold","parent_child","lead","screen_segment"}, "Unknown pedigree evidence")
+            require(set(row) == {"kind","release","source","a","b","evidence","copy","markers",
+                                  "parent","detection"} and type(row["markers"]) is int and
+                    row["markers"] >= 0 and row["copy"] == "unknown" and row["detection"] is None,
+                    "Review changed Pacific observation fields")
+            pair = tuple(sorted((row["a"], row["b"])))
+            require(pair[0] != pair[1] and pair not in arms and set(pair) <= source.people.keys(),
+                    "Invalid pedigree comparison")
+            require(row["parent"] == "unknown" or (row["evidence"] == "parent_child"
+                    and row["parent"] in pair), "Invalid parental direction")
+            arms.add(pair)
+        lines.append(encode(dict(row,release=merged.digest,source="pacific/"+row["source"]))+"\n")
+    require(births == source.people.keys() and arms, "Incomplete Pacific context")
+    return "".join(lines).encode()
+
+
 def specifications():
     specs = table((HERE / "sources.tsv").read_bytes())
     require(len({r["file"] for r in specs}) == len(specs), "duplicate destination")
@@ -46,7 +85,8 @@ def specifications():
         for k in ("path", "file"):
             p = Path(r[k])
             require(not p.is_absolute() and ".." not in p.parts and "work" not in p.parts, r)
-            require(p.suffix == (".tsv" if r["role"] == "context" else ".jsonl"), r)
+            is_table = r["role"] == "context" and r["file"] != PACIFIC_ROLES
+            require(p.suffix == (".tsv" if is_table else ".jsonl"), r)
     return specs
 
 
@@ -224,6 +264,13 @@ def assemble(files):
                   "[Pacific map offsets](context/pacific/map.tsv) · "
                   "[Mediterranean leads at the handoff](context/mediterranean/pending.tsv) · "
                   "[Mediterranean family evidence](context/mediterranean/segments.tsv)", ""])
+    if PACIFIC_ROLES in files:
+        files[MERGED_ROLES] = rebind(files[PACIFIC_ROLES], main["pacific"][2], panel)
+        index.extend(["[Pacific family records](context/pacific/pedigrees.jsonl) · "
+                      "[The same records for the merged panel](context/merged/pedigrees.jsonl)", "",
+                      "Use the matching file with the pedigree search. It includes recorded roles, "
+                      "birth ranges and separate screening leads for Pacific people only. "
+                      "Each search uses its own panel digest. Inferred histories stay in the study.", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])

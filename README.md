@@ -1,6 +1,6 @@
 # Portable genetic networks
 
-[Open the current collection](current/README.md) or [use the combined graph](current/merged.jsonl). Each JSON Lines file is a complete panel for the Genetic Network Discovery program. Copy the contents of `current/` to take a self-contained release elsewhere. The directory name is a relative link to one complete release in `releases/`. Copy the files it points to.
+[Open the current collection](current/README.md) or [use the combined graph](current/merged.jsonl). Each network file in the table is a complete panel for the Genetic Network Discovery program. Copy the contents of `current/` to take a self-contained release elsewhere. The directory name is a relative link to one complete release in `releases/`. Copy the files it points to.
 
 ## Choosing a file
 
@@ -22,6 +22,20 @@ The union keeps one person for each reviewed shared identifier. The [identity re
 Each segment keeps its original bounds. A source prefix on its reference identifies which panel supplied the evidence. The source studies differ in interval selection, map conventions and quality checks. The 4-centimorgan path rule controls the overlap carried forward by the search. It supplies no common threshold for accepting a new family relationship. The current sources have no shared person with active intervals from multiple panels. A new overlap of that kind stops publication for map and method review. The Pacific study records its chromosome offsets in [map.tsv](current/context/pacific/map.tsv).
 
 The individual source panels retain their own pending nominations. Use the source release and its own register for new work. The merged panel supports read-only navigation without reissuing the same requests. Its own digest differs from all three source releases. Local SQLite histories, raw genomes and results outside committed panels stay in their originating workspaces.
+
+## Look for intermediaries
+
+The [Pacific family records](current/context/pacific/pedigrees.jsonl) go with the Pacific panel. The [combined release copy](current/context/merged/pedigrees.jsonl) goes with the merged panel. Both contain the same reviewed Pacific records. The refresh checks the release, individual, assay and network membership before binding this information to the combined file. A changed Pacific panel needs matching evidence. Older releases without the optional file remain readable.
+
+Run the following from the Genetic Network Discovery checkout, setting `COLLECTION` to the portable `current` directory. This example hides a recorded comparison between a grandmother and grandson. The result lists every eligible intermediary. Only the Pacific study contributes extra family roles and separate genome-wide leads. The other networks still supply their measured links.
+
+```sh
+python3 -B -m genetic_network.pedigrees "$COLLECTION/merged.jsonl" \
+  --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \
+  --between I24576.AG I24596.AG --hide I24576.AG I24596.AG --out work/indirect
+```
+
+These records preserve uncertain directions and leads without adding edges to the merged graph. Model scores, simulation results and marker observations remain with the measurement study.
 
 ## Refresh and replay
 

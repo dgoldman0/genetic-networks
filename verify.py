@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 import sys
 
-from catalog import HERE, table, verify
+from catalog import HERE, MERGED_ROLES, PACIFIC_ROLES, table, verify
 from schema_v1 import require
 
 
@@ -14,6 +14,18 @@ def compare(folder, tool):
 
     verify(folder)
     merged = Panel.read(folder / "merged.jsonl")
+    if (folder / PACIFIC_ROLES).exists():
+        from genetic_network.model import decode
+        from genetic_network.pedigrees.search import Layer
+        source = Panel.read(folder / "pacific.jsonl")
+        layers = []
+        for panel, name in ((source,PACIFIC_ROLES), (merged,MERGED_ROLES)):
+            rows = [decode(r) for r in (folder / name).read_text().splitlines()]
+            layers.append(Layer(panel, rows))
+        for person in source.people:
+            require(layers[0].adj[person] == layers[1].adj[person], "Changed family contacts")
+        print(f"Verified {len(layers[1].births)} Pacific ranges and "
+              f"{len(layers[1].evidence)} separate comparisons in both releases.")
     observed = {(r.entry, r.people, r.span, r.references)
                 for r in routes(merged, {}, all_entries=True)}
     expected, starts, registered, tested = set(), set(), set(), 0

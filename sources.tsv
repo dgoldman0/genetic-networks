@@ -14,3 +14,4 @@ mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/o
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/contacts.tsv	context/mediterranean/contacts.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/first.tsv	context/mediterranean/first.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/screen_review.tsv	context/mediterranean/screen_review.tsv
+pacific	context	adna-cross-site-kinship	08_joint_pedigrees/outputs/evidence.jsonl	context/pacific/pedigrees.jsonl

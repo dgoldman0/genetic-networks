@@ -41,6 +41,25 @@ class Collection(unittest.TestCase):
                 links += [(s.a, s.b, s.span, row["name"] + "/" + s.ref) for s in panel.links]
         self.assertCountEqual(links, [(s.a, s.b, s.span, s.ref) for s in merged.links])
 
+    def test_family_context(self):
+        result = assemble(self.files)
+        source = parsed(result["pacific.jsonl"])[1]
+        merged = parsed(result["merged.jsonl"])[1]
+        for name,panel in [("pacific",source),("merged",merged)]:
+            records = [json.loads(line) for line in result[f"context/{name}/pedigrees.jsonl"].splitlines()]
+            self.assertEqual({r["release"] for r in records},{panel.digest})
+            self.assertEqual({r["person"] for r in records if r["kind"]=="birth"},source.people.keys())
+        change(self.files, "pacific.jsonl", lambda rows: rows[0].update(name="Changed"))
+        with self.assertRaisesRegex(ValueError, "Outdated"):
+            assemble(self.files)
+
+    def test_inferred_roles_excluded(self):
+        def bad(rows):
+            next(r for r in rows if r["kind"]=="arm")["evidence"]="inferred"
+        change(self.files,"context/pacific/pedigrees.jsonl",bad)
+        with self.assertRaisesRegex(ValueError,"Unknown pedigree evidence"):
+            assemble(self.files)
+
     def test_identity(self):
         self.files["identities.tsv"] = tsv(table(self.files["identities.tsv"])[1:])
         with self.assertRaisesRegex(ValueError, "Unreviewed"):
@@ -74,7 +93,7 @@ class Collection(unittest.TestCase):
             old = (root / "current").resolve()
             self.assertFalse(publish(root, ready))
             # A real source edit must change the generation without replacing the old one.
-            change(self.files, "pacific.jsonl", lambda rows: rows[0].update(name="Changed"))
+            change(self.files, "jewish.jsonl", lambda rows: rows[0].update(name="Changed"))
             new = assemble(self.files)
             self.assertTrue(publish(root, new))
             self.assertNotEqual(old, (root / "current").resolve())
