@@ -37,13 +37,15 @@ The [Bronze Age families](current/context/mediterranean/families.tsv), [Sevan ca
 
 ## Search Y and mitochondrial labels
 
-Genetic Network Discovery 0.8.0 can search [four regional panels](current/context/lineage_counts.tsv) individually or together. Of 389 historical people, 377 have an archive label in at least one system and 311 have at least one unflagged label. The archive reports 193 Y and 371 mitochondrial labels. The search can match 156 Y and 306 mitochondrial labels under the quality rule below. A person can have both.
+The [five-panel search](current/context/merged/lineages.jsonl) covers all 763 historical people. Of these, 719 have at least one reported label and 606 have at least one unflagged label. There are 389 reported Y and 682 mitochondrial labels, of which 328 and 572 respectively qualify for automatic grouping. [Combined coverage](current/context/merged/lineage_counts.tsv) counts 1,158 distinct observations, including 87 missing calls. The 1,916 modern participants have no lineage observations here.
 
-Five of the 389 also belong to the Jewish panel. The [regional mapping](current/context/merged/regional_lineages.jsonl) uses each person's reviewed identity and takes their observations once from the regional panel. This mapping covers neither the other Jewish profiles nor modern participants. The measured graph, placements and family records have independent evidence requirements.
+For the Jewish study use the [main file](current/context/jewish/lineages.jsonl) with jewish.jsonl or the [exploratory file](current/context/jewish/exploratory_lineages.jsonl) with alternatives/jewish-exploratory.jsonl. The [regional mapping](current/context/merged/regional_lineages.jsonl) remains available for searches with only the [four regional panels](current/context/lineage_counts.tsv). Five people belong to both the Jewish and regional studies. In the full search, seven repeated observations each retain two origins and count once. Only the main Jewish panel enters that search.
 
-The [public annotation extract](current/regional_annotations.tsv) preserves the automatic Y label, its alternate notation, any manual Y entry and the mitochondrial label from the [Allen Ancient DNA Resource, version 66.p1](https://doi.org/10.7910/DVN/FFIDCW). The Y labels use the archive's YFull 12.03 terminal notation. The source gives no common mitochondrial tree version. This release includes no branch trees, so a match requires identical text. A different label can represent a finer assignment on the same lineage. Neither result establishes a relationship degree, a date or a shared autosomal segment.
+The [regional](current/regional_annotations.tsv) and [Jewish](current/context/jewish/lineage_annotations.tsv) extracts preserve the automatic Y label, its alternate notation, manual Y entries and mitochondrial labels from the [Allen Ancient DNA Resource, version 66.p1](https://doi.org/10.7910/DVN/FFIDCW). The archive uses YFull 12.03 terminal notation. The six Tàrrega records use the [published supplement](https://doi.org/10.3390/genes17030358), including the authors’ downstream exclusions. The sources give no common mitochondrial tree version. These files support exact label searches. Different labels can reflect differences in resolution. A match alone establishes neither a relationship degree nor a shared autosomal segment.
 
-For automatic grouping the registry requires a reported label, an assessment of `Pass` and no archive warnings. It also sets aside Y observations with a manual annotation. This conservative rule applies even to warnings that concern other measurements. Flagged observations remain available for review. Missing calls appear as unresolved records, with Y records limited to people recorded as male. The Middle East file retains the held twin comparison even when the optional family file is omitted.
+The [family comparisons](current/context/jewish/lineage_connections.tsv) retain the original evidence for each pair. The [published Erfurt labels](current/context/jewish/erfurt_labels.tsv), [interval reviews](current/context/jewish/erfurt_reviews.tsv) and [chromosome 5 overlap](current/context/jewish/erfurt_overlap.tsv) provide context. The two chromosome 5 comparisons remain separate. None of these reviews adds a measured link or a lineage call.
+
+For automatic grouping the registry requires a reported label, a passing assessment and no archive warnings. It also sets aside Y observations with a manual annotation. This conservative rule applies even to warnings that concern other measurements. Flagged observations remain available for review. Missing calls appear as unresolved records, with Y records limited to people recorded as male. The Middle East file retains the held twin comparison even when the optional family file is omitted.
 
 Run these examples from Discovery with `COLLECTION` set to the absolute path of the copied release or the resolved `current` directory. Each command writes into a new directory.
 
@@ -54,7 +56,8 @@ python3 -B -m genetic_network.lineages "$COLLECTION/middle_east.jsonl" \
   --start I21116.AG --system mt --out work/regional-mt
 
 python3 -B -m genetic_network.lineages "$COLLECTION/merged.jsonl" \
-  "$COLLECTION/context/merged/regional_lineages.jsonl" \
+  "$COLLECTION/context/merged/lineages.jsonl" \
+  --source jewish "$COLLECTION/jewish.jsonl" "$COLLECTION/context/jewish/lineages.jsonl" \
   --source pacific "$COLLECTION/pacific.jsonl" "$COLLECTION/context/pacific/lineages.jsonl" \
   --source mediterranean "$COLLECTION/mediterranean.jsonl" "$COLLECTION/context/mediterranean/lineages.jsonl" \
   --source lake_sevan "$COLLECTION/lake_sevan.jsonl" "$COLLECTION/context/lake_sevan/lineages.jsonl" \
@@ -63,7 +66,7 @@ python3 -B -m genetic_network.lineages "$COLLECTION/merged.jsonl" \
   --start I7003.AG --system Y --out work/regional-y
 ```
 
-Read `groups.tsv` for direct label matches and `comparisons.tsv` for individual results. The second example finds two people on Soqotra with the same reported Y label, `J-M205`, as the individual at Yehud. The Yehud burial dates to 2000–1550 BCE and the Soqotra burials to 783–880 CE and 850–1100 CE. The gap exceeds two millennia even between the closest ends of the ranges. Add `--backward` to restrict the search to people whose mean dates are equal to or earlier than the starting person's.
+Read `groups.tsv` for direct label matches and `comparisons.tsv` for individual results. Among the results of the second example are two people on Soqotra with the same reported Y label, `J-M205`, as the individual at Yehud. The Yehud burial dates to 2000–1550 BCE and the Soqotra burials to 783–880 CE and 850–1100 CE. The gap exceeds two millennia even between the closest ends of the ranges. Add `--backward` to restrict the search to people whose mean dates are equal to or earlier than the starting person's.
 
 ## Look for intermediaries
 
@@ -107,8 +110,8 @@ A complete release is built in a temporary directory and verified before the cur
 |---|---|
 | `python3 -B catalog.py --check` | Compare the current files byte for byte with committed sources and the rebuilt union |
 | `python3 -B catalog.py --verify current` | Check the release offline from the saved panel inputs |
-| `python3 -B verify.py` | Use Discovery 0.8.0 to check regional lineage mappings, shared people, holds, historical starts and modern placement routes |
-| `python3 -B verify.py --all-lineages` | Replay each regional lineage search and count distinct cross-panel pairs in each system |
+| `python3 -B verify.py` | Use Discovery 0.8.0 to check all lineage mappings, shared people, holds, historical starts and modern placement routes |
+| `python3 -B verify.py --all-lineages` | Replay all 389 regional, 379 Jewish and 763 combined searches and report regional pair counts |
 | `python3 -B verify.py --annotation "$ANNOTATION"` | Reproduce the archive extract from the original public annotation file after checking its SHA-256 |
 | `python3 -B -m unittest -v` | Check source isolation, overlap safeguards, candidate exclusion, recovery after failed updates and new panel detection |
 

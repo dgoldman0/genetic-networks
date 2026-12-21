@@ -44,14 +44,14 @@ def jsonl(panel, rows):
 
 def observations(person, row):
     """Preserve archive resolution and uncertainty, with one record per system."""
-    require(row["sex"] in ("M", "F") and row["assessment"] in ("Pass", "PROVISIONAL_PASS"),
+    require(row["sex"] in ("M", "F", "U") and row["assessment"] in ("Pass", "PROVISIONAL_PASS"),
             "Review archive status for " + person)
-    require(row["sex"] == "M" or row["y"] in ("n/a (female)", ".."), "Review Y record " + person)
+    require(row["sex"] != "F" or row["y"] in ("n/a (female)", ".."), "Review Y record " + person)
     for system in ("mt", "Y"):
-        if system == "Y" and row["sex"] == "F":
+        if system == "Y" and row["sex"] != "M":
             continue
         value = row[system.lower()]
-        branch = None if value == ".." else value
+        branch = None if value in ("..", "n/a (<2x)") else value
         require(branch is None or (branch.isprintable() and branch[:1].isupper()),
                 "Unknown archive code for " + person)
         flags = []

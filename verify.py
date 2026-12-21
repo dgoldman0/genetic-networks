@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import sys
 
+import combined_lineages as full
 import regional_lineages as lineages
 from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, MERGED_ROLES, PACIFIC_ROLES,
                      table, tsv, verify)
@@ -13,7 +14,7 @@ from regional_sources import REGIONAL_ROLES
 
 
 def check_lineages(folder, merged, annotation, exhaustive):
-    from genetic_network.lineages import read, report
+    from genetic_network.lineages import read
     from genetic_network.lineages.evidence import Evidence
     from genetic_network.model import Panel
 
@@ -40,15 +41,55 @@ def check_lineages(folder, merged, annotation, exhaustive):
         raw = tsv(lineages.extract(annotation, people))
         require(raw == (folder / lineages.ARCHIVE).read_bytes(), "Archive extract mismatch")
         print(f"Reproduced {len(people)} records from the public annotation file.")
+    families = read(folder / MERGED_ROLES)
+    shared = {w for w in people if len(merged.people[w]["networks"]) > 1}
+    replay_labels("regional", merged, mappings, sources, families, combined, shared, exhaustive, owners)
+    if (folder / full.MAPPING).exists():
+        panel = Panel.read(folder / "jewish.jsonl")
+        calls = read(folder / lineages.path("jewish"))
+        main = Evidence(panel, calls)
+        alt = Panel.read(folder / "alternatives/jewish-exploratory.jsonl")
+        other = Evidence(alt, read(folder / full.BASE / "exploratory_lineages.jsonl"))
+        require(main.observations == other.observations and not (main.holds or other.holds),
+                "Changed exploratory lineage evidence")
+        if annotation is not None:
+            rows = table((folder / full.BASE / "lineage_annotations.tsv").read_bytes())
+            originals = {r["genetic_id"]: r for r in rows if r["input_id"] == lineages.ANNOTATION}
+            for r in lineages.extract(annotation, originals.keys()):
+                require(all(originals[r["genetic_id"]][k] == v for k,v in r.items()),
+                        "Jewish archive disagreement")
+            print(f"Reproduced {len(originals)} Jewish source rows from the public annotation file.")
+        replay_labels("Jewish", panel, calls, None, read(folder / JEWISH_ROLES), main, shared, exhaustive)
+        sources["jewish"] = panel, calls
+        mappings = read(folder / full.MAPPING)
+        union = Evidence(merged, mappings, sources)
+        duplicates = main.observations.keys() & expected.keys()
+        require({expected[k]["person"] for k in duplicates} == shared and
+                all((len(origins) == (2 if k in duplicates else 1)) for k, origins in union.origins.items())
+                and union.observations == (expected | main.observations) and
+                {w for w, _ in union.calls} == merged.people.keys()
+                and all(len(v) == 1 for v in union.calls.values()) and union.holds == holds,
+                "Merged lineage records, origins or holds changed")
+        replay_labels("combined", merged, mappings, sources, families, union, shared, exhaustive)
+        print(f"Verified {len(union.observations)} distinct observations and "
+              f"{len(duplicates)} duplicate exports for {len(shared)} reviewed people.")
+    print(f"Verified {len(expected)} regional lineage records for {len(people)} people "
+          f"including {len(holds)} held {'pair' if len(holds) == 1 else 'pairs'}.")
+
+
+def replay_labels(name, merged, mappings, sources, families, evidence, examples, exhaustive, owners=None):
+    from genetic_network.lineages import report
+
+    expected, holds = evidence.observations, evidence.holds
+    people = {r["person"] for r in expected.values()}
     # Search without the optional family file as well. Holds must still apply.
     for a, b in holds:
         results = report(merged, mappings, sources=sources, start=a)
         require(b not in {r["b"] for r in results["comparisons"][0]}, "Held comparison returned")
     # Check direct grouping in both systems against the source labels, including shared profiles.
-    families = read(folder / MERGED_ROLES)
     pairs = Counter()
     for person in sorted(people):
-        if not exhaustive and len(merged.people[person]["networks"]) == 1:
+        if not exhaustive and person not in examples:
             continue
         result = report(merged, mappings, sources=sources, start=person, records=families)
         labels = {(r["system"], r["branch"]) for r in expected.values()
@@ -60,16 +101,16 @@ def check_lineages(folder, merged, annotation, exhaustive):
         grouped = {(other, r["system"]) for r in result["groups"][0] for other in json.loads(r["members"])}
         require(grouped == actual == matches and not result["replicates"][0],
                 "Changed lineage search for " + person)
-        if exhaustive:
+        if exhaustive and owners:
             for other, system in actual:
                 if person < other and owners[person] != owners[other]:
                     pairs[(*sorted((owners[person], owners[other])), system)] += 1
     if exhaustive:
-        print(f"Replayed all {len(people)} regional lineage searches. Cross-panel label matches by system")
+        print(f"Replayed all {len(people)} {name} lineage searches.")
+        if pairs:
+            print("Cross-panel label matches by system")
         for (a, b, system), count in sorted(pairs.items()):
             print(f"  {a} / {b}   {system}   {count}")
-    print(f"Verified {len(expected)} regional lineage records for {len(people)} people "
-          f"including {len(holds)} held {'pair' if len(holds) == 1 else 'pairs'}.")
 
 
 def compare(folder, tool, annotation=None, exhaustive=False):
@@ -151,6 +192,6 @@ if __name__ == "__main__":
     parser.add_argument("--tool", type=Path, default=HERE.parent / "genetic-network-discovery")
     parser.add_argument("--folder", type=Path, default=HERE / "current")
     parser.add_argument("--annotation", type=Path, help="also reproduce the regional AADR v66.p1 extract")
-    parser.add_argument("--all-lineages", action="store_true", help="replay each regional lineage search")
+    parser.add_argument("--all-lineages", action="store_true", help="replay every original and combined lineage search")
     args = parser.parse_args()
     compare(args.folder.resolve(), args.tool, args.annotation, args.all_lineages)

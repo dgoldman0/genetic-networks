@@ -32,6 +32,12 @@ The four regional input manifests identify the same public AADR v66.p1 annotatio
 
 Before changing regional membership, regenerate the extract for the reviewed source IDs, check the archive digest, fields, assays, quality flags and holds, then update the extract digest with the reviewed bytes. An observation key combines the original file digest with `<genetic_id>/Y` or `<genetic_id>/mt`. Use that same key for a second export of the same observation. A separately measured result needs its own source and ID. Keep source and union digests distinct, and check the mappings with the original panels. A new lineage source needs an explicit review of its field meanings and identity rules.
 
+## Five-panel lineage integration
+
+[The five-panel builder](combined_lineages.py) checks the nine Jewish source tables against the historical roster, the public extract, both original panel digests and the two family files. The roster's `mt` field records quality. Only the separately sourced lineage table gives mitochondrial assignments. The exploratory panel has its own companion and stays outside the union.
+
+Keep the four-source mapping independently usable. Verify repeated observations against both exports and the reviewed identities. Keep both origins in Discovery and count the observation once. When testing a replacement, check both companion hashes and rerun `python3 -B verify.py --all-lineages` to compare grouped results to direct label lookups for every historical person.
+
 ## Verification Before Opening a PR
 
 Run from the repository root with Python 3.10+:

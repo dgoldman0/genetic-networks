@@ -5,6 +5,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
+import combined_lineages as full
 import regional_lineages as lineages
 from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, MERGED_ROLES, PACIFIC_ROLES,
                      assemble, collect, digest, parsed, publish, table, tsv, verify)
@@ -227,7 +228,7 @@ class Collection(unittest.TestCase):
         header, *maps = map(json.loads, result[lineages.MAPPING].splitlines())
         self.assertEqual(header, dict(kind="lineages", schema=1, release=merged.digest))
         self.assertEqual([r["network"] for r in maps], list(lineages.NETWORKS))
-        self.assertNotIn(lineages.path("jewish"), result)
+        self.assertNotIn("jewish", {r["network"] for r in maps})
         seen, keys, blocked = set(), set(), set()
         for mapping in maps:
             name = mapping["network"]
@@ -304,6 +305,8 @@ class Collection(unittest.TestCase):
         self.assertEqual(verify(old), old.name)
         result = assemble(self.files)
         prior = dict(self.files)
+        for name in full.TABLES:
+            del prior[name]
         del prior[lineages.ARCHIVE], prior[lineages.PACIFIC_INPUTS]
         prior["manifest.tsv"] = tsv([r for r in table(prior["manifest.tsv"]) if r["file"] in prior])
         for name, data in assemble(prior).items():
@@ -316,6 +319,73 @@ class Collection(unittest.TestCase):
             target.write_bytes(target.read_bytes().replace(b"middle_east", b"unreviewed"))
             with self.assertRaisesRegex(ValueError, "regional_lineages"):
                 verify(root / "current")
+
+    def test_five_panel_mapping_and_earlier_release(self):
+        old = HERE / "releases" / "d374a4414fffaf5727cf1d20e6e4c4803a7b03154c4d4bbd06e7ce6e61c167a5"
+        self.assertEqual(verify(old), old.name)
+        result = assemble(self.files)
+        prior = {k: v for k, v in self.files.items() if k not in full.TABLES}
+        prior["manifest.tsv"] = tsv([r for r in table(prior["manifest.tsv"]) if r["file"] in prior])
+        for name, data in assemble(prior).items():
+            if name not in {"README.md", "checksums.tsv", "manifest.tsv"}:
+                self.assertEqual(result[name], data, name)
+        self.assertTrue(result[full.MAPPING].startswith(result[lineages.MAPPING]))
+        mapping = json.loads(result[full.MAPPING].splitlines()[-1])
+        source, target = (parsed(result[n+".jsonl"])[1] for n in ("jewish","merged"))
+        self.assertEqual(mapping["network"], "jewish")
+        self.assertEqual(mapping["source_release"], source.digest)
+        self.assertEqual(mapping["target_release"], target.digest)
+        self.assertEqual(mapping["people"], {w:w for w in source.people})
+        self.assertEqual(mapping["source_sha256"], digest(result["membership.tsv"]))
+        reports = table(result[full.COUNTS])
+        self.assertEqual([int(reports[-1][k]) for k in
+            ("people","any_reported","any_unflagged","distinct_records","exports","held_pairs")],
+            [763,719,606,1158,1165,1])
+
+    def test_jewish_companions(self):
+        result = assemble(self.files)
+        records = []
+        for panel, (_, path) in full.BINDINGS.items():
+            header, *calls = map(json.loads, result[full.BASE + path].splitlines())
+            self.assertEqual(header["release"], parsed(result[panel])[1].digest)
+            self.assertEqual(len(calls), 578)
+            records.append(calls)
+        self.assertEqual(*records)
+        people = {r["id"]: r for r in table(result[full.BASE + "people.tsv"])}
+        for r in records[0]:
+            if r["system"] == "Y":
+                self.assertEqual(people[r["person"]]["sex"], "M")
+            self.assertNotIn(r["branch"], ("..","n/a (<2x)"))
+        archive = {(r["person"], r["system"]): r for r in records[0]}
+        self.assertTrue(archive["I14853.AG","mt"]["flags"])
+        self.assertEqual(archive["I13867.AG","mt"]["branch"], "K1a1b1a")
+        self.assertEqual(archive["ROQ4","Y"]["branch"], "G-PH1944*(xG-Y286694,G-Y107250)")
+        self.assertIsNone(archive["ROQ4","Y"]["tree"])
+        self.assertEqual(sum(r["branch"] is None for r in records[0]), 64)
+
+    def test_changed_shared_call(self):
+        self.change_table(full.BASE+"lineage_observations.tsv", lambda rows:
+                          next(r for r in rows if r["person"]=="I21116.AG").update(branch="Other"))
+        with self.assertRaisesRegex(ValueError, "Jewish observations"):
+            assemble(self.files)
+
+    def test_changed_companion_binding(self):
+        self.change_table(full.BASE+"lineage_bindings.tsv",
+                          lambda rows: rows[1].update(family="pedigrees.jsonl"))
+        with self.assertRaisesRegex(ValueError, "Outdated lineage binding"):
+            assemble(self.files)
+
+    def test_changed_family_lineage_claim(self):
+        self.change_table(full.BASE+"lineage_connections.tsv", lambda rows:
+                          rows[0].update(mt="label_only"))
+        with self.assertRaisesRegex(ValueError, "Jewish comparison disagreement"):
+            assemble(self.files)
+
+    def test_incomplete_lineage_handoff(self):
+        del self.files[full.BASE+"erfurt_labels.tsv"]
+        self.files["manifest.tsv"] = tsv([r for r in table(self.files["manifest.tsv"]) if r["file"] in self.files])
+        with self.assertRaisesRegex(ValueError, "Incomplete Jewish lineage handoff"):
+            assemble(self.files)
 
     def test_last_good_generation(self):
         with TemporaryDirectory() as d:

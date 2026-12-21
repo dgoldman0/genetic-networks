@@ -12,6 +12,7 @@ import tempfile
 import uuid
 
 import regional_lineages as lineages
+import combined_lineages as combined
 from schema_v1 import Panel, decode, encode, number, require
 from regional_sources import REGIONS, REGIONAL_ROLES, regional_rosters, check_family, check_intervals
 
@@ -205,6 +206,7 @@ def collect(parent):
     files["manifest.tsv"] = tsv(specs)
     files["identities.tsv"] = (HERE / "identities.tsv").read_bytes()
     require(lineages.PACIFIC_INPUTS in files, "Missing Pacific annotation provenance")
+    require(combined.TABLES <= files.keys(), "Missing five-panel lineage sources")
     files[lineages.ARCHIVE] = (HERE / lineages.ARCHIVE).read_bytes()
     return files
 
@@ -421,12 +423,29 @@ def assemble(files):
                       "[Middle East](context/middle_east/lineages.jsonl)", "",
                       "Use each file with its own panel in Discovery 0.8.0. For a combined search, "
                       "supply all four sources and the [regional mapping](context/merged/regional_lineages.jsonl) "
-                      "with merged.jsonl. People present only in the Jewish panel and modern participants "
-                      "have no lineage observations in this release.", "",
+                      "with merged.jsonl. People present only in the Jewish panel and modern participants " +
+                      ("are outside the four-source mapping." if combined.TABLES & files.keys() else
+                       "have no lineage observations in this release."), "",
                       "[Coverage](context/lineage_counts.tsv) distinguishes reported and unflagged labels. "
                       "The [public archive extract](regional_annotations.tsv) preserves warnings and manual Y "
                       "annotations. Only unflagged, identical labels can match. A match alone cannot establish "
                       "a family relationship or a shared autosomal segment.", ""])
+    if combined.TABLES & files.keys():
+        require(lineages.MAPPING in files, "Missing regional lineage sources")
+        combined.build(files, main["jewish"][2], alternative, panel, rosters["jewish"], approved, table, tsv)
+        index.extend(["## Five-panel lineage searches", "",
+                      "Use the [Jewish main file](context/jewish/lineages.jsonl) with jewish.jsonl "
+                      "or its [exploratory counterpart](context/jewish/exploratory_lineages.jsonl) "
+                      "with the alternative panel. For all historical people supply the four regional "
+                      "sources and the Jewish main source with the [five-source mapping](context/merged/lineages.jsonl). "
+                      "Repeated exports of one observation retain both origins and count once. "
+                      "Modern participants have no lineage records.", "",
+                      "[Combined coverage](context/merged/lineage_counts.tsv) · "
+                      "[Source records](context/jewish/lineage_inputs.tsv) · "
+                      "[Family comparisons](context/jewish/lineage_connections.tsv) · "
+                      "[Erfurt archive and publication labels](context/jewish/erfurt_labels.tsv) · "
+                      "[Reviewed intervals](context/jewish/erfurt_reviews.tsv) · "
+                      "[Chromosome 5 overlap](context/jewish/erfurt_overlap.tsv)", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])
