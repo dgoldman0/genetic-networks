@@ -35,6 +35,36 @@ The [Mediterranean panel](current/mediterranean.jsonl) preserves all 17 original
 
 The [Bronze Age families](current/context/mediterranean/families.tsv), [Sevan cases](current/context/lake_sevan/cases.tsv), [Middle East comparisons](current/context/middle_east/comparisons.tsv) and [lower-coverage Hajji Firuz comparison](current/context/middle_east/hajji_firuz.tsv) preserve leads outside the measured graph. Those tables alone cannot support a search through a shared interval.
 
+## Search Y and mitochondrial labels
+
+Genetic Network Discovery 0.8.0 can search [four regional panels](current/context/lineage_counts.tsv) individually or together. Of 389 historical people, 377 have an archive label in at least one system and 311 have at least one unflagged label. The archive reports 193 Y and 371 mitochondrial labels. The search can match 156 Y and 306 mitochondrial labels under the quality rule below. A person can have both.
+
+Five of the 389 also belong to the Jewish panel. The [regional mapping](current/context/merged/regional_lineages.jsonl) uses each person's reviewed identity and takes their observations once from the regional panel. This mapping covers neither the other Jewish profiles nor modern participants. The measured graph, placements and family records have independent evidence requirements.
+
+The [public annotation extract](current/regional_annotations.tsv) preserves the automatic Y label, its alternate notation, any manual Y entry and the mitochondrial label from the [Allen Ancient DNA Resource, version 66.p1](https://doi.org/10.7910/DVN/FFIDCW). The Y labels use the archive's YFull 12.03 terminal notation. The source gives no common mitochondrial tree version. This release includes no branch trees, so a match requires identical text. A different label can represent a finer assignment on the same lineage. Neither result establishes a relationship degree, a date or a shared autosomal segment.
+
+For automatic grouping the registry requires a reported label, an assessment of `Pass` and no archive warnings. It also sets aside Y observations with a manual annotation. This conservative rule applies even to warnings that concern other measurements. Flagged observations remain available for review. Missing calls appear as unresolved records, with Y records limited to people recorded as male. The Middle East file retains the held twin comparison even when the optional family file is omitted.
+
+Run these examples from Discovery with `COLLECTION` set to the absolute path of the copied release or the resolved `current` directory. Each command writes into a new directory.
+
+```sh
+python3 -B -m genetic_network.lineages "$COLLECTION/middle_east.jsonl" \
+  "$COLLECTION/context/middle_east/lineages.jsonl" \
+  --evidence "$COLLECTION/context/middle_east/pedigrees.jsonl" \
+  --start I21116.AG --system mt --out work/regional-mt
+
+python3 -B -m genetic_network.lineages "$COLLECTION/merged.jsonl" \
+  "$COLLECTION/context/merged/regional_lineages.jsonl" \
+  --source pacific "$COLLECTION/pacific.jsonl" "$COLLECTION/context/pacific/lineages.jsonl" \
+  --source mediterranean "$COLLECTION/mediterranean.jsonl" "$COLLECTION/context/mediterranean/lineages.jsonl" \
+  --source lake_sevan "$COLLECTION/lake_sevan.jsonl" "$COLLECTION/context/lake_sevan/lineages.jsonl" \
+  --source middle_east "$COLLECTION/middle_east.jsonl" "$COLLECTION/context/middle_east/lineages.jsonl" \
+  --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \
+  --start I7003.AG --system Y --out work/regional-y
+```
+
+Read `groups.tsv` for direct label matches and `comparisons.tsv` for individual results. The second example finds two people on Soqotra with the same reported Y label, `J-M205`, as the individual at Yehud. The Yehud burial dates to 2000–1550 BCE and the Soqotra burials to 783–880 CE and 850–1100 CE. The gap exceeds two millennia even between the closest ends of the ranges. Add `--backward` to restrict the search to people whose mean dates are equal to or earlier than the starting person's.
+
 ## Look for intermediaries
 
 Use the companion file for the exact panel supplied to Genetic Network Discovery.
@@ -77,7 +107,9 @@ A complete release is built in a temporary directory and verified before the cur
 |---|---|
 | `python3 -B catalog.py --check` | Compare the current files byte for byte with committed sources and the rebuilt union |
 | `python3 -B catalog.py --verify current` | Check the release offline from the saved panel inputs |
-| `python3 -B verify.py` | Use the original network builder to compare all historical starts and modern placement routes |
+| `python3 -B verify.py` | Use Discovery 0.8.0 to check regional lineage mappings, shared people, holds, historical starts and modern placement routes |
+| `python3 -B verify.py --all-lineages` | Replay each regional lineage search and count distinct cross-panel pairs in each system |
+| `python3 -B verify.py --annotation "$ANNOTATION"` | Reproduce the archive extract from the original public annotation file after checking its SHA-256 |
 | `python3 -B -m unittest -v` | Check source isolation, overlap safeguards, candidate exclusion, recovery after failed updates and new panel detection |
 
 The source of [schema_v1.py](schema_v1.py) is `genetic_network/model.py` at `19d26cbef83d5f78c41d077c21509c993d71fb00` of `dgoldman0/genetic-network-discovery`. The collection checks its digest. The automatic refresh reads source data without executing code from those repositories. Run `python3 -B refresh_timer.py` once on the original Linux host to install the local user timer. To stop refreshing, run `systemctl --user disable --now genetic-networks-refresh.timer`. No background service is needed on a machine using a copied release.

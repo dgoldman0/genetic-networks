@@ -9,6 +9,7 @@ jewish-exploratory	alternative	genetic-network-discovery	applications/jewish/upd
 jewish-original	archive	genetic-network-discovery	applications/jewish/outputs/panel.jsonl	archive/jewish-original.jsonl
 jewish-replay	replay	genetic-network-discovery	applications/jewish/automation/outputs/panel.jsonl	archive/jewish-replay.jsonl
 pacific	context	adna-cross-site-kinship	02_pacific/network/outputs/people.tsv	context/pacific/people.tsv
+pacific	context	adna-cross-site-kinship	02_pacific/network/outputs/inputs.tsv	context/pacific/inputs.tsv
 pacific	context	adna-cross-site-kinship	02_pacific/network/outputs/relationships.tsv	context/pacific/relationships.tsv
 pacific	context	adna-cross-site-kinship	02_pacific/network/outputs/map.tsv	context/pacific/map.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/people.tsv	context/mediterranean/original_people.tsv

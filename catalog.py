@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 import uuid
 
+import regional_lineages as lineages
 from schema_v1 import Panel, decode, encode, number, require
 from regional_sources import REGIONS, REGIONAL_ROLES, regional_rosters, check_family, check_intervals
 
@@ -203,6 +204,8 @@ def collect(parent):
         files[dest] = data
     files["manifest.tsv"] = tsv(specs)
     files["identities.tsv"] = (HERE / "identities.tsv").read_bytes()
+    require(lineages.PACIFIC_INPUTS in files, "Missing Pacific annotation provenance")
+    files[lineages.ARCHIVE] = (HERE / lineages.ARCHIVE).read_bytes()
     return files
 
 
@@ -406,6 +409,24 @@ def assemble(files):
                       "source membership. Each family record comes from one source.", "",
                       "The regional comparison and lower-coverage Hajji Firuz tables give "
                       "study results for review. Neither table adds links to the network.", ""])
+    # Earlier portable releases predate the fourth archive manifest and lineage extract.
+    if lineages.PACIFIC_INPUTS in files or lineages.ARCHIVE in files:
+        require(expanded and lineages.PACIFIC_INPUTS in files and lineages.ARCHIVE in files,
+                "Incomplete regional lineage inputs")
+        lineages.build(files, main, rosters, panel, table, tsv)
+        index.extend(["## Regional Y and mitochondrial searches", "",
+                      "[Pacific](context/pacific/lineages.jsonl) · "
+                      "[Mediterranean](context/mediterranean/lineages.jsonl) · "
+                      "[Lake Sevan](context/lake_sevan/lineages.jsonl) · "
+                      "[Middle East](context/middle_east/lineages.jsonl)", "",
+                      "Use each file with its own panel in Discovery 0.8.0. For a combined search, "
+                      "supply all four sources and the [regional mapping](context/merged/regional_lineages.jsonl) "
+                      "with merged.jsonl. People present only in the Jewish panel and modern participants "
+                      "have no lineage observations in this release.", "",
+                      "[Coverage](context/lineage_counts.tsv) distinguishes reported and unflagged labels. "
+                      "The [public archive extract](regional_annotations.tsv) preserves warnings and manual Y "
+                      "annotations. Only unflagged, identical labels can match. A match alone cannot establish "
+                      "a family relationship or a shared autosomal segment.", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])
@@ -421,6 +442,8 @@ def verify(folder, files=None):
             path = Path(row["file"])
             require(not path.is_absolute() and ".." not in path.parts, path)
             files[row["file"]] = (folder / path).read_bytes()
+        if lineages.PACIFIC_INPUTS in files:
+            files[lineages.ARCHIVE] = (folder / lineages.ARCHIVE).read_bytes()
         files = assemble(files)
     for path, expected in files.items():
         require((folder / path).read_bytes() == expected, f"Changed or incomplete file {path}")

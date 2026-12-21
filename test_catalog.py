@@ -5,6 +5,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
+import regional_lineages as lineages
 from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, MERGED_ROLES, PACIFIC_ROLES,
                      assemble, collect, digest, parsed, publish, table, tsv, verify)
 
@@ -13,6 +14,8 @@ def sources(folder):
     files = {k: (folder / k).read_bytes() for k in ("manifest.tsv", "identities.tsv")}
     for item in table(files["manifest.tsv"]):
         files[item["file"]] = (folder / item["file"]).read_bytes()
+    if lineages.PACIFIC_INPUTS in files:
+        files[lineages.ARCHIVE] = (folder / lineages.ARCHIVE).read_bytes()
     return files
 
 
@@ -217,6 +220,102 @@ class Collection(unittest.TestCase):
         change(self.files, "jewish.jsonl", bridge)
         with self.assertRaisesRegex(ValueError, "genetic maps"):
             assemble(self.files)
+
+    def test_regional_lineage_scope(self):
+        result = assemble(self.files)
+        merged = parsed(result["merged.jsonl"])[1]
+        header, *maps = map(json.loads, result[lineages.MAPPING].splitlines())
+        self.assertEqual(header, dict(kind="lineages", schema=1, release=merged.digest))
+        self.assertEqual([r["network"] for r in maps], list(lineages.NETWORKS))
+        self.assertNotIn(lineages.path("jewish"), result)
+        seen, keys, blocked = set(), set(), set()
+        for mapping in maps:
+            name = mapping["network"]
+            panel = parsed(result[name+".jsonl"])[1]
+            head, *rows = map(json.loads, result[lineages.path(name)].splitlines())
+            self.assertEqual(head["release"], panel.digest)
+            self.assertEqual(mapping["source_release"], panel.digest)
+            self.assertEqual(mapping["target_release"], merged.digest)
+            self.assertEqual(mapping["source_sha256"], digest(result["membership.tsv"]))
+            self.assertEqual(mapping["people"], {who: who for who in panel.people})
+            self.assertTrue(seen.isdisjoint(panel.people))
+            seen.update(panel.people)
+            for r in rows:
+                if r["kind"] == "hold":
+                    blocked.add((r["a"], r["b"]))
+                    continue
+                self.assertIn(r["person"], panel.people)
+                self.assertEqual(r["source_sha256"], lineages.SHA256)
+                self.assertEqual(r["method"], "archive")
+                self.assertEqual(r["support"], "reported" if r["branch"] else "uncertain")
+                self.assertNotIn(r["id"], keys)
+                keys.add(r["id"])
+        self.assertEqual(blocked, {("IRN23.TW", "IRN25.TW")})
+        self.assertEqual(seen, {k for k, v in merged.people.items() if v["networks"] != ["jewish"]})
+        self.assertTrue(seen.isdisjoint(merged.modern))
+        self.assertEqual(len(seen), 389)
+        self.assertEqual(len(keys), 587)
+        self.assertEqual({who for who in seen if "jewish" in merged.people[who]["networks"]},
+                         {r["id"] for r in table(result["identities.tsv"])})
+
+    def test_lineage_calls_and_limits(self):
+        result = assemble(self.files)
+        counts = table(result[lineages.COUNTS])
+        totals = [sum(int(r[k]) for r in counts) for k in
+                  ("people","any_reported","y_reported","mt_reported","any_unflagged",
+                   "y_unflagged","mt_unflagged","missing_calls","held_pairs")]
+        self.assertEqual(totals, [389,377,193,371,311,156,306,23,1])
+        calls = {(r["person"],r["system"]): r for name in lineages.NETWORKS
+                 for r in map(json.loads, result[lineages.path(name)].splitlines())
+                 if r["kind"] == "observation"}
+        self.assertNotIn(("QED-7.SG","Y"), calls)
+        self.assertIsNone(calls["IRN23.TW","mt"]["branch"])
+        self.assertEqual(calls["IRN23.TW","Y"]["support"], "uncertain")
+        self.assertEqual(calls["I21116.AG","Y"]["version"], "12.03")
+        self.assertEqual(calls["I21116.AG","mt"]["branch"], "R0a2")
+        self.assertIsNone(calls["I21116.AG","mt"]["tree"])
+        self.assertEqual(calls["I21116.AG","mt"]["flags"], [])
+        self.assertIn("PROVISIONAL_PASS", calls["I1293.AG","Y"]["flags"])
+        self.assertTrue(calls["I24237.AG","mt"]["flags"])
+        self.assertEqual(calls["BOE003.AG","Y"]["branch"], "J")
+        self.assertIn("J1b*", calls["BOE003.AG","Y"]["flags"][0])
+        self.assertFalse(calls["BOE003.AG","mt"]["flags"])
+
+    def test_changed_lineage_label(self):
+        self.change_table("context/pacific/people.tsv", lambda rows: rows[0].update(mt_haplo="H"))
+        with self.assertRaisesRegex(ValueError, "Archive lineage mismatch"):
+            assemble(self.files)
+
+    def test_changed_public_archive(self):
+        self.change_table(lineages.PACIFIC_INPUTS, lambda rows: rows[0].update(sha256="0"*64))
+        with self.assertRaisesRegex(ValueError, "annotation provenance"):
+            assemble(self.files)
+
+    def test_changed_lineage_extract(self):
+        self.files[lineages.ARCHIVE] += b"altered"
+        with self.assertRaisesRegex(ValueError, "annotation extract"):
+            assemble(self.files)
+        del self.files[lineages.ARCHIVE]
+        with self.assertRaisesRegex(ValueError, "Incomplete regional lineage inputs"):
+            assemble(self.files)
+
+    def test_earlier_regional_release_and_offline_integrity(self):
+        old = HERE / "releases" / "393ff1c403a9613b0b9c4381fd9216e3447b06d8bf5b285e8a927c086eada34c"
+        self.assertEqual(verify(old), old.name)
+        result = assemble(self.files)
+        prior = dict(self.files)
+        del prior[lineages.ARCHIVE], prior[lineages.PACIFIC_INPUTS]
+        prior["manifest.tsv"] = tsv([r for r in table(prior["manifest.tsv"]) if r["file"] in prior])
+        for name, data in assemble(prior).items():
+            if name not in ("checksums.tsv","README.md","manifest.tsv"):
+                self.assertEqual(result[name],data,name)
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            publish(root, result)
+            target = root / "current" / lineages.MAPPING
+            target.write_bytes(target.read_bytes().replace(b"middle_east", b"unreviewed"))
+            with self.assertRaisesRegex(ValueError, "regional_lineages"):
+                verify(root / "current")
 
     def test_last_good_generation(self):
         with TemporaryDirectory() as d:

@@ -26,6 +26,12 @@ For the five-panel collection, [regional_sources.py](regional_sources.py) select
 
 The regional file supplies birth bounds and family records for each reviewed shared person. The Jewish family file covers unshared profiles. Validate the evidence against its original panel digest and compare each retained record with the combined file after rebinding. Before incorporating another region, review the roster selection, recorded families, held pairs, starting roles, marker rules and genetic map. Preserve the verification of earlier releases.
 
+## Regional lineage evidence
+
+The four regional input manifests identify the same public AADR v66.p1 annotation file. The registry keeps a [reviewed extract](regional_annotations.tsv) of the panel members, including the Pacific quality warnings and manual Y annotations omitted from the source rosters. [The extractor](regional_lineages.py) selects people by genetic ID. Set `ANNOTATION` to the public `v66.p1_1240K.aadr.PUB.anno` and run `python3 -B verify.py --annotation "$ANNOTATION" --all-lineages` to reproduce the extract and replay the searches. The automatic refresh uses the pinned extract and never opens the full archive.
+
+Before changing regional membership, regenerate the extract for the reviewed source IDs, check the archive digest, fields, assays, quality flags and holds, then update the extract digest with the reviewed bytes. An observation key combines the original file digest with `<genetic_id>/Y` or `<genetic_id>/mt`. Use that same key for a second export of the same observation. A separately measured result needs its own source and ID. Keep source and union digests distinct, and check the mappings with the original panels. A new lineage source needs an explicit review of its field meanings and identity rules.
+
 ## Verification Before Opening a PR
 
 Run from the repository root with Python 3.10+:
