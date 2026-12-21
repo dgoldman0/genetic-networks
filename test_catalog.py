@@ -100,14 +100,91 @@ class Collection(unittest.TestCase):
             assemble(self.files)
 
     def test_pacific_only_release(self):
-        before = assemble(self.files)
-        manifest = table(self.files["manifest.tsv"])
-        old = {path:data for path,data in self.files.items()
+        # Compare the two original context formats on the same three-panel generation.
+        original = sources(HERE / "releases" /
+                           "e4fd8a025aab71c722ca1e58b4da6250d72f65a3494a14ef84dd7a6750ca1045")
+        before = assemble(original)
+        manifest = table(original["manifest.tsv"])
+        old = {path:data for path,data in original.items()
                if not path.startswith("context/jewish/")}
         old["manifest.tsv"] = tsv([r for r in manifest if r["file"] in old])
         after = assemble(old)
         self.assertEqual(before["merged.jsonl"],after["merged.jsonl"])
         self.assertEqual(len(after[MERGED_ROLES].splitlines()),len(old[PACIFIC_ROLES].splitlines()))
+
+    def test_regional_membership(self):
+        result = assemble(self.files)
+        panel = parsed(result["merged.jsonl"])[1]
+        self.assertEqual(len(panel.people),len({r["master_id"] for r in panel.people.values()}))
+        self.assertEqual({"mediterranean","jewish","pacific","lake_sevan","middle_east"},
+                         {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="main"})
+        by_id = {r["id"]:r for r in table(result["membership.tsv"])}
+        self.assertEqual(by_id["I21116.AG"],dict(id="I21116.AG",panels="jewish,middle_east",
+                         roots="middle_east", segment_or_entry_source=""))
+        self.assertEqual(by_id["QED-7.SG"]["segment_or_entry_source"],"mediterranean")
+        self.assertEqual(panel.people["I21116.AG"]["root_in"],["middle_east"])
+        self.assertEqual(panel.people["I21116.AG"]["archive_assessment"],"Pass")
+        self.assertEqual(panel.people["I21116.AG"]["review"],"none")
+        records = [json.loads(line) for line in result[MERGED_ROLES].splitlines()]
+        for name in ("mediterranean","lake_sevan","middle_east"):
+            source = self.files[f"context/{name}/pedigrees.jsonl"]
+            self.assertEqual([dict(r,release=panel.digest,source=name+"/"+r["source"])
+                              for r in map(json.loads,source.splitlines())],
+                             [r for r in records if r["source"].startswith(name+"/")])
+        self.assertEqual(sum(r.get("person")=="I21116.AG" for r in records),1)
+        self.assertTrue(any(r.get("evidence")=="hold" and r["source"].startswith("middle_east/")
+                            for r in records))
+
+    def change_table(self, name, edit):
+        rows = table(self.files[name])
+        edit(rows)
+        self.files[name] = tsv(rows)
+        manifest = table(self.files["manifest.tsv"])
+        next(r for r in manifest if r["file"]==name).update(
+            bytes=len(self.files[name]),sha256=digest(self.files[name]))
+        self.files["manifest.tsv"] = tsv(manifest)
+
+    def test_shared_specimen_conflict(self):
+        self.change_table("context/middle_east/people.tsv",
+                          lambda rows: next(r for r in rows if r["master_id"]=="I21116").update(skeletal_code="other"))
+        with self.assertRaisesRegex(ValueError,"skeletal_code"):
+            assemble(self.files)
+
+    def test_master_alias(self):
+        self.change_table("context/lake_sevan/people.tsv", lambda rows: rows[0].update(master_id="I21116"))
+        with self.assertRaisesRegex(ValueError,"master ID"):
+            assemble(self.files)
+
+    def test_shared_review_conflict(self):
+        change(self.files,"middle_east.jsonl",
+               lambda rows: next(r for r in rows if r.get("id")=="I21116.AG").update(review="Pass"))
+        with self.assertRaisesRegex(ValueError,"review"):
+            assemble(self.files)
+
+    def test_changed_sevan_map(self):
+        self.change_table("context/lake_sevan/map.tsv", lambda rows: rows[0].update(offset_cm="123"))
+        with self.assertRaisesRegex(ValueError,"Regional interval"):
+            assemble(self.files)
+
+    def test_unbound_regional_evidence(self):
+        change(self.files,"context/mediterranean/pedigrees.jsonl",
+               lambda rows: rows[0].update(release="different"))
+        with self.assertRaisesRegex(ValueError,"Outdated"):
+            assemble(self.files)
+
+    def test_changed_regional_parent(self):
+        change(self.files,"context/lake_sevan/pedigrees.jsonl",
+               lambda rows: next(r for r in rows if r.get("evidence")=="parent_child").update(
+                   parent="unknown",evidence="recorded"))
+        with self.assertRaisesRegex(ValueError,"Family evidence"):
+            assemble(self.files)
+
+    def test_missing_regional_family_context(self):
+        key = "context/middle_east/pedigrees.jsonl"
+        del self.files[key]
+        self.files["manifest.tsv"]=tsv([r for r in table(self.files["manifest.tsv"]) if r["file"]!=key])
+        with self.assertRaisesRegex(ValueError,"Incomplete regional family"):
+            assemble(self.files)
 
     def test_inferred_roles_excluded(self):
         def bad(rows):

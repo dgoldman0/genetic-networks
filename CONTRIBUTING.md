@@ -22,6 +22,10 @@ Maintenance is best-effort. Independent forks, mirrors, and standalone collectio
 - **Disjoint modern IDs:** Modern participant IDs and entry seed IDs must not collide across panels without review.
 - **Schema pin:** `catalog.py` checks `schema_v1.py` against `SCHEMA_DIGEST`; coordinate schema changes with `genetic-network-discovery` (`genetic_network/model.py`) before updating the reader here.
 
+For the five-panel collection, [regional_sources.py](regional_sources.py) selects panel members from the study rosters, checks identity across all five sources and reconstructs the regional intervals against their recorded bounds and map offsets. Duplicate master identifiers under different assay IDs require review, as does a repeated skeletal code at the same locality. These checks depend on the source metadata. The catalog has no raw genotypes with which to identify an unreported duplicate burial.
+
+The regional file supplies birth bounds and family records for each reviewed shared person. The Jewish family file covers unshared profiles. Validate the evidence against its original panel digest and compare each retained record with the combined file after rebinding. Before incorporating another region, review the roster selection, recorded families, held pairs, starting roles, marker rules and genetic map. Preserve the verification of earlier releases.
+
 ## Verification Before Opening a PR
 
 Run from the repository root with Python 3.10+:

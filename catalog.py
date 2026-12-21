@@ -12,6 +12,7 @@ import tempfile
 import uuid
 
 from schema_v1 import Panel, decode, encode, number, require
+from regional_sources import REGIONS, REGIONAL_ROLES, regional_rosters, check_family, check_intervals
 
 HERE = Path(__file__).resolve().parent
 SCHEMA_DIGEST = "0680c270b959ffd3d4cb77ac1096dd1285f406315de160e00c09784136123f96"
@@ -43,12 +44,18 @@ EXPLORATORY_ROLES = "context/jewish/exploratory.jsonl"
 MERGED_ROLES = "context/merged/pedigrees.jsonl"
 
 
-def rebind(data, source, merged, network="pacific"):
+def rebind(data, source, merged, network="pacific", roster=None):
     """Carry reviewed historical context to identical profiles in this particular union."""
-    require(network in {"pacific", "jewish"}, "Unknown family context")
+    require(network in {"pacific", "jewish"} or network in REGIONS, "Unknown family context")
+    regional = network in REGIONS
+    require(regional == (roster is not None), "Missing reviewed roster")
     def eligible(who):
+        # Only the reviewed regional source can supply evidence for a shared profile.
+        # The Jewish file stays restricted to its own unshared profiles.
         return (who in source.people and who not in source.reserved and who not in merged.reserved
-                and merged.people[who]["networks"] == [network]
+                and (merged.people[who]["networks"] == [network] or
+                     (regional and merged.people[who]["networks"] == ["jewish", network]
+                      and who in roster))
                 and merged.people[who]["assay"] == source.people[who]["assay"])
 
     lines, births, arms = [], set(), set()
@@ -62,6 +69,10 @@ def rebind(data, source, merged, network="pacific"):
                     type(row["early"]) is int and type(row["late"]) is int and
                     row["early"] <= row["late"] and row["sex"] in {"?","M","F"}, "Birth range")
             require(who not in births and eligible(who), "Review pedigree identity")
+            if regional:
+                p = roster[who]
+                require((row["early"],row["late"],row["sex"]) ==
+                        (int(p["early"])-100, int(p["late"]), p["sex"]), "Regional birth record")
             births.add(who)
         else:
             require(row["kind"] == "arm" and row["evidence"] in
@@ -79,7 +90,7 @@ def rebind(data, source, merged, network="pacific"):
                     and row["parent"] in pair), "Invalid parental direction")
             arms.add(pair)
         lines.append(encode(dict(row,release=merged.digest,source=network+"/"+row["source"]))+"\n")
-    expected = source.people.keys() if network == "pacific" else source.roots
+    expected = source.roots if network == "jewish" else source.people.keys()
     require(births == expected and arms, "Incomplete family context")
     return "".join(lines).encode()
 
@@ -151,7 +162,8 @@ def specifications():
         for k in ("path", "file"):
             p = Path(r[k])
             require(not p.is_absolute() and ".." not in p.parts and "work" not in p.parts, r)
-            is_table = r["role"] == "context" and r["file"] not in {PACIFIC_ROLES, JEWISH_ROLES, EXPLORATORY_ROLES}
+            is_table = r["role"] == "context" and r["file"] not in {
+                PACIFIC_ROLES, JEWISH_ROLES, EXPLORATORY_ROLES, *REGIONAL_ROLES.values()}
             require(p.suffix == (".tsv" if is_table else ".jsonl"), r)
     return specs
 
@@ -225,7 +237,7 @@ def validate_id(who, members, approved, evidence):
                 for x in members.values()), f"Conflicting master ID for {who}")
 
 
-def merge(panels, approved, evidence):
+def merge(panels, approved, evidence, rosters=None):
     members = defaultdict(dict)
     modern, seeds = set(), set()
     records, origins, links, provenance = [], [], [], {}
@@ -263,7 +275,11 @@ def merge(panels, approved, evidence):
         roots = sorted(k for k, v in group.items() if v["root"])
         person = dict(next(iter(group.values())), networks=sorted(group),
                       root=bool(roots), root_in=roots)
-        if len(group) > 1:
+        if rosters is not None:
+            person["master_id"] = rosters[next(iter(group))][who]["master_id"]
+            if "middle_east" in group:
+                person["archive_assessment"] = group["middle_east"]["archive_assessment"]
+        elif len(group) > 1:
             person["master_id"] = approved[who]["master_id"]
         people.append(person)
         membership.append(dict(id=who, panels=",".join(sorted(group)), roots=",".join(roots),
@@ -298,13 +314,25 @@ def assemble(files):
     rules = table(files["identities.tsv"])
     approved = {r["id"]: r for r in rules}
     require(len(approved) == len(rules), "duplicate identity review")
-    med = {r["id"]: r for r in table(files["context/mediterranean/people.tsv"])}
+    expanded = bool({"lake_sevan", "middle_east"} & main.keys() or
+                    "original" in main["mediterranean"][1][0] or set(REGIONAL_ROLES.values()) & files.keys())
+    rosters = None
+    if expanded:
+        require(JEWISH_ROLES in files and PACIFIC_ROLES in files and
+                set(REGIONAL_ROLES.values()) <= files.keys(), "Incomplete regional family release")
+        rosters = regional_rosters(files, main, approved, table)
+        med = rosters["mediterranean"]
+    else:
+        med = {r["id"]: r for r in table(files["context/mediterranean/people.tsv"])}
     pac = {r["person"]: r for r in table(files["context/pacific/people.tsv"])}
     require(med.keys() == main["mediterranean"][2].people.keys(), "Mediterranean roster")
     require(pac.keys() == main["pacific"][2].people.keys(), "Pacific roster")
     require(not {r["master_id"] for r in pac.values()} & {r["master_id"] for r in med.values()},
             "Review duplicate master IDs across studies")
-    merged, people, panel = merge(main, approved, med)
+    evidence = {who:r for name in REGIONS for who,r in rosters[name].items()} if expanded else med
+    merged, people, panel = merge(main, approved, evidence, rosters)
+    if expanded:
+        check_intervals(files, main, rosters, table)
     inventories.append(counts("merged", "union", panel))
     files["merged.jsonl"] = merged
     files["membership.tsv"] = tsv(people)
@@ -346,8 +374,9 @@ def assemble(files):
                       "[Pacific](context/pacific/pedigrees.jsonl) · "
                       "[Merged](context/merged/pedigrees.jsonl)", "",
                       "Recorded roles and screened contacts can suggest whom to check. "
-                      "Only measured intervals support placement. The merged file carries "
-                      "the Jewish and Pacific records, including their comparison families.", "",
+                      "Only measured intervals support placement. The merged file carries " +
+                      ("records from all five panels. The original Mediterranean panel is archived."
+                       if expanded else "the Jewish and Pacific records, including their comparison families."), "",
                       "[Jewish evidence by pair](context/jewish/relationships.tsv) · "
                       "[Eastern reviews](context/jewish/reviews.tsv) · "
                       "[Shared chromosome 3 test](context/jewish/intersection.tsv) · "
@@ -359,6 +388,24 @@ def assemble(files):
                       "Use the matching file with the pedigree search. It includes recorded roles, "
                       "birth ranges and separate screening leads for Pacific people only. "
                       "Each search uses its own panel digest. Inferred histories stay in the study.", ""])
+    if expanded:
+        for name, path in REGIONAL_ROLES.items():
+            source = main[name][2]
+            bound = rebind(files[path], source, panel, name, rosters[name])
+            check_family(name, files, bound, rosters[name], table)
+            files[MERGED_ROLES] += bound
+        index.extend(["## Regional records", "",
+                      "[Mediterranean families](context/mediterranean/pedigrees.jsonl) · "
+                      "[Lake Sevan families](context/lake_sevan/pedigrees.jsonl) · "
+                      "[Middle East families](context/middle_east/pedigrees.jsonl)", "",
+                      "[Lake Sevan map offsets](context/lake_sevan/map.tsv) · "
+                      "[Regional comparison](context/middle_east/mediterranean_summary.tsv) · "
+                      "[Hajji Firuz follow-up](context/middle_east/hajji_firuz.tsv)", "",
+                      "The Mediterranean and Middle East study rosters include reference samples. "
+                      "Use membership.tsv for the people in the union. A shared person retains each "
+                      "source membership. Each family record comes from one source.", "",
+                      "The regional comparison and lower-coverage Hajji Firuz tables give "
+                      "study results for review. Neither table adds links to the network.", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])

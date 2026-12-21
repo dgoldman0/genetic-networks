@@ -1,0 +1,148 @@
+"""Validate the reviewed regional panels using only portable files in this release."""
+from collections import defaultdict
+from decimal import Decimal
+from schema_v1 import Panel, decode, require
+
+REGIONS = ("mediterranean", "lake_sevan", "middle_east")
+REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in REGIONS}
+SEVAN_ROOTS = {"I15731", "I18166", "I18276", "I18483", "I19326"}
+TWINS = ("IRN23", "IRN25")
+
+
+def primary(name, r):
+    if name == "mediterranean":
+        return r["region"] == "Bronze" or r["panel"] == "1"
+    return name != "middle_east" or r["group"] == "core"
+
+
+def flags(r):
+    items = [] if r["assessment"] == "Pass" else [r["assessment"]]
+    if r["warnings"] not in ("", ".."):
+        items.append("archive warning")
+    if r["master_id"] in TWINS:
+        items.append("reported twin, mutual comparison held")
+    if r["master_id"] == "BOE001":
+        items.append("BOE002 excluded for identity review")
+    return ", ".join(items) or "none"
+
+
+def regional_rosters(files, main, approved, table):
+    require(set(main) == {"jewish", "pacific", *REGIONS}, "Review primary panel inventory")
+    rosters, masters, specimens, shared = {}, {}, {}, defaultdict(dict)
+    for name, (_, _, panel) in main.items():
+        col = {"jewish":"id", "pacific":"person"}.get(name, "genetic_id")
+        rows = [r for r in table(files[f"context/{name}/people.tsv"]) if primary(name, r)]
+        roster = {r[col]:r for r in rows}
+        require(len(rows) == len(roster) and roster.keys() == panel.people.keys(), name+" roster")
+        rosters[name] = roster
+        for who, r in roster.items():
+            p = panel.people[who]
+            key, code = r["master_id"], r["skeletal_code"]
+            require(key not in {"", "..", "NA"} and masters.setdefault(key, who)==who,
+                    "Repeated master ID "+key)
+            site = r.get("locality", r.get("site"))
+            if code not in ("", "..", "NA"):
+                specimen = (site.casefold(), code.casefold())
+                require(specimens.setdefault(specimen,who)==who, "Repeated specimen "+who)
+            shared[who][name] = r
+            if name not in REGIONS:
+                continue
+            require(code not in ("", "..", "NA") and p["master_id"]==key, "Regional identity "+who)
+            require(p["site"]==site and p["date"]==r["date"] and p["mean_ce"]==r["mean_ce"],
+                    "Regional site or date "+who)
+            require(p["assay"]==(who if name=="lake_sevan" else r["assay"]), "Regional assay "+who)
+            if name == "middle_east":
+                require(p["archive_assessment"]==r["assessment"] and p["review"]==flags(r),
+                        "Middle East review "+who)
+                root = True
+            elif name == "lake_sevan":
+                root = key in SEVAN_ROOTS
+            else:
+                root = r["root"]=="1"
+            require(p["root"]==root and not p["reserved"], "Regional starting role "+who)
+    for who, group in shared.items():
+        if len(group)<2:
+            continue
+        require(who in approved and sorted(group)==approved[who]["networks"].split(","),
+                "Unreviewed shared identifier "+who)
+        require("jewish" in group and len(group)==2 and "pacific" not in group,
+                "Review cross-panel family evidence "+who)
+        for field in ("master_id", "skeletal_code"):
+            require({r[field] for r in group.values()}=={approved[who][field]}, "Review "+field+" "+who)
+        require(len({r["sex"] for r in group.values()})==1,"Review sex "+who)
+    require(set(approved)=={k for k,v in shared.items() if len(v)>1}, "Stale identity approval")
+    return rosters
+
+
+def check_family(name, files, bound, roster, table):
+    """Verify recorded pairs and parental directions against their source tables."""
+    ids = {r["master_id"]:who for who,r in roster.items()}
+    if name == "mediterranean":
+        rows = table(files["context/mediterranean/controls.tsv"])
+        expected = {(r["a"],r["b"]):"unknown" for r in rows}
+        expected["QED-2","QED-7"] = "unknown"
+    else:
+        rows = table(files[f"context/{name}/relationships.tsv"])
+        expected = {(r["a"],r["b"]):r["parent"] for r in rows if r.get("group","core")=="core"}
+        if name == "middle_east":
+            expected[TWINS] = "hold"
+    for row in map(decode, bound.decode().splitlines()):
+        if row["kind"] != "arm":
+            continue
+        key = tuple(sorted(roster[row[k]]["master_id"] for k in ("a","b")))
+        parent = expected.pop(key, None)
+        require(parent is not None and (parent in ids or parent in ("hold","unknown","-")),
+                "Unexpected regional relationship")
+        kind = "hold" if parent=="hold" else "parent_child" if parent in ids else "recorded"
+        require(row["evidence"]==kind and row["parent"]==ids.get(parent,"unknown"), "Family evidence changed")
+    require(not expected, "Incomplete regional relationships")
+
+
+def check_intervals(files, main, rosters, table):
+    """Reconstruct regional links without converting between independent genetic maps."""
+    old = [decode(r) for r in files["archive/mediterranean-original.jsonl"].decode().splitlines()]
+    med = main["mediterranean"][1]
+    require(med[0]["original"]==Panel(old).digest and old[1:]==med[1:len(old)], "Mediterranean baseline")
+    for name in REGIONS:
+        base = "context/"+name+"/"
+        def rows(stem):
+            return table(files[base+stem+".tsv"])
+        ids = {r["master_id"]:who for who,r in rosters[name].items()}
+        expect = {}
+        if name=="lake_sevan":
+            shifts = {int(r["chrom"]):Decimal(r["offset_cm"]) for r in rows("map")}
+            require(set(shifts)==set(range(1,23)), "Missing map shift")
+            recorded = {(r["a"],r["b"]) for r in rows("relationships")}
+            for r in rows("segments"):
+                a,b = r["a"],r["b"]
+                if r["mode"]!="all" or (a,b) not in recorded:
+                    continue
+                c = int(r["chrom"])
+                x,y = (Decimal(r[k])+shifts[c] for k in ("start_cm","end_cm"))
+                if y-x>=8:
+                    ref = f"segments.tsv/{a}/{b}/all/{r['segment']}"
+                    expect[ref] = (ids[a],ids[b],[c,int(r["first_bp"]),int(r["last_bp"]),str(x),str(y)])
+        else:
+            regional = name=="middle_east"
+            stem = "main" if regional else "local"
+            relations = rows("relationships" if regional else "controls")
+            recorded = {(r["a"],r["b"]) for r in relations if r.get("group","core")=="core"}
+            leads = {(r["a"],r["b"]) for r in rows("comparisons" if regional else "families")
+                     if r[stem+"_stable_lead"]=="1"}
+            for r in rows(stem+"_windows"):
+                a,b = r["a"],r["b"]
+                if (a,b) not in recorded or (a,b) not in leads:
+                    continue
+                c,x,y = r["window"].split(":")
+                if Decimal(x)<0 or any(Decimal(r[m+"_observed"])>=Decimal(r[m+"_expected"]) for m in ("all","tv")):
+                    continue
+                require(Decimal(y)-Decimal(x)==12 and (regional or int(c)!=18), "Window or mask changed")
+                ref = f"{stem}_windows.tsv/{a}/{b}"
+                expect[ref] = (ids[a],ids[b],[int(c),int(r["start_bp"]),int(r["end_bp"]),x,y])
+        data = main[name][1]
+        if name=="mediterranean":
+            data = data[len(old):]
+        for r in data:
+            if r["kind"]=="link":
+                require(expect.pop(r["ref"],None)==(r["a"],r["b"],r["span"]), "Regional interval "+r["ref"])
+        require(not expect, "Missing regional intervals")

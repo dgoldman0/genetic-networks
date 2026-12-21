@@ -6,6 +6,7 @@ import sys
 from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, MERGED_ROLES, PACIFIC_ROLES,
                      table, verify)
 from schema_v1 import require
+from regional_sources import REGIONAL_ROLES
 
 
 def compare(folder, tool):
@@ -27,9 +28,15 @@ def compare(folder, tool):
             contexts.append(("jewish", JEWISH_ROLES))
             alt = Panel.read(folder / "alternatives/jewish-exploratory.jsonl")
             layer(alt, EXPLORATORY_ROLES)
+        contexts.extend((network,path) for network,path in REGIONAL_ROLES.items() if (folder/path).exists())
+        expected_births, expected_pairs = set(), set()
         for network, name in contexts:
             source = Panel.read(folder / (network+".jsonl"))
             original = layer(source, name)
+            require(expected_births.isdisjoint(original.births) and expected_pairs.isdisjoint(original.evidence),
+                    "Conflicting evidence owners")
+            expected_births.update(original.births)
+            expected_pairs.update(original.evidence)
             for person in source.people:
                 # A reviewed shared person may also have contacts in a different source.
                 contacts = combined.adj[person]
@@ -43,6 +50,8 @@ def compare(folder, tool):
                             source=network + "/" + record["source"]), "Changed family record")
             print(f"Verified {len(original.births)} {network} birth ranges and "
                   f"{len(original.evidence)} comparisons in both releases.")
+        require(expected_births == combined.births.keys() and expected_pairs == combined.evidence.keys(),
+                "Unexpected evidence in union")
     observed = {(r.entry, r.people, r.span, r.references)
                 for r in routes(merged, {}, all_entries=True)}
     expected, starts, registered, tested = set(), set(), set(), 0
