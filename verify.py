@@ -16,6 +16,7 @@ from regional_sources import REGIONAL_ROLES
 def check_lineages(folder, merged, annotation, exhaustive):
     from genetic_network.lineages import read
     from genetic_network.lineages.evidence import Evidence
+    from genetic_network.lineages.projection import project
     from genetic_network.model import Panel
 
     mappings = read(folder / lineages.MAPPING)
@@ -70,6 +71,9 @@ def check_lineages(folder, merged, annotation, exhaustive):
                 {w for w, _ in union.calls} == merged.people.keys()
                 and all(len(v) == 1 for v in union.calls.values()) and union.holds == holds,
                 "Merged lineage records, origins or holds changed")
+        if (folder / "context/merged/projection.jsonl").exists():
+            project(merged, union, read(folder / "context/merged/projection.jsonl"))
+            print(f"Validated {len(union.projected)} exact reference placements.")
         replay_labels("combined", merged, mappings, sources, families, union, shared, exhaustive)
         print(f"Verified {len(union.observations)} distinct observations and "
               f"{len(duplicates)} duplicate exports for {len(shared)} reviewed people.")

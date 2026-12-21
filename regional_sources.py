@@ -12,6 +12,8 @@ TWINS = ("IRN23", "IRN25")
 def primary(name, r):
     if name == "mediterranean":
         return r["region"] == "Bronze" or r["panel"] == "1"
+    if name == "lake_sevan" and "group" in r:
+        return r["group"] in ("sevan", "outside")
     return name != "middle_east" or r["group"] == "core"
 
 
@@ -56,7 +58,7 @@ def regional_rosters(files, main, approved, table):
                         "Middle East review "+who)
                 root = True
             elif name == "lake_sevan":
-                root = key in SEVAN_ROOTS
+                root = key in SEVAN_ROOTS or r.get("group") == "outside"
             else:
                 root = r["root"]=="1"
             require(p["root"]==root and not p["reserved"], "Regional starting role "+who)
@@ -84,6 +86,12 @@ def check_family(name, files, bound, roster, table):
     else:
         rows = table(files[f"context/{name}/relationships.tsv"])
         expected = {(r["a"],r["b"]):r["parent"] for r in rows if r.get("group","core")=="core"}
+        if name == "lake_sevan" and "archive/lake-sevan-original.jsonl" in files:
+            expected = {(r["a"],r["b"]): r["parent"] for r in rows
+                        if r["group"] in ("sevan","outside")}
+            between = {(r["a"],r["b"]) for r in rows if r["group"]=="between"}
+            require(between == {("I18467","R11536"),("I18470","R11675")}, "Armenian date holds")
+            expected.update({k:"hold" for k in between})
         if name == "middle_east":
             expected[TWINS] = "hold"
     for row in map(decode, bound.decode().splitlines()):
@@ -102,6 +110,11 @@ def check_intervals(files, main, rosters, table):
     """Reconstruct regional links without converting between independent genetic maps."""
     old = [decode(r) for r in files["archive/mediterranean-original.jsonl"].decode().splitlines()]
     med = main["mediterranean"][1]
+    if "archive/mediterranean-bronze.jsonl" in files:
+        bronze = [decode(r) for r in files["archive/mediterranean-bronze.jsonl"].decode().splitlines()]
+        require(med[0]["original"] == Panel(bronze).digest and med[1:len(bronze)] == bronze[1:],
+                "Mediterranean Bronze Age baseline")
+        med = bronze
     require(med[0]["original"]==Panel(old).digest and old[1:]==med[1:len(old)], "Mediterranean baseline")
     for name in REGIONS:
         base = "context/"+name+"/"
@@ -112,16 +125,29 @@ def check_intervals(files, main, rosters, table):
         if name=="lake_sevan":
             shifts = {int(r["chrom"]):Decimal(r["offset_cm"]) for r in rows("map")}
             require(set(shifts)==set(range(1,23)), "Missing map shift")
-            recorded = {(r["a"],r["b"]) for r in rows("relationships")}
-            for r in rows("segments"):
-                a,b = r["a"],r["b"]
-                if r["mode"]!="all" or (a,b) not in recorded:
-                    continue
-                c = int(r["chrom"])
-                x,y = (Decimal(r[k])+shifts[c] for k in ("start_cm","end_cm"))
-                if y-x>=8:
-                    ref = f"segments.tsv/{a}/{b}/all/{r['segment']}"
-                    expect[ref] = (ids[a],ids[b],[c,int(r["first_bp"]),int(r["last_bp"]),str(x),str(y)])
+            records = rows("relationships")
+            sections = [("segments", {(r["a"], r["b"]) for r in records
+                                      if r.get("group","sevan") == "sevan"})]
+            if "archive/lake-sevan-original.jsonl" in files:
+                require(rows("map") == rows("measurements/map"), "Regional interval map changed")
+                added = {(r["a"], r["b"]) for r in records if r["group"] == "outside"}
+                decisions = [r for r in rows("review") if r["fit"] == "main" and r["action"] == "add"]
+                require(len(decisions) == len(added) == 5 and
+                        {(r["a"], r["b"]) for r in decisions if r["stable_lead"] == "1"
+                         and r["status"] == "scored" and r["group"] == "outside"} == added,
+                        "Armenian interval decisions")
+                sections.append(("measurements/segments", added))
+            for stem, recorded in sections:
+                for r in rows(stem):
+                    a,b = r["a"],r["b"]
+                    if r["mode"]!="all" or (a,b) not in recorded:
+                        continue
+                    c = int(r["chrom"])
+                    x,y = (Decimal(r[k])+shifts[c] for k in ("start_cm","end_cm"))
+                    if y-x>=8:
+                        ref = f"{stem}.tsv/{a}/{b}/all/{r['segment']}"
+                        require(ref not in expect, "Duplicate interval")
+                        expect[ref] = (ids[a],ids[b],[c,int(r["first_bp"]),int(r["last_bp"]),str(x),str(y)])
         else:
             regional = name=="middle_east"
             stem = "main" if regional else "local"

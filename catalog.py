@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 import uuid
 
+import extensions
 import regional_lineages as lineages
 import combined_lineages as combined
 from schema_v1 import Panel, decode, encode, number, require
@@ -321,6 +322,12 @@ def assemble(files):
     require(len(approved) == len(rules), "duplicate identity review")
     expanded = bool({"lake_sevan", "middle_east"} & main.keys() or
                     "original" in main["mediterranean"][1][0] or set(REGIONAL_ROLES.values()) & files.keys())
+    extended = "archive/lake-sevan-original.jsonl" in files
+    require(extended == ("archive/mediterranean-bronze.jsonl" in files) ==
+            (extensions.TREES in files) == ("baseline" in main.get("lake_sevan", (None, [{}]))[1][0]),
+            "Incomplete extended panel set")
+    if extended:
+        extensions.extend(files, main, table, tsv)
     rosters = None
     if expanded:
         require(JEWISH_ROLES in files and PACIFIC_ROLES in files and
@@ -446,6 +453,29 @@ def assemble(files):
                       "[Erfurt archive and publication labels](context/jewish/erfurt_labels.tsv) · "
                       "[Reviewed intervals](context/jewish/erfurt_reviews.tsv) · "
                       "[Chromosome 5 overlap](context/jewish/erfurt_overlap.tsv)", ""])
+    if extended:
+        index = [line.replace("Only unflagged, identical labels can match.",
+                              "The default search requires unflagged, identical labels.")
+                     .replace("[Lake Sevan families]", "[Armenian families]")
+                     .replace("[Lake Sevan](context/", "[Armenia](context/") for line in index]
+        index.extend(["## Armenia and the Iron Age Levant", "",
+            "The lake_sevan file now contains all 121 Armenian profiles. The earlier "
+            "[Lake Sevan](archive/lake-sevan-original.jsonl) and [Bronze Age](archive/mediterranean-bronze.jsonl) "
+            "releases overlap the primary panels. Keep them separate. Both Noratus–Beniamin "
+            "comparisons remain on hold for date review.", "",
+            "[Armenian decisions](context/lake_sevan/review.tsv) · "
+            "[Additional Levantine people](context/mediterranean/additions.tsv) · "
+            "[Provisional Iranian labels](context/middle_east/iran_lineages.tsv)", "",
+            "The Iranian labels, [Hazor marker checks](context/merged/hazor_placements.tsv), "
+            "[Armenian Y observations](context/lake_sevan/y_matrix.tsv), "
+            "[Ashkelon and Noratus reads](context/mediterranean/mt_sites.tsv) and "
+            "[external Chinese queries](context/merged/external_runs.tsv) are review material. "
+            "They contribute no additional automatic calls or measured links.", ""])
+        if combined.MAPPING in files:
+            index.extend(["For branch-aware searches supply the [reviewed tree projection]"
+                          "(context/merged/projection.jsonl) with the five-source mapping. "
+                          "This optional comparison includes nested branches. The exact search "
+                          "remains available without the projection.", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])

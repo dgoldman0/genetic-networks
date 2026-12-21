@@ -8,8 +8,8 @@
 |---|---|
 | [jewish.jsonl](current/jewish.jsonl) | The primary historical network from Erfurt and Tàrrega, screened modern starts and independent proposals |
 | [pacific.jsonl](current/pacific.jsonl) | The Guam and Saipan family panel with measured intervals for recorded pairs |
-| [mediterranean.jsonl](current/mediterranean.jsonl) | The four starting burials, the other eight historical profiles and 68 earlier people from the Levant |
-| [lake_sevan.jsonl](current/lake_sevan.jsonl) | 52 people in Armenia with five starting roles and seven reported family pairs |
+| [mediterranean.jsonl](current/mediterranean.jsonl) | The four starting burials, eight other historical profiles and 73 earlier people from the Levant |
+| [lake_sevan.jsonl](current/lake_sevan.jsonl) | 121 people at 21 Armenian sites, with 74 starting roles, 12 measured pairs and two date holds |
 | [middle_east.jsonl](current/middle_east.jsonl) | 137 people from Iran, Iraq, Bahrain and Soqotra, all available as starts |
 | [merged.jsonl](current/merged.jsonl) | The union of primary profiles, supported segments and modern entries for historical expansion and placement |
 | [alternatives/jewish-exploratory.jsonl](current/alternatives/jewish-exploratory.jsonl) | Shorter Jewish network segments for sensitivity analysis |
@@ -19,11 +19,13 @@ The [counts](current/counts.tsv) separate profiles, pairs, segments, modern entr
 
 ## What the merged graph means
 
-The five panels contain 768 historical profiles for **763 distinct people**. The [identity register](identities.tsv) records four overlaps between the Jewish and Mediterranean panels at Dobrić, Osijek, Venosa and Qornet ed-Deir, and one between the Jewish and Middle East panels at Jaher Di Aberho on Soqotra. Each person has a single merged record with an assay ID, archive master ID, source memberships (`networks`) and starting roles (`root_in`). [Membership](current/membership.tsv) also lists which panel supplied active intervals. These labels describe study participation. They carry no ancestry assignment.
+The five panels contain 842 historical profiles for **837 distinct people**. The [identity register](identities.tsv) records four overlaps between the Jewish and Mediterranean panels at Dobrić, Osijek, Venosa and Qornet ed-Deir, and one between the Jewish and Middle East panels at Jaher Di Aberho on Soqotra. Each person has a single merged record with an assay ID, archive master ID, source memberships (`networks`) and starting roles (`root_in`). [Membership](current/membership.tsv) also lists which panel supplied active intervals. These labels describe study participation. They carry no ancestry assignment.
 
 The two records of I21116.AG agree on specimen SHP375/SK7/2, male sex, assay, site and calibrated date of 645–759 CE. The archive quality assessment is `Pass` and the review flag is `none`. Only the Middle East study uses him as a starting person. He carries no active interval in either panel. As with the four other shared people, his appearance in two studies creates no genetic connection.
 
-The expansion from 507 to 763 people adds 27 measured pairs. Four are in the Bronze Age Levant, seven around Lake Sevan and 16 in the Middle East. All 27 fall within the added groups. The [regional screen](current/context/middle_east/mediterranean_summary.tsv) scored 2,471 additional pairs between the Eastern Mediterranean and Middle East samples and rechecked 797. None qualified. Those tests use wider study rosters, including comparison people who are absent from the portable panels.
+The earlier expansion from 507 to 763 people added 27 measured pairs. Four are in the Bronze Age Levant, seven around Lake Sevan and 16 in the Middle East. All 27 fall within the added groups. The [regional screen](current/context/middle_east/mediterranean_summary.tsv) scored 2,471 additional pairs between the Eastern Mediterranean and Middle East samples and rechecked 797. None qualified. Those tests use wider study rosters, including comparison people who are absent from the portable panels.
+
+The current expansion adds 69 people from Armenia and five from the Iron Age Levant. The identifier `lake_sevan` covers the wider Armenian panel so existing five-source searches keep their source names. The [earlier Armenian](current/archive/lake-sevan-original.jsonl) and [Mediterranean](current/archive/mediterranean-bronze.jsonl) panels are archives. The five added relationships at Bagheri-Tchala and Brardzryal account for all 124 new intervals. This brings the merged graph to 212 measured pairs and 2,781 intervals. The two Beniamin–Noratus relationships remain on hold because the burial chronologies are disputed.
 
 Each segment keeps its original bounds. A source prefix on its reference identifies which panel supplied the evidence. The source studies differ in interval selection, map conventions and quality checks. The 4-centimorgan path rule controls the overlap carried forward by the search. It supplies no common threshold for accepting a new family relationship. The current sources have no shared person with active intervals from multiple panels. A new overlap of that kind stops publication for map and method review. The Pacific study records its chromosome offsets in [map.tsv](current/context/pacific/map.tsv).
 
@@ -33,11 +35,11 @@ The individual source panels retain their own pending nominations. Use the sourc
 
 The [Mediterranean panel](current/mediterranean.jsonl) preserves all 17 original intervals and adds one repeated 12-centimorgan window per qualifying published pair, excluding chromosome 18. The [Middle East windows](current/context/middle_east/main_windows.tsv) use all 22 autosomes. Both studies check the residual signal after removing the window's chromosome. The [Lake Sevan intervals](current/context/lake_sevan/segments.tsv) include the original all-marker stretches of at least eight centimorgans for the seven reported pairs, with [chromosome offsets](current/context/lake_sevan/map.tsv) for nonnegative map positions. The source data distinguish a genetic assay identifier in the Lake Sevan panel from its laboratory method in the roster.
 
-The [Bronze Age families](current/context/mediterranean/families.tsv), [Sevan cases](current/context/lake_sevan/cases.tsv), [Middle East comparisons](current/context/middle_east/comparisons.tsv) and [lower-coverage Hajji Firuz comparison](current/context/middle_east/hajji_firuz.tsv) preserve leads outside the measured graph. Those tables alone cannot support a search through a shared interval.
+The [additional Armenian intervals](current/context/lake_sevan/measurements/segments.tsv) use the same offsets. Only the five published pairs passing the [regional review](current/context/lake_sevan/review.tsv) contribute new intervals. The [Bronze Age families](current/context/mediterranean/families.tsv), [Sevan cases](current/context/lake_sevan/cases.tsv), [Middle East comparisons](current/context/middle_east/comparisons.tsv) and [lower-coverage Hajji Firuz comparison](current/context/middle_east/hajji_firuz.tsv) preserve leads outside the measured graph. Those tables alone cannot support a search through a shared interval.
 
 ## Search Y and mitochondrial labels
 
-The [five-panel search](current/context/merged/lineages.jsonl) covers all 763 historical people. Of these, 719 have at least one reported label and 606 have at least one unflagged label. There are 389 reported Y and 682 mitochondrial labels, of which 328 and 572 respectively qualify for automatic grouping. [Combined coverage](current/context/merged/lineage_counts.tsv) counts 1,158 distinct observations, including 87 missing calls. The 1,916 modern participants have no lineage observations here.
+The [five-panel search](current/context/merged/lineages.jsonl) covers all 837 historical people. Of these, 792 have at least one reported label and 653 have at least one unflagged label. There are 435 reported Y and 750 mitochondrial labels, of which 355 and 614 respectively qualify for automatic grouping. [Combined coverage](current/context/merged/lineage_counts.tsv) counts 1,278 distinct observations, including 93 missing calls. The 1,916 modern participants have no lineage observations here.
 
 For the Jewish study use the [main file](current/context/jewish/lineages.jsonl) with jewish.jsonl or the [exploratory file](current/context/jewish/exploratory_lineages.jsonl) with alternatives/jewish-exploratory.jsonl. The [regional mapping](current/context/merged/regional_lineages.jsonl) remains available for searches with only the [four regional panels](current/context/lineage_counts.tsv). Five people belong to both the Jewish and regional studies. In the full search, seven repeated observations each retain two origins and count once. Only the main Jewish panel enters that search.
 
@@ -45,7 +47,9 @@ The [regional](current/regional_annotations.tsv) and [Jewish](current/context/je
 
 The [family comparisons](current/context/jewish/lineage_connections.tsv) retain the original evidence for each pair. The [published Erfurt labels](current/context/jewish/erfurt_labels.tsv), [interval reviews](current/context/jewish/erfurt_reviews.tsv) and [chromosome 5 overlap](current/context/jewish/erfurt_overlap.tsv) provide context. The two chromosome 5 comparisons remain separate. None of these reviews adds a measured link or a lineage call.
 
-For automatic grouping the registry requires a reported label, a passing assessment and no archive warnings. It also sets aside Y observations with a manual annotation. This conservative rule applies even to warnings that concern other measurements. Flagged observations remain available for review. Missing calls appear as unresolved records, with Y records limited to people recorded as male. The Middle East file retains the held twin comparison even when the optional family file is omitted.
+For automatic grouping the registry requires a reported label, a passing assessment and no archive warnings. It also sets aside Y observations with a manual annotation. This conservative rule applies even to warnings that concern other measurements. Flagged observations remain available for review. Missing calls appear as unresolved records, with Y records limited to people recorded as male. The Middle East twin hold and both Armenian chronology holds apply even if the family file is omitted. The [Iranian supplement](current/context/middle_east/iran_lineages.tsv) preserves three reported maternal labels and one paternal label for people with provisional archive assessments. These do not enter the automatic search. The [four external Chinese queries](current/context/merged/external_runs.tsv) remain outside the graph.
+
+For optional branch-aware searches use [Discovery with tree projection](https://github.com/dgoldman0/genetic-network-discovery/tree/9918977b19a82bdccd97ec60a1e3246dcb81660a). Add `--projection "$COLLECTION/context/merged/projection.jsonl"` to the five-source command below. The [reviewed paths](current/context/merged/trees.tsv) place 921 observations by exact name on the Yleaf distribution of YFull 14 and PhyloTree RSRS 17.2. This search can match a branch to a more specific descendant. It cannot infer recent kinship or assign a finer lineage to either person.
 
 Run these examples from Discovery with `COLLECTION` set to the absolute path of the copied release or the resolved `current` directory. Each command writes into a new directory.
 
@@ -78,7 +82,7 @@ Use the companion file for the exact panel supplied to Genetic Network Discovery
 | Jewish exploratory | [The same records bound to the shorter-segment panel](current/context/jewish/exploratory.jsonl) |
 | Pacific | [Family records, screened comparisons and birth ranges](current/context/pacific/pedigrees.jsonl) |
 | Mediterranean | [Burial ranges and nine reported pairs](current/context/mediterranean/pedigrees.jsonl) |
-| Lake Sevan | [Birth bounds, reported families and two maternal directions](current/context/lake_sevan/pedigrees.jsonl) |
+| Armenia | [Birth bounds, 12 recorded relationships and two date holds](current/context/lake_sevan/pedigrees.jsonl) |
 | Middle East | [Birth bounds, 44 reported pairs and the twin hold](current/context/middle_east/pedigrees.jsonl) |
 | Merged | [Records from all five primary panels](current/context/merged/pedigrees.jsonl) |
 
@@ -111,7 +115,7 @@ A complete release is built in a temporary directory and verified before the cur
 | `python3 -B catalog.py --check` | Compare the current files byte for byte with committed sources and the rebuilt union |
 | `python3 -B catalog.py --verify current` | Check the release offline from the saved panel inputs |
 | `python3 -B verify.py` | Use Discovery 0.8.0 to check all lineage mappings, shared people, holds, historical starts and modern placement routes |
-| `python3 -B verify.py --all-lineages` | Replay all 389 regional, 379 Jewish and 763 combined searches and report regional pair counts |
+| `python3 -B verify.py --all-lineages` | Replay all 463 regional, 379 Jewish and 837 combined searches and report regional pair counts |
 | `python3 -B verify.py --annotation "$ANNOTATION"` | Reproduce the archive extract from the original public annotation file after checking its SHA-256 |
 | `python3 -B -m unittest -v` | Check source isolation, overlap safeguards, candidate exclusion, recovery after failed updates and new panel detection |
 

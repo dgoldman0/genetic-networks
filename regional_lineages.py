@@ -13,6 +13,7 @@ COUNTS = "context/lineage_counts.tsv"
 ANNOTATION = "v66.p1_1240K.aadr.PUB.anno"
 ACCESSION = "AADR v66.p1 doi:10.7910/DVN/FFIDCW"
 SHA256 = "4a8e15d0b8d5a8bd6c929ccab7ff83a17091dc91b5e0d8015d9896dd9a5f7f7a"
+EXTENDED_SHA256 = "054e3d845826ece608c0c538663f975b49336702f1dd64c202d8992fd6043269"
 EXTRACT_SHA256 = "677b2731a5f5a5da49dc2b83ff17d5a08c950b992d084b918fdbe8222320339f"
 # Zero-based columns in this specific public archive, independent of genotype row order.
 COLUMNS = {"genetic_id": 0, "master_id": 2, "assay": 21, "sex": 30, "y": 34,
@@ -100,7 +101,8 @@ def coverage(name, people, calls, holds):
 def build(files, main, rosters, merged, table, tsv):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
-    require(sha256(raw).hexdigest() == EXTRACT_SHA256, "Changed regional annotation extract")
+    pin = EXTENDED_SHA256 if "archive/lake-sevan-original.jsonl" in files else EXTRACT_SHA256
+    require(sha256(raw).hexdigest() == pin, "Changed regional annotation extract")
     rows = table(raw)
     archive = {r["genetic_id"]: r for r in rows}
     seen, mappings, summaries = set(), [], []

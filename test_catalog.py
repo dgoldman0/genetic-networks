@@ -251,11 +251,12 @@ class Collection(unittest.TestCase):
                 self.assertEqual(r["support"], "reported" if r["branch"] else "uncertain")
                 self.assertNotIn(r["id"], keys)
                 keys.add(r["id"])
-        self.assertEqual(blocked, {("IRN23.TW", "IRN25.TW")})
+        self.assertEqual(blocked, {("IRN23.TW", "IRN25.TW"),
+                                   ("I18467.AG", "R11536.SG"), ("I18470.AG", "R11675.SG")})
         self.assertEqual(seen, {k for k, v in merged.people.items() if v["networks"] != ["jewish"]})
         self.assertTrue(seen.isdisjoint(merged.modern))
-        self.assertEqual(len(seen), 389)
-        self.assertEqual(len(keys), 587)
+        self.assertEqual(len(seen), 463)
+        self.assertEqual(len(keys), 707)
         self.assertEqual({who for who in seen if "jewish" in merged.people[who]["networks"]},
                          {r["id"] for r in table(result["identities.tsv"])})
 
@@ -265,7 +266,7 @@ class Collection(unittest.TestCase):
         totals = [sum(int(r[k]) for r in counts) for k in
                   ("people","any_reported","y_reported","mt_reported","any_unflagged",
                    "y_unflagged","mt_unflagged","missing_calls","held_pairs")]
-        self.assertEqual(totals, [389,377,193,371,311,156,306,23,1])
+        self.assertEqual(totals, [463,450,239,439,358,183,348,29,3])
         calls = {(r["person"],r["system"]): r for name in lineages.NETWORKS
                  for r in map(json.loads, result[lineages.path(name)].splitlines())
                  if r["kind"] == "observation"}
@@ -340,7 +341,7 @@ class Collection(unittest.TestCase):
         reports = table(result[full.COUNTS])
         self.assertEqual([int(reports[-1][k]) for k in
             ("people","any_reported","any_unflagged","distinct_records","exports","held_pairs")],
-            [763,719,606,1158,1165,1])
+            [837,792,653,1278,1285,3])
 
     def test_jewish_companions(self):
         result = assemble(self.files)
@@ -385,6 +386,40 @@ class Collection(unittest.TestCase):
         del self.files[full.BASE+"erfurt_labels.tsv"]
         self.files["manifest.tsv"] = tsv([r for r in table(self.files["manifest.tsv"]) if r["file"] in self.files])
         with self.assertRaisesRegex(ValueError, "Incomplete Jewish lineage handoff"):
+            assemble(self.files)
+
+    def test_extended_release(self):
+        old = HERE / "releases" / "ac3643e7e47b3d867428e1a0465212121fae27806141b762c2bf128841db6175"
+        self.assertEqual(verify(old), old.name)
+        result = assemble(self.files)
+        merged = parsed(result["merged.jsonl"])[1]
+        before = parsed((old / "merged.jsonl").read_bytes())[1]
+        self.assertTrue(all(merged.people[k] == r for k, r in before.people.items()))
+        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots)), (837, 2781, 247))
+        self.assertTrue(set(before.links) <= set(merged.links))
+        header, *records = map(json.loads, result["context/merged/projection.jsonl"].splitlines())
+        self.assertEqual(header["release"], merged.digest)
+        self.assertEqual(sum(len(r.get("observations", {})) for r in records), 921)
+        for r in table(result["context/middle_east/iran_lineages.tsv"]):
+            self.assertEqual(r["status"], "review_only")
+            calls = list(map(json.loads, result[lineages.path("middle_east")].splitlines()))
+            self.assertTrue(all(c["branch"] is None and c["flags"] for c in calls
+                                if c.get("person") == r["person"]))
+
+    def test_extended_reference_tampering(self):
+        self.change_table("context/merged/trees.tsv", lambda rows: rows[0].update(parent="X"))
+        with self.assertRaisesRegex(ValueError, "Review input"):
+            assemble(self.files)
+
+    def test_date_hold_cannot_be_promoted(self):
+        change(self.files, "context/lake_sevan/pedigrees.jsonl",
+               lambda rows: next(r for r in rows if r.get("evidence") == "hold").update(evidence="recorded"))
+        with self.assertRaisesRegex(ValueError, "Family evidence"):
+            assemble(self.files)
+
+    def test_iron_age_cohort(self):
+        self.change_table("context/mediterranean/additions.tsv", lambda rows: rows.pop())
+        with self.assertRaisesRegex(ValueError, "Iron Age roster"):
             assemble(self.files)
 
     def test_last_good_generation(self):

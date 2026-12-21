@@ -1,5 +1,6 @@
 """Collect the Jewish handoff and map five primary sources into one historical search."""
 from hashlib import sha256
+import extensions
 
 import regional_lineages as regional
 from schema_v1 import decode, require
@@ -160,3 +161,5 @@ def build(files, panel, alt, merged, roster, approved, table, tsv):
                 groups.append(regional.coverage(part, ids, [r for r in calls if r["person"] in ids], []))
             require(tsv(groups) == files[BASE + "lineage_counts.tsv"], "Jewish lineage counts changed")
     files[COUNTS] = tsv(summaries)
+    if extensions.TREES in files:
+        extensions.projection(files, merged, combined, table)

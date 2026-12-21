@@ -1,0 +1,108 @@
+"""Validate the expanded five sources and derive a release-bound Discovery projection."""
+from hashlib import sha256
+
+from schema_v1 import Panel, decode, encode, require
+
+TREES = "context/merged/trees.tsv"
+PROJECTION = "context/merged/projection.jsonl"
+IRAN = "context/middle_east/iran_lineages.tsv"
+INPUTS = "context/merged/review_inputs.tsv"
+PINS = {
+    TREES: "5067278d08354ee14e2817dbe72109ed01536d1da56d258801bde1fde5bc9d77",
+    IRAN: "b95de3df80998d8fa8df5e426814a924fcdb994ba8618b0680df9324cb57f5bf",
+    INPUTS: "c47ec4555ec0b89f2fc184e20b138c050e898818fdd7da24560470ea0c12e24a",
+}
+
+
+def extend(files, main, table, tsv):
+    med = main["mediterranean"][2]
+    _, records, arm = main["lake_sevan"]
+    for name, pin in PINS.items():
+        require(name in files and sha256(files[name]).hexdigest() == pin, "Review input " + name)
+    old = Panel([decode(line) for line in files["archive/lake-sevan-original.jsonl"].decode().splitlines()])
+    require(records[0]["baseline"] == old.digest and len(old.people) == 52 and
+            all(arm.people.get(k) == v for k, v in old.people.items()) and
+            all(link in arm.links for link in old.links), "Armenian baseline")
+    members = table(files["context/lake_sevan/membership.tsv"])
+    primary = {r["genetic_id"]: r for r in members if r["panel"] == "1"}
+    require(primary.keys() == arm.people.keys() and len(primary) == 121 and len(members) == 126,
+            "Armenian membership")
+    for r in table(files["context/lake_sevan/people.tsv"]):
+        k = r["genetic_id"]
+        if k not in primary:
+            require(r["group"] == "lower", "Armenian comparison roster")
+            continue
+        p, m = arm.people[k], primary[k]
+        require(r["master_id"] == m["master_id"] == p["master_id"], "Regional master ID")
+        require(r["group"] == m["sample"] == ("sevan" if k in old.people else "outside") and
+                p["root"] == (m["root"] == "1") and r["site"] == m["site"], "Armenian membership")
+        if k not in old.people:
+            flags = [r["assessment"]]
+            if r["warnings"] not in ("", ".."):
+                flags.append("archive warning")
+            if r["master_id"] == "I11855":
+                flags.append("two skeletal codes under review")
+            require(p["review"] == ", ".join(flags) and p["archive_assessment"] == r["assessment"],
+                    "Armenian review " + k)
+
+    base = "context/mediterranean/"
+    records = table(files[base + "bronze_people.tsv"])
+    additions = table(files[base + "additions.tsv"])
+    require(len(additions) == 5 and {r["master_id"] for r in additions} ==
+            {"ASH008", "ASH087", "ASH135", "I4517", "I2201"}, "Iron Age roster")
+    for r in additions:
+        p = med.people[r["genetic_id"]]
+        require(r["group"] == "iron" and p["review"] ==
+                ("Pass" if r["warning"] == ".." else "Pass with warning"), "Iron Age review")
+        # Only the five new rows enter here. The study's full roster also has external controls.
+        clean = {k: r.get(k, "..") for k in records[0]}
+        clean.update(region="Iron", panel="1", root="0", branch="-", site=r["locality"].split(" (")[0],
+                     assessment=r["quality"], warnings=r["warning"], doi=r["source"],
+                     direct=str(int(r["basis"].lower().startswith("direct"))),
+                     method=r["basis"], family_labels=r["labels"])
+        records.append(clean)
+    files[base + "people.tsv"] = tsv(records)
+    people = {r["genetic_id"]: r for r in table(files["context/middle_east/people.tsv"])}
+    for row in table(files[IRAN]):
+        p = people[row["person"]]
+        require(row["status"] == "review_only" and p["mt"] == p["y"] == ".." and
+                p["assessment"] == row["archive"] == "PROVISIONAL_PASS" and
+                all(p[k] == row[k] for k in ("master_id", "site", "sex", "date")) and
+                set(row["libraries"].split(",")) <= set(p["libraries"].split(",")),
+                "Iranian published review")
+
+
+def projection(files, merged, calls, table):
+    """Use exact names, eligible assay labels and the reviewed source versions only."""
+    def digest(value):
+        return sha256(encode(value).encode()).hexdigest()
+
+    observations = {}
+    for call in calls:
+        key = digest([call["source_sha256"], call["id"]])
+        obs = {k: v for k, v in call.items() if k not in ("assay", "source")}
+        observations[key] = dict(obs, flags=sorted(obs["flags"]))
+    require(len(observations) == len(calls), "Repeated projection input")
+    result = [dict(kind="projection", schema=1, release=merged.digest,
+                   observations_sha256=digest(observations))]
+    sources = {r["input_id"]: r for r in table(files[INPUTS])}
+    for system, ref, tree, version, original in [
+            ("Y", "y.json", "Yleaf YFull", "14", ("YFull", "12.03")),
+            ("mt", "mt.xml", "PhyloTree RSRS", "17.2", (None, None))]:
+        parents = {r["branch"]: r["parent"] or None for r in table(files[TREES]) if r["system"] == system}
+        mapped, used = {}, {}
+        for key, obs in sorted(observations.items()):
+            branch = obs["branch"]
+            if (obs["system"] != system or obs["method"] != "archive" or obs["support"] != "reported"
+                    or obs["flags"] or (obs["tree"], obs["version"]) != original or branch not in parents):
+                continue
+            mapped[key] = branch
+            while branch is not None and branch not in used:
+                used[branch] = parents[branch]
+                branch = parents[branch]
+        source = sources[ref]
+        result.append(dict(kind="tree", system=system, tree=tree, version=version, aliases={},
+                           source=source["public_source_accession"], source_sha256=source["sha256"],
+                           parents=used))
+        result.append(dict(kind="project", system=system, tree=tree, version=version, observations=mapped))
+    files[PROJECTION] = "".join(encode(r) + "\n" for r in result).encode()

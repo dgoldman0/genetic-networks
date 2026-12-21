@@ -53,3 +53,9 @@ When sibling source checkouts are present, also verify full source agreement and
 python3 -B catalog.py --check
 python3 -B verify.py
 ```
+
+## Regional extensions and reference trees
+
+Keep the established panel names when a regional roster replaces an earlier subset. Archive the earlier releases and validate the retained profiles and intervals against them. The Armenian roster includes lower-coverage comparisons outside the panel. Only the five Iron Age additions extend the earlier Eastern Mediterranean roster. Check the two Armenian date holds in both family and lineage searches.
+
+The merged projection requires the reviewed reference paths and provenance table. Validate its binding with Discovery and reproduce the paths from the original references when changing them. Preserve the original version of every label and keep provisional published assignments in review tables.
