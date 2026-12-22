@@ -1,16 +1,17 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The thirteen panels in this collection cover **1,832 historical people**.
-Researchers reported 2,890 chromosome intervals linking 321 pairs.
+The fourteen panels in this collection cover **2,198 historical people**.
+Researchers reported 2,916 chromosome intervals linking 347 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the thirteen-panel release](releases/325e517e1ce0620f4acaba827fe92c54e71c53f08be578119a81a0eb05704c78/README.md)
+[Browse the fourteen-panel release](releases/6236c6ae1db4b901d7b431d449b22142774d71c3da9a832d16ef00428b5da4a5/README.md)
 for the individual files, counts and sources. The release includes
-Roman and Byzantine Anatolia/Levant/North Africa, Roman and Late Antique
-Balkans, Roman and Late Antique Italy, Roman and Visigothic Iberia,
-medieval Jewish communities, the Eastern Mediterranean, Armenia, the
-Middle East, the Eurasian Steppe, Xinjiang, Dulan and the Pacific.
+Phoenician/Punic/Greek/Etruscan Mediterranean, Roman and Byzantine
+Anatolia/Levant/North Africa, Roman and Late Antique Balkans, Roman and
+Late Antique Italy, Roman and Visigothic Iberia, medieval Jewish
+communities, the Eastern Mediterranean, Armenia, the Middle East, the
+Eurasian Steppe, Xinjiang, Dulan and the Pacific.
 
 ## Choose a starting point
 
@@ -36,7 +37,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/325e517e1ce0620f4acaba827fe92c54e71c53f08be578119a81a0eb05704c78"
+export COLLECTION="$PWD/releases/6236c6ae1db4b901d7b431d449b22142774d71c3da9a832d16ef00428b5da4a5"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

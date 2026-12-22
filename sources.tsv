@@ -12,6 +12,7 @@ roman_iberia	main	adna-cross-site-kinship	32_roman_iberia/outputs/panel.jsonl	ro
 roman_italy	main	adna-cross-site-kinship	34_roman_italy/outputs/panel.jsonl	roman_italy.jsonl
 roman_balkans	main	adna-cross-site-kinship	04_eastern_mediterranean/balkans/outputs/panel.jsonl	roman_balkans.jsonl
 roman_anatolia	main	adna-cross-site-kinship	04_eastern_mediterranean/anatolia/outputs/panel.jsonl	roman_anatolia.jsonl
+punic_greek_med	main	adna-cross-site-kinship	36_punic_greek_med/outputs/panel.jsonl	punic_greek_med.jsonl
 mediterranean-original	archive	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/panel.jsonl	archive/mediterranean-original.jsonl
 jewish-exploratory	alternative	genetic-network-discovery	applications/jewish/update/outputs/exploratory.jsonl	alternatives/jewish-exploratory.jsonl
 jewish-original	archive	genetic-network-discovery	applications/jewish/outputs/panel.jsonl	archive/jewish-original.jsonl
@@ -79,7 +80,7 @@ mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/ir
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/publication.tsv	context/mediterranean/publication.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/mt_sites.tsv	context/mediterranean/mt_sites.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/summary.tsv	context/mediterranean/iron_summary.tsv
-merged	context	adna-cross-site-kinship	04_eastern_mediterranean/anatolia/outputs/trees.tsv	context/merged/trees.tsv
+merged	context	adna-cross-site-kinship	36_punic_greek_med/outputs/trees.tsv	context/merged/trees.tsv
 merged	context	adna-cross-site-kinship	27_registry_update/handoff/inputs.tsv	context/merged/review_inputs.tsv
 middle_east	context	adna-cross-site-kinship	27_registry_update/handoff/iran.tsv	context/middle_east/iran_lineages.tsv
 merged	context	adna-cross-site-kinship	23_levant_sevan/hazor/outputs/placements.tsv	context/merged/hazor_placements.tsv
@@ -156,3 +157,11 @@ roman_anatolia	context	adna-cross-site-kinship	04_eastern_mediterranean/anatolia
 roman_anatolia	context	adna-cross-site-kinship	04_eastern_mediterranean/anatolia/outputs/main_windows.tsv	context/roman_anatolia/main_windows.tsv
 roman_anatolia	context	adna-cross-site-kinship	04_eastern_mediterranean/anatolia/outputs/distant_leads.tsv	context/roman_anatolia/distant_leads.tsv
 roman_anatolia	context	adna-cross-site-kinship	04_eastern_mediterranean/anatolia/outputs/evidence.jsonl	context/roman_anatolia/pedigrees.jsonl
+punic_greek_med	context	adna-cross-site-kinship	36_punic_greek_med/outputs/people.tsv	context/punic_greek_med/people.tsv
+punic_greek_med	context	adna-cross-site-kinship	36_punic_greek_med/outputs/inputs.tsv	context/punic_greek_med/inputs.tsv
+punic_greek_med	context	adna-cross-site-kinship	36_punic_greek_med/outputs/relationships.tsv	context/punic_greek_med/relationships.tsv
+punic_greek_med	context	adna-cross-site-kinship	36_punic_greek_med/outputs/identity.tsv	context/punic_greek_med/identity.tsv
+punic_greek_med	context	adna-cross-site-kinship	36_punic_greek_med/outputs/main_leads.tsv	context/punic_greek_med/main_leads.tsv
+punic_greek_med	context	adna-cross-site-kinship	36_punic_greek_med/outputs/main_windows.tsv	context/punic_greek_med/main_windows.tsv
+punic_greek_med	context	adna-cross-site-kinship	36_punic_greek_med/outputs/distant_leads.tsv	context/punic_greek_med/distant_leads.tsv
+punic_greek_med	context	adna-cross-site-kinship	36_punic_greek_med/outputs/evidence.jsonl	context/punic_greek_med/pedigrees.jsonl

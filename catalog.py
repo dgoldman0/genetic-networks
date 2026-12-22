@@ -15,7 +15,7 @@ import extensions
 import regional_lineages as lineages
 import combined_lineages as combined
 from schema_v1 import Panel, decode, encode, number, require
-from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, ANATOLIA, BALKANS, IBERIA, ITALY, REGIONS, REGIONAL_ROLES, SILK_ROAD,
+from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, ANATOLIA, BALKANS, IBERIA, ITALY, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SILK_ROAD,
                               STEPPE, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
@@ -295,7 +295,7 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -353,6 +353,9 @@ def assemble(files):
     anatolia = bool(set(ANATOLIA) & main.keys())
     if anatolia:
         require(set(ANATOLIA) <= main.keys() and balkans, "Incomplete Roman Anatolia panel set")
+    punic_greek = bool(set(PUNIC_GREEK) & main.keys())
+    if punic_greek:
+        require(set(PUNIC_GREEK) <= main.keys() and anatolia, "Incomplete Punic-Greek Mediterranean panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -631,6 +634,25 @@ def assemble(files):
             "[Roman Anatolia/EastMed families](context/roman_anatolia/pedigrees.jsonl) · "
             "[Roman Anatolia/EastMed lineages](context/roman_anatolia/lineages.jsonl) · "
             "[Distant kinship review](context/roman_anatolia/distant_leads.tsv)", ""])
+    if punic_greek:
+        index = [line.replace("records from all thirteen panels.", "records from all fourteen panels.")
+                     .replace("all twelve regional sources", "all thirteen regional sources")
+                     .replace("twelve-source regional mapping", "thirteen-source regional mapping")
+                     .replace("## Thirteen-panel lineage searches", "## Fourteen-panel lineage searches")
+                     .replace("the twelve regional sources", "the thirteen regional sources")
+                     .replace("thirteen-source mapping", "fourteen-source mapping") for line in index]
+        index.extend(["## Phoenician, Punic, Greek, and Etruscan Mediterranean addition", "",
+            "Study 36 (36_punic_greek_med/) adds 396 focal Archaic and Classical Mediterranean burials "
+            "(950–201 BCE, AADR v66.p1, across 92 sites and 24 publications) in "
+            "[punic_greek_med.jsonl](punic_greek_med.jsonl) (26 measured 12 cM links, 44 reviewed "
+            "family records, and 1 unannotated Monteriggioni duplicate hold on EV19.SG × EV7A.SG), "
+            "extending the merged graph to 2,198 distinct historical profiles. Three earlier overlaps "
+            "(I2201.AG, I35325.TW, I7221.SG) remain owned by mediterranean and 23 late-Punic/"
+            "Hellenistic burials (-200..-140 BCE) remain owned by the Roman panels, while 30 AADR "
+            "profiles overlap the Jewish comparison set with zero active intervals in the Jewish panel.", "",
+            "[Punic-Greek Mediterranean families](context/punic_greek_med/pedigrees.jsonl) · "
+            "[Punic-Greek Mediterranean lineages](context/punic_greek_med/lineages.jsonl) · "
+            "[Distant kinship review](context/punic_greek_med/distant_leads.tsv)", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])

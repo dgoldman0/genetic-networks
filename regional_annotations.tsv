@@ -39,6 +39,8 @@ BB2013.SG	BB2013	Shotgun	M	R-M417	R1a1a1	..	C4b1a	Pass	..
 BDY001.AG	BDY001	1240k	F	n/a (female)	n/a (female)	n/a (female)	D4j	Pass	..
 BDY002.AG	BDY002	1240k	F	n/a (female)	n/a (female)	n/a (female)	D4b1	Pass	..
 BDY003.AG	BDY003	1240k	M	R-YP1455	R1a1a1b2a2a3b~	..	A8a1	Pass	..
+BES1154.SG	BES1154	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	V9	Pass	..
+BES1248.SG	BES1248	Shotgun	M	I1	I1	..	J1c8a2	Pass	..
 BIR010.AG	BIR010	1240k	M	Q-FT6742	Q1a1a	..	D4b1	Pass	..
 BIR012.AG	BIR012	1240k	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
 BIR013.AG	BIR013	1240k	F	n/a (female)	n/a (female)	n/a (female)	Y1a1	Pass	..
@@ -218,6 +220,9 @@ C845.AG	C845	1240k	F	n/a (female)	n/a (female)	n/a (female)	G3a3	Pass	damage.ds.
 C846.AG	C846	1240k	F	n/a (female)	n/a (female)	n/a (female)	A8a1	Pass	..
 C847.AG.SG	C847	1240k sequenced so deeply it is effectively also Shotgun	M	R-FT361710	R1a1a1	..	W3b	Pass	damage.ds.half=0.03
 C851.AG	C851	1240k	M	R-M417	R1a1a1	..	C4a1a+195	Pass	..
+CAM001.AG	CAM001	1240k	M	R-Z37	R1b1a1b1a1a2b2b1~	..	H1at1	Pass	..
+CAM002.AG	CAM002	1240k	M	G-CTS796	G2a2b2a1	..	H18	Pass	ANGSD=[0.011,0.02], hapConX=[0.015,0.021]
+CAM003.AG	CAM003	1240k	M	G-P303	G2a2b2a	..	J2a1a1	Pass	ANGSD=[0.008,0.019], hapConX=[0.008,0.015]
 CAN.017.SG	CAN.017	Shotgun	F	..	..	..	..	PROVISIONAL_PASS	..
 CGG_2_018087.SG	CGG_2_018087	Shotgun	F	..	..	..	..	PROVISIONAL_PASS	..
 CGG_2_018558.SG	CGG_2_018558	Shotgun	M	R-FGC20747	R1b1a1b1a1a2a	..	..	PROVISIONAL_PASS	..
@@ -260,8 +265,19 @@ CL92.AG	CL92	1240k	M	R-S17624	R1b1a1b1a1a	..	H	Pass	..
 CL93.AG	CL93	1240k	M	R-S17624	R1b1a1b1a1a	..	J2b1a	Pass	..
 CL94.AG	CL94	1240k	M	R-DF99	R1b1a1b1a1a2f	..	K1c1	Pass	..
 CL97.AG	CL97	1240k	M	R	R	..	n/a (<2x)	Pass	..
+CLR23.SG	CLR23	Shotgun	M	R-Y458526	R1b1a1b1a1a2a2	..	R0a1b	Pass	sex.ratio.shotgun=0.084, saved by hapConX=[0,0.004]
+CLR35.SG	CLR35	Shotgun	M	I-Y62258	I2a1a1a1a2b~	..	H1e	Pass	sex.ratio.shotgun=0.085, saved by hapConX=[0,0.007]
 COR001.AG	COR001	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1b1a1	Pass	..
 COR002.AG	COR002	1240k	M	I-Y3104	I2a1a2	..	K1b1a1	Pass	..
+CSN001.AG	CSN001	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1	Pass	..
+CSN003.AG	CSN003	1240k	M	R-Z2247	R1b1a1b1a1a2d1a	..	H1at1	Pass	..
+CSN004.AG	CSN004	1240k	M	J-Z38240	J2b2a1a1a1b~	..	X2b	Pass	..
+CSN005.AG	CSN005	1240k	M	R-M269	R1b1a1b	..	H2a1	Pass	..
+CSN006.AG	CSN006	1240k	M	R-Z19	R1b1a1b1a1a	..	J1c2	Pass	..
+CSN008.AG	CSN008	1240k	F	n/a (female)	n/a (female)	n/a (female)	H7c1	Pass	..
+CSN009.AG	CSN009	1240k	M	R-L151	R1b1a1b1a1a	..	H45	Pass	..
+CSN010.AG.SG	CSN010	1240k,Shotgun	M	R-M269	R1b1a1b	..	HV0	Pass	..
+CSN013.AG	CSN013	1240k	F	n/a (female)	n/a (female)	n/a (female)	H4a1a	Pass	..
 CSP001.AG	CSP001	1240k	M	CT	CT	..	G2a3	Pass	..
 CSP002.AG	CSP002	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2b4e	Pass	..
 CSP003.AG	CSP003	1240k	M	R-M417	R1a1a1	..	I1b	Pass	..
@@ -305,10 +321,16 @@ ETM006.AG	ETM006	1240k	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
 ETM014.AG	ETM014	1240k	F	n/a (female)	n/a (female)	n/a (female)	U3b2a1	Pass	..
 ETM016.AG	ETM016	1240k	F	n/a (female)	n/a (female)	n/a (female)	U8b1a2b	Pass	..
 ETM026.AG	ETM026	1240k	M	T-BY31171	T1a1a1b2	..	K1a4	Pass	..
+ETR005.AG	ETR005	1240k	F	n/a (female)	n/a (female)	n/a (female)	V15	Pass	..
 ETR006.AG	ETR006	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1e	Pass	..
 ETR007.AG	ETR007	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c15	Pass	..
 ETR010.AG	ETR010	1240k	F	n/a (female)	n/a (female)	n/a (female)	H5	Pass	..
 ETR013.AG	ETR013	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c8a	Pass	..
+EV15A.SG	EV15A	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+EV16D1.SG	EV16D1	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+EV18.SG	EV18	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+EV19.SG	EV19	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+EV7A.SG	EV7A	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
 EphesosOctagonI.SG	EphesosOctagonI	Shotgun	M	..	..	..	..	Pass	..
 F38.SG	F38	Shotgun	M	R-Y23838	R1b1a1b1b	..	N1a3a	Pass	..
 GD1-4.AG	GD1-4	1240k	F	n/a (female)	n/a (female)	n/a (female)	B5b4	Pass	..
@@ -331,6 +353,7 @@ I10266.AG	I10266	1240k	M	J-PF5000	J2a2a1a~	..	..	Pass	..
 I10268.AG	I10268	1240k	M	J-Y3081	J1a2a1a2d2b2b2~	..	K	Pass	..
 I10270.AG	I10270	1240k	F	n/a (female)	n/a (female)	n/a (female)	U2e1b	Pass	..
 I10359.AG	I10359	1240k	M	J-M410	J2	..	J1d1a1	Pass	..
+I10366.AG	I10366	1240k	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
 I10429.AG	I10429	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1a1	Pass	mtcontam=[0.931,0.979]
 I10430.AG	I10430	1240k	M	I-Y3120	I2a1a2b1a1	..	W6	Pass	..
 I10546.AG	I10546	1240k	M	I-Y5669	I2a1b1a2a2a2	..	J1c10	Pass	..
@@ -342,6 +365,16 @@ I10851.AG	I10851	1240k	F	n/a (female)	n/a (female)	n/a (female)	H3	Pass	..
 I10866.AG	I10866	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1b2a	Pass	..
 I10892.AG	I10892	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1e1a3	Pass	..
 I10895.AG	I10895	1240k	M	R-S1911	R1b1a1b1a1a1c1a1	..	H1ap1	Pass	f4(All,Damage;CEU,CHB)=2.413
+I10943.AG	I10943	1240k	M	R-M417	R1a1a1	..	U5a1a1+152	Pass	..
+I10944.AG	I10944	1240k	M	N-Y147969	N	..	N1a1a1a	Pass	..
+I10945.AG	I10945	1240k	M	J-Y151557	J2a1a1a2b1b	..	T2c1	Pass	..
+I10946.AG	I10946	1240k	M	E-BY6357	E1b1b1a1b1a24~	..	J1c11a	Pass	..
+I10947.AG	I10947	1240k	M	R-Y46008	R1a1a1b2a2a1d6~	..	A6a	Pass	..
+I10948.AG	I10948	1240k	M	R-BY100846	R1b1a1a2	..	..	Pass	..
+I10949.AG	I10949	1240k	M	I-L233	I2a1a1b1a1	..	H1m	Pass	..
+I10950.AG	I10950	1240k	M	E-CTS6377	E1b1b1a1b1a6a~	..	T2b	Pass	..
+I10951.AG	I10951	1240k	M	R-M417	R1a1a1	..	..	Pass	..
+I10952.AG	I10952	1240k	M	J-F3133	J2a1a4b	..	..	Pass	..
 I1116.SG	I1116	Shotgun	M	I-FT42350	I2a1a2b1a1a1a1	..	T2	Pass	..
 I11456.AG	I11456	1240k	F	n/a (female)	n/a (female)	n/a (female)	W3a1b	Pass	..
 I11459.AG	I11459	1240k	M	H-M82	H1a1a	..	W3a1	Pass	..
@@ -354,23 +387,62 @@ I11478.AG	I11478	1240k	M	J-Y17404	J2a1a4b	..	U1a1c1d	Pass	..
 I11479.AG	I11479	1240k	F	n/a (female)	n/a (female)	n/a (female)	R30b	Pass	..
 I11483.AG	I11483	1240k	F	n/a (female)	n/a (female)	n/a (female)	U1a1a	Pass	..
 I11537.AG	I11537	1240k	M	R-Z93	R1a1a1	..	U4a1	Pass	ANGSD=[0.005,0.009], hapConX=[0.004,0.007]
+I11788.AG	I11788	1240k	M	E-M78	E1b1b1a1	..	U7b	Pass	..
+I11794.AG	I11794	1240k	M	E-CTS6667	E1b1b1a1a1c1b~	..	U1b3	Pass	..
+I11804.AG	I11804	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV4a2a	Pass	..
+I11805.AG	I11805	1240k	M	G-P287	G	..	I	Pass	..
+I11806.AG	I11806	1240k	F	n/a (female)	n/a (female)	n/a (female)	N2a	Pass	..
 I11853.AG	I11853	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2c1d+152	Pass	..
 I11855.AG	I11855	1240k	F	n/a (female)	n/a (female)	n/a (female)	I	Pass	..
 I12031.AG	I12031	1240k	M	E-PF6784	E1b1b1a1b1	..	H1e2	Pass	..
 I12034.AG	I12034	1240k	F	n/a (female)	n/a (female)	n/a (female)	W6a	Pass	..
 I12162.AG	I12162	1240k	M	J-Z2177	J2a1a1b2a1b1b2~	..	U5b1b1d	Pass	..
 I12163.AG	I12163	1240k	F	n/a (female)	n/a (female)	n/a (female)	J2b1a+16311	Pass	..
+I12171.AG	I12171	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c1b	Pass	mtcontam=[0.943,0.975]
 I12220.AG	I12220	1240k	M	J-BY22478	J2a1a1a2b2a1a1c1a~	..	U5a2a1	Pass	..
 I12221.AG	I12221	1240k	M	E-FT25637	E1b1b1b2a1a~	..	U5a2b3	Pass	..
 I12223.AG	I12223	1240k	M	G-P15	G2a	..	H	Pass	..
+I12410.AG	I12410	1240k	M	R-Y24832	R1b1a1b1a1a1c1a	..	H	Pass	..
+I12433.AG	I12433	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c1b1	Pass	..
+I12517.AG	I12517	1240k	M	R-L151	R1b1a1b1a1a	..	H3	Pass	..
+I12640.AG	I12640	1240k	M	R1	R1	..	H1t	Pass	..
+I12641.AG	I12641	1240k	M	P-P226	P1~	..	HV0d	Pass	..
 I12664.AG	I12664	1240k	F	n/a (female)	n/a (female)	n/a (female)	H83	Pass	..
 I12665.AG	I12665	1240k	M	J-Y15913	J2a1a1a2b2a2b2~	..	H14a2	Pass	..
+I12666.AG	I12666	1240k	F	n/a (female)	n/a (female)	n/a (female)	N1b1a	Pass	..
 I12844.AG	I12844	1240k	M	R-Z93	R1a1a1	..	HV0+195	Pass	ANGSD=[0.005,0.009], hapConX=[0.006,0.009]
 I12846.AG	I12846	1240k	M	R-Y16335	R1b1a1b1a1a2	..	K1a2	Pass	..
+I12847.AG	I12847	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1a4a1	Pass	..
+I12848.AG	I12848	1240k	M	E-V13	E1b1b1a1b1	..	R0a	Pass	..
 I12849.AG	I12849	1240k	F	n/a (female)	n/a (female)	n/a (female)	H4a1a	Pass	..
+I12878.AG	I12878	1240k	F	n/a (female)	n/a (female)	n/a (female)	H3	Pass	mtcontam=[0.936,0.968]
+I12879.AG	I12879	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV0+195	Pass	..
 I1290.AG.BY	I1290	1240k,BigYoruba	F	n/a (female)	n/a (female)	n/a (female)	X1'2'3	Pass	..
 I1293.AG	I1293	1240k	M	J-MF10501	J2a2~	..	..	PROVISIONAL_PASS	..
 I13031.AG	I13031	1240k	M	J-Y140368	J1a2b1	..	U1a1a1	Pass	..
+I13125.AG	I13125	1240k	M	G-Z1903	G2a2b2a1a1c1	..	H	Pass	..
+I13128.AG	I13128	1240k	M	R-Y108036	R1b1a1b1a1a1c1a2b2	..	T2b3+151	Pass	..
+I13376.AG	I13376	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2c1d1	Pass	..
+I13377.AG	I13377	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c5	Pass	..
+I13378.AG	I13378	1240k	M	G-Z1903	G2a2b2a1a1c1	..	H+16311	Pass	..
+I13379.AG	I13379	1240k	F	n/a (female)	n/a (female)	n/a (female)	H	Pass	mtcontam=[0.951,0.977]
+I13380.AG	I13380	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2b	Pass	..
+I13381.AG	I13381	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1a	Pass	..
+I13382.AG	I13382	1240k	M	G-Z3428	G2a2b2a1a1c1a1a2	..	HV1a'b'c	Pass	..
+I13383.AG	I13383	1240k	M	G-Z1903	G2a2b2a1a1c1	..	J2a1a1a	Pass	..
+I13384.AG	I13384	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1ba	Pass	..
+I13385.AG	I13385	1240k	M	G-Z1903	G2a2b2a1a1c1	..	H1+16278	Pass	..
+I13386.AG	I13386	1240k	M	G-Z1903	G2a2b2a1a1c1	..	U5b1d1	Pass	..
+I13387.AG	I13387	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2b3+151	Pass	..
+I13389.AG	I13389	1240k	M	G-Z1903	G2a2b2a1a1c1	..	H4a1	Pass	..
+I13390.AG	I13390	1240k	F	n/a (female)	n/a (female)	n/a (female)	H	Pass	..
+I13391.AG	I13391	1240k	M	G-Z1903	G2a2b2a1a1c1	..	U3a	Pass	..
+I13392.AG	I13392	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1a+195	Pass	..
+I13393.AG	I13393	1240k	F	n/a (female)	n/a (female)	n/a (female)	H46	Pass	mtcontam=[0.943,0.977]
+I13394.AG	I13394	1240k	F	n/a (female)	n/a (female)	n/a (female)	H	Pass	mtcontam=[0.944,0.973]
+I13395.AG	I13395	1240k	F	n/a (female)	n/a (female)	n/a (female)	U5b1d1a	Pass	..
+I13620.AG	I13620	1240k	M	R-Y46029	R1b1a1b1a1a2a2a	..	T2c1d+152	Pass	..
+I13623.AG	I13623	1240k	M	R-L151	R1b1a1b1a1a	..	H1bt1	Pass	..
 I13839.AG	I13839	1240k	F	n/a (female)	n/a (female)	n/a (female)	U4c1	Pass	..
 I13948.AG	I13948	1240k	M	R-M12149	R1b1a1b1b	..	U4a2c	Pass	..
 I13965.AG	I13965	1240k	F	n/a (female)	n/a (female)	n/a (female)	G2a1	Pass	..
@@ -386,7 +458,15 @@ I14619.AG	I14619	1240k	M	R-Y159888	R1b1a1b1b	..	I2	Pass	..
 I14620.AG	I14620	1240k	M	R-Y159888	R1b1a1b1b	..	T1a1	Pass	..
 I14621.AG	I14621	1240k	F	n/a (female)	n/a (female)	n/a (female)	H8a1	Pass	..
 I14622.AG	I14622	1240k	M	T-Y206597	T1a2b1	..	H11a	Pass	..
+I14635.AG	I14635	1240k	F	n/a (female)	n/a (female)	n/a (female)	U1a1	Pass	..
+I14644.AG	I14644	1240k	F	n/a (female)	n/a (female)	n/a (female)	J2b1	Pass	..
+I14688.AG	I14688	1240k	M	R-PF7563	R1b1a1b	..	T2b	Pass	..
+I14692.AG	I14692	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1a	Pass	..
+I14734.AG	I14734	1240k	M	L	L	..	U2e1b	Pass	ANGSD=[0.006,0.019], mtcontam=[0.942,0.978], hapConX=[0.005,0.013]
+I14735.AG	I14735	1240k	F	n/a (female)	n/a (female)	n/a (female)	U3a'c	Pass	..
 I14760.AG	I14760	1240k	F	n/a (female)	n/a (female)	n/a (female)	U5a2	Pass	..
+I14764.AG	I14764	1240k	F	n/a (female)	n/a (female)	n/a (female)	H+16311	Pass	damage.ss.USER=0.093
+I14765.AG	I14765	1240k	M	J-YP879	J2a1a1a2a1a2~	..	U3a2a	Pass	..
 I14787.AG	I14787	1240k	M	J-L70	J2a1a1b2a1b1	..	H5	Pass	mtcontam=[0.95,0.979], hapConX=[0.001,0.013], f4(All,Damage;CEU,CHB)=-2.485
 I14790.AG	I14790	1240k	F	n/a (female)	n/a (female)	n/a (female)	N3a	Pass	..
 I14799.AG	I14799	1240k	M	T-CTS9984	T1a2b1a1	..	I1	Pass	damage.ss.USER=0.074
@@ -471,9 +551,13 @@ I15749.AG	I15749	1240k	F	n/a (female)	n/a (female)	n/a (female)	U8b1a2b	Pass	..
 I15750.AG	I15750	1240k	F	n/a (female)	n/a (female)	n/a (female)	W3b	Pass	..
 I16116.AG	I16116	1240k	F	n/a (female)	n/a (female)	n/a (female)	H14a	Pass	..
 I16120.AG	I16120	1240k	M	J-Z2317	J1a2a1a2d2b2b2~	..	T2g1a	Pass	..
+I16163.AG	I16163	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c2	Pass	..
 I16196.AG	I16196	1240k	M	I-Y60125	I2a2b1b3~	..	K1a4b	Pass	f4(All,Damage;CEU,CHB)=2.537
 I16217.AG	I16217	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1a	Pass	damage.ss.USER=0.091
 I16220.AG	I16220	1240k	M	I-FT121460	I2a2b1	..	U3b3	Pass	damage.ss.USER=0.09, f4(All,Damage;CEU,CHB)=2.275
+I16253.AG	I16253	1240k	M	J-Y37121	J2b2a1a1a1a1a1b1a~	..	H+152	Pass	..
+I16254.AG	I16254	1240k	M	J-M241	J2b2a	..	T2b23	Pass	f4(All,Damage;CEU,CHB)=2.522
+I16256.AG	I16256	1240k	F	n/a (female)	n/a (female)	n/a (female)	H+152	Pass	..
 I16536.AG	I16536	1240k	M	J-M410	J2	..	H2a	Pass	..
 I16537.AG	I16537	1240k	F	n/a (female)	n/a (female)	n/a (female)	J2b1	Pass	damage.ss.USER=0.097
 I16546.AG	I16546	1240k	M	J-Z504	J2a1a1a2b2a1a1~	..	K1a4c	Pass	..
@@ -488,6 +572,11 @@ I1671.AG.TW	I1671	1240k,Twist1.4M	M	G-Z6553	G2a	..	K1a12a	Pass	ANGSD=[0.007,0.01
 I1674.AG.TW	I1674	1240k,Twist1.4M	M	G-FT276712	G1a1a1b2b2	..	I1c	Pass	..
 I17182.AG	I17182	1240k	F	n/a (female)	n/a (female)	n/a (female)	N1b1a	Pass	damage.ss.USER=0.086, mtcontam=[0.788,0.975]
 I17183.SG	I17183	Shotgun	M	J-YP879	J2a1a1a2a1a2~	..	..	Pass	..
+I17432.AG.TW	I17432	1240k,Twist1.4M	M	G-PF3346	G2a2b2a1a	..	H+13708	Pass	..
+I17633.AG	I17633	1240k	M	J-Y146400	J2b2a1	..	H+152	Pass	damage.ss.USER=0.094, hapConX=[0.002,0.007]
+I17866.AG.TW	I17866	1240k,Twist1.4M	M	J-Z35779	J2a1a2b2a2b2~	..	HV0+195	Pass	..
+I17884.AG	I17884	1240k	M	L-L595	L	..	H6a1a	Pass	..
+I17962.AG	I17962	1240k	M	T-S27463	T1a2b1	..	U8b1b	Pass	mtcontam=[0.907,0.946], ANGSD=[0.002,0.017], hapConX=[0.005,0.013]
 I18162.AG	I18162	1240k	M	R-Y159888	R1b1a1b1b	..	U8b1a1	Pass	damage.ss.USER=0.092
 I18163.AG	I18163	1240k	M	R-Y82989	R1b1a1b1b	..	J1b1b1	Pass	damage.ss.USER=0.095
 I18164.AG	I18164	1240k	F	n/a (female)	n/a (female)	n/a (female)	J2b1f	Pass	damage.ss.USER=0.088
@@ -495,8 +584,14 @@ I18165.AG	I18165	1240k	M	J-Y3020	J2a1a1a2b2a3b~	..	X2	Pass	damage.ss.USER=0.09
 I18166.AG	I18166	1240k	F	n/a (female)	n/a (female)	n/a (female)	X2	Pass	damage.ss.USER=0.099
 I18167.AG	I18167	1240k	F	n/a (female)	n/a (female)	n/a (female)	H13a1a2	Pass	damage.ss.USER=0.083
 I18168.AG	I18168	1240k	M	I-Y16419	I2a2b	..	H2a	Pass	..
+I18189.AG	I18189	1240k	M	E-P147	E1	..	U6a1b2	Pass	..
 I18191.AG	I18191	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1q3	Pass	damage.ds.half=0.013, f4(All,Damage;CEU,CHB)=2.989
+I18193.AG	I18193	1240k	M	T-Y37311	T1a1a1a1	..	U5b1e	Pass	..
 I18198.AG	I18198	1240k	F	n/a (female)	n/a (female)	n/a (female)	L3f1b	Pass	..
+I18199.AG.TW	I18199	1240K,Twist1.4M	M	E-Y305622	E1b1b1a1b2c1a~	..	H1e1a	Pass	..
+I18201.TW	I18201	Twist1.4M	M	E-Y305622	E1b1b1a1b2c1a~	..	I4a	Pass	ANGSD=[0.008,0.011], mtcontam=[0.889,0.940], hapConX=[0.007,0.01]
+I18202.AG.TW	I18202	1240k,Twist1.4M	M	E-V65	E1b1b1a1	..	H15a1	Pass	..
+I18203.AG.TW	I18203	1240K,Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	H15a1b	Pass	..
 I18205.AG	I18205	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1+152	Pass	f4(All,Damage;CEU,CHB)=-2.116
 I18248.AG	I18248	1240k	F	n/a (female)	n/a (female)	n/a (female)	X2+225+@153	Pass	..
 I18267.AG	I18267	1240k	F	n/a (female)	n/a (female)	n/a (female)	H3+152	Pass	..
@@ -524,6 +619,10 @@ I18483.AG	I18483	1240k	F	n/a (female)	n/a (female)	n/a (female)	N1b1a3	Pass	dama
 I18486.AG	I18486	1240k	M	I-Y16419	I2a2b	..	T2a3	Pass	damage.ss.USER=0.084
 I18487.AG	I18487	1240k	F	n/a (female)	n/a (female)	n/a (female)	R0a3	Pass	damage.ss.USER=0.095
 I18792.AG	I18792	1240k	M	E-L618	E1b1b1a1b1	..	H14b	Pass	..
+I18830.AG	I18830	1240k	M	J-PH1602	J2b2a1a1a1b2~	..	H7	Pass	f4(All,Damage;CEU,CHB)=2.131
+I18831.AG	I18831	1240k	M	J-Z38241	J2b2a1a1a1b~	..	H7	Pass	ANGSD=[0.005,0.011], hapConX=[0.003,0.007]
+I19190.TW	I19190	Twist1.4M	M	E-M215	E1b1b	..	H1	Pass	..
+I19194.AG	I19194	1240k	M	I-Y64375	I2a1a1a2a1a~	..	U6a7a2	Pass	..
 I19321.AG	I19321	1240k	M	I-L596	I2a2	..	H15a1b	Pass	damage.ss.USER=0.079, hapConX=[0.005,0.006]
 I19323.AG	I19323	1240k	M	I-L596	I2a2	..	HV1a'b'c	Pass	ANGSD=[0.005,0.008], damage.ss.USER=0.093, hapConX=[0.005,0.007]
 I19324.AG	I19324	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV1a1a	Pass	damage.ss.USER=0.077
@@ -562,6 +661,12 @@ I1947.AG	I1947	1240k	M	R-Y3403	R2	..	R2b	Pass	..
 I1949.AG	I1949	1240k	M	R-Y3403	R2	..	R2b	Pass	mtcontam=[0.911,0.974], hapConX=[0.004,0.051]
 I1954.AG.BY	I1954	1240k,BigYoruba	M	R-Y3403	R2	..	R2b	Pass	mtcontam=[0.942,0.971], hapConX=[0.005,0.008]
 I1955.AG	I1955	1240k	F	n/a (female)	n/a (female)	n/a (female)	U1a1a3	Pass	..
+I19612.AG	I19612	1240k	M	G-M406	G2a2b1	..	H15b	Pass	damage.ss.USER=0.059, hapConX=[0.007,0.026]
+I19613.AG	I19613	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2a3	Pass	damage.ss.USER=0.056
+I19722.AG	I19722	1240k	M	R-FTA32595	R1b1a1b1b	..	H4a1	Pass	..
+I19916.AG	I19916	1240k	M	R-BY33655	R1b1a1b1a1a2b1c1a1	..	V3a	Pass	ANGSD=[0.005, 0.009], hapConX=[0.005,0.009]
+I19917.AG	I19917	1240k	F	n/a (female)	n/a (female)	n/a (female)	X2c2	Pass	..
+I19918.AG	I19918	1240k	F	n/a (female)	n/a (female)	n/a (female)	H+152	Pass	..
 I19987.AG	I19987	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1e1a6	Pass	..
 I19989.AG	I19989	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1e1a6	Pass	mtcontam=[0.927,0.974]
 I19990.AG	I19990	1240k	M	R1b	R1b	..	U5b1g	Pass	..
@@ -569,6 +674,20 @@ I19991.AG.TW	I19991	1240K,Twist1.4M	M	R-Y31393	R1b1a1b1a1a2a	..	U5b1g	Pass	..
 I20000.AG	I20000	1240k	M	R-BY17663	R1b1a1b	..	HV4	Pass	ANGSD=[0.008,0.013], hapConX=[0.006,0.009]
 I20001.AG	I20001	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1a4b	Pass	..
 I20139.AG	I20139	1240k	M	J-BY94	J1a2b2b~	..	J2a2e	Pass	ANGSD=[0.005, 0.013], hapConX=[0.005,0.011]
+I20163.AG	I20163	1240k	M	R-L51	R1b1a1b1a	..	H1e1	Pass	..
+I20166.AG	I20166	1240k	M	L-L595	L	..	H	Pass	..
+I20224.AG	I20224	1240k	M	G-Z2022	G2a2b2a1a1a1a	..	H14b	Pass	..
+I20225.AG	I20225	1240k	M	G-Z2022	G2a2b2a1a1a1a	..	K1a4	Pass	ANGSD=[0.008, 0.014], hapConX=[0.007,0.011]
+I20226.AG	I20226	1240k	F	n/a (female)	n/a (female)	n/a (female)	I5c1	Pass	..
+I20227.AG	I20227	1240k	F	n/a (female)	n/a (female)	n/a (female)	U1a1a3	Pass	..
+I20228.AG	I20228	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2b7a2	Pass	..
+I20229.AG	I20229	1240k	F	n/a (female)	n/a (female)	n/a (female)	I5c1	Pass	..
+I20230.AG	I20230	1240k	M	G-L13	G2a2b2a1a1a1a	..	H	Pass	ANGSD=[0.005, 0.009], hapConX=[0.005,0.008]
+I20231.AG	I20231	1240k	M	J-F23501	J1b	..	U8b1a2	Pass	..
+I20232.AG	I20232	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c16	Pass	..
+I20233.AG	I20233	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2c1	Pass	..
+I20257.AG	I20257	1240k	F	n/a (female)	n/a (female)	n/a (female)	H13a1a1a	Pass	..
+I20258.AG	I20258	1240k	M	G-L13	G2a2b2a1a1a1a	..	J2a1	Pass	ANGSD=[0.006, 0.012], hapConX=[0.006,0.01]
 I20259.AG	I20259	1240k	M	J-Z40002	J2a1a4b	..	N1b1a8	Pass	..
 I20260.AG	I20260	1240k	F	n/a (female)	n/a (female)	n/a (female)	U2e1a1	Pass	..
 I20261.AG	I20261	1240k	M	J-PF2254	E1b1b1a1a2	..	K1a	Pass	mtcontam=[0.947,0.979], hapConX=[0.001,0.016]
@@ -581,6 +700,7 @@ I20439.AG	I20439	1240k	F	n/a (female)	n/a (female)	n/a (female)	X2e2a2	Pass	..
 I20440.AG	I20440	1240k	F	n/a (female)	n/a (female)	n/a (female)	W6b	Pass	..
 I20441.AG	I20441	1240k	M	R-FGC77771	R1b1a1b1b	..	U2+152	Pass	..
 I20443.AG	I20443	1240k	M	I-BY126133	I2a2b	..	H2a	Pass	..
+I20577.AG	I20577	1240k	F	n/a (female)	n/a (female)	n/a (female)	N1b1a2	Pass	..
 I20609.AG	I20609	1240k	M	F	F	..	V+@16298	Pass	mtcontam=[0.933,0.968]
 I2062.SG	I2062	Shotgun	M	R-L23	R1b1a1b1	..	..	Pass	..
 I20691.AG	I20691	1240k	M	J-Y45546	J2b1	..	I5a2a	Pass	..
@@ -612,25 +732,76 @@ I21115.AG	I21115	1240k	F	n/a (female)	n/a (female)	n/a (female)	I5a2a	Pass	mtcon
 I21116.AG	I21116	1240k	M	J-Y130510	J2b1	..	R0a2	Pass	..
 I21117.AG	I21117	1240k	M	J-Y45076	J2b1	..	J1b	Pass	..
 I21118.AG	I21118	1240k	M	J-Y45546	J2b1	..	I5a2a	Pass	..
+I21194.AG	I21194	1240k	M	C-Y10490	C1a2a2	..	X3a	Pass	..
+I21195.AG	I21195	1240k	M	E-BY8832	E1b1b1a1a2	..	U3c	Pass	..
+I21197.AG	I21197	1240k	M	L-BY106184	L	..	K1a17	Pass	f4(All,Damage;CEU,CHB)=2.716
 I21850.AG	I21850	1240k	M	G-Z1903	G2a2b2a1a1c1	..	H3w	Pass	..
+I21851.AG	I21851	1240k	F	n/a (female)	n/a (female)	n/a (female)	U5b1+16189+@16192	Pass	mtcontam=[0.951,0.970]
+I21853.AG	I21853	1240k	M	J-Z35779	J2a1a2b2a2b2~	..	N1a1a1a	Pass	mtcontam=[0.912,0.970], hapConX=[0.005,0.009]
+I21855.AG	I21855	1240k	M	R-Y17621	R1b1a1b1a1a2	..	HV0f	Pass	mtcontam=[0.922,0.961], hapConX=[0.005,0.008]
+I21856.AG	I21856	1240k	M	J-Z1828	J1	..	HV1a3	Pass	..
+I21857.AG	I21857	1240k	M	G-Z1903	G2a2b2a1a1c1	..	T2	Pass	..
 I21858.AG	I21858	1240k	M	R-Z209	R1b1a1b1a1a2a1a	..	H4a	Pass	..
 I21859.AG	I21859	1240k	M	R-Y263217	R1b1a1b1a1a2a1a	..	H1b	Pass	..
 I2189.AG	I2189	1240k	M	R-M417	R1a1a1	..	U3b	Pass	..
 I21964.AG	I21964	1240k	M	R-L151	R1b1a1b1a1a	..	H	Pass	..
+I21966.AG	I21966	1240k	F	n/a (female)	n/a (female)	n/a (female)	H+152	Pass	..
 I21970.AG	I21970	1240k	F	n/a (female)	n/a (female)	n/a (female)	L0a1a	Pass	..
+I21971.AG	I21971	1240k	M	E	E	..	H4a	Pass	..
 I2198.AG	I2198	1240k	M	J-P58	J1a2a1a2	..	H5'36	Pass	..
+I21984.AG	I21984	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1e1	Pass	..
 I2200.AG	I2200	1240k	F	n/a (female)	n/a (female)	n/a (female)	U3b	Pass	..
 I22000.AG	I22000	1240k	F	n/a (female)	n/a (female)	n/a (female)	T1a	Pass	..
 I22001.AG	I22001	1240k	F	n/a (female)	n/a (female)	n/a (female)	T1a	Pass	..
 I2201.AG	I2201	1240k	M	T-L208	T1a1a	..	X2	Pass	hapConX=[0.01,0.018], ANGSD=[0,0.01]
 I22088.AG	I22088	1240k	F	n/a (female)	n/a (female)	n/a (female)	H11	Pass	..
 I22091.AG	I22091	1240k	M	I-Y16419	I2a2b	..	U3a3	Pass	..
+I22093.AG	I22093	1240k	M	G-P15	G2a	..	R0a2a	Pass	..
+I22095.AG	I22095	1240k	M	J-Y29678	J2a2a1a~	..	T2c1d1	Pass	..
+I22096.AG	I22096	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1aj1	Pass	..
 I22112.AG	I22112	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV0	Pass	..
 I22113.AG	I22113	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1	Pass	..
+I22114.AG	I22114	1240k	M	I-L121	I1	..	J2b1a2	Pass	..
+I22115.AG	I22115	1240k	M	G-Z1903	G2a2b2a1a1c1	..	T2b7a2	Pass	..
+I22117.AG	I22117	1240k	M	R-L2	R1b1a1b1a1a2b1	..	J1c	Pass	..
+I22118.AG	I22118	1240k	M	E-CTS567	E1b1b1a1b2	..	U5a2b	Pass	..
+I22119.AG	I22119	1240k	M	J-ZS6056	J1a2a1a2d2b2b2~	..	J1b1a3	Pass	..
+I22121.AG	I22121	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1a4g	Pass	..
+I22122.AG	I22122	1240k	M	E-Y2498	E1b1b1a1b2	..	H30a	Pass	..
 I22125.AG	I22125	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV0+195	Pass	..
+I22232.AG	I22232	1240k	M	J-Y36180	J2a1a1a2b2a1b1~	..	HV0a	Pass	..
+I22235.AG	I22235	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV0+195	Pass	..
+I22236.AG	I22236	1240k	F	n/a (female)	n/a (female)	n/a (female)	V	Pass	..
+I22251.AG	I22251	1240k	F	n/a (female)	n/a (female)	n/a (female)	X1c	Pass	..
+I22252.AG	I22252	1240k	F	n/a (female)	n/a (female)	n/a (female)	I1b	Pass	..
+I22253.AG	I22253	1240k	M	E-CTS567	E1b1b1a1b2	..	R0a1+152	Pass	..
+I22254.AG	I22254	1240k	M	J-Y15152	J1a2a1a2d2b~	..	R2+13500	Pass	..
+I22256.AG	I22256	1240k	F	n/a (female)	n/a (female)	n/a (female)	W6	Pass	..
+I22258.AG	I22258	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2g2a	Pass	..
+I22260.AG	I22260	1240k	M	E-CTS567	E1b1b1a1b2	..	I4b	Pass	mtcontam=[0.946,0.970], hapConX=[0.003,0.009]
 I2323.AG	I2323	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1a19	Pass	..
 I2327.AG	I2327	1240k	M	R-FGC14590	R1b1a1b1b	..	K1a17	Pass	..
 I2337.AG	I2337	1240k	M	J-Z40298	J2a1a4b	..	N	Pass	mtcontam=[0.772,0.851], hapConX=[0.002,0.008]
+I23904.AG	I23904	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2b	Pass	..
+I23911.AG	I23911	1240k	M	J-L283	J2b2a1	..	T2a1a	Pass	..
+I23995.AG	I23995	1240k	M	J-FT115799	J2b2a1a1a1b2~	..	H3b	Pass	..
+I23996.AG	I23996	1240k	F	n/a (female)	n/a (female)	n/a (female)	H3b	Pass	..
+I24029.AG	I24029	1240k	F	n/a (female)	n/a (female)	n/a (female)	H5	Pass	..
+I24032.AG	I24032	1240k	M	J-L283	J2b2a1	..	H7a1	Pass	..
+I24047.AG	I24047	1240k	M	J-Y14434	J2a1a2b2a2b2~	..	H74	Pass	..
+I24187.AG	I24187	1240k	M	J-ZS5910	J1a2a1a2d2b2b2~	..	H1cj	Pass	..
+I24189.AG	I24189	1240k	F	n/a (female)	n/a (female)	n/a (female)	W4	Pass	..
+I24192.AG	I24192	1240k	F	n/a (female)	n/a (female)	n/a (female)	T1b	Pass	..
+I24193.AG	I24193	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1	Pass	..
+I24194.AG	I24194	1240k	M	E-PF6748	E1b1b1b2a1a1a1a1f~	..	H1	Pass	..
+I24196.AG	I24196	1240k	M	G-Z6494	G2a2a1a2a1a	..	X2b+226	Pass	..
+I24199.AG	I24199	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2b	Pass	..
+I24200.AG	I24200	1240k	M	T-Y6033	T1a2	..	T2b	Pass	..
+I24205.AG	I24205	1240k	M	T-Y28684	T1a1a1a1	..	U6a3e	Pass	..
+I24206.AG	I24206	1240k	M	E-Y24556	E1a1a2d~	..	H1v	Pass	..
+I24208.AG	I24208	1240k	M	G-FTA56155	G2a2b2a1a1	..	H1e6	Pass	..
+I24213.AG	I24213	1240k	F	n/a (female)	n/a (female)	n/a (female)	H41a	Pass	..
+I24215.AG.TW	I24215	1240k,Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	U6c1	Pass	..
 I24230.AG	I24230	1240k	F	n/a (female)	n/a (female)	n/a (female)	E1a1b	Pass	..
 I24236.AG	I24236	1240k	M	O-BY164485	O2a2b2a2b	..	E2a	Pass	..
 I24237.AG	I24237	1240k	M	O-BY164485	O2a2b2a2b	..	E2a	Pass	mtcontam=[0.943,0.970], hapConX=[0.003,0.006]
@@ -664,9 +835,11 @@ I24299.AG	I24299	1240k	M	O-P164	O2a2b	..	E2a	Pass	..
 I24339.AG	I24339	1240k	M	O-BY164485	O2a2b2a2b	..	E2a	Pass	..
 I24340.AG	I24340	1240k	M	O-Y45112	O2a2b2a2b	..	E2a	Pass	..
 I24341.AG	I24341	1240k	F	n/a (female)	n/a (female)	n/a (female)	E2	Pass	..
+I24345.AG	I24345	1240k	M	J-Z1825	J2b	..	HV0e	Pass	..
 I24346.AG	I24346	1240k	F	n/a (female)	n/a (female)	n/a (female)	E2a	Pass	..
 I24347.AG	I24347	1240k	F	n/a (female)	n/a (female)	n/a (female)	E2a	Pass	..
 I24348.AG	I24348	1240k	M	O-Y45112	O2a2b2a2b	..	E2a	Pass	..
+I24494.AG	I24494	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1	Pass	..
 I24496.AG	I24496	1240k	M	O-BY164485	O2a2b2a2b	..	E2	Pass	..
 I24497.AG	I24497	1240k	F	n/a (female)	n/a (female)	n/a (female)	E1a1b	Pass	..
 I24498.AG	I24498	1240k	M	O-BY164485	O2a2b2a2b	..	E1a1b	Pass	..
@@ -702,6 +875,8 @@ I24530.AG	I24530	1240k	M	O-BY164485	O2a2b2a2b	..	E1a1b	Pass	..
 I24531.AG	I24531	1240k	F	n/a (female)	n/a (female)	n/a (female)	E2	Pass	..
 I24532.AG	I24532	1240k	F	n/a (female)	n/a (female)	n/a (female)	E2a	Pass	..
 I24554.AG	I24554	1240k	M	E-Y49668	E1b1b1b2b	..	I1b	Pass	..
+I24555.AG	I24555	1240k	M	R-L2	R1b1a1b1a1a2b1	..	H	Pass	..
+I24556.AG	I24556	1240k	M	E-Y181645	E1b1b1b2a1a1a1a1f1a~	..	H5d	Pass	..
 I24557.AG	I24557	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1ak1	Pass	..
 I24558.AG	I24558	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c	Pass	..
 I24560.AG	I24560	1240k	F	n/a (female)	n/a (female)	n/a (female)	U3a3	Pass	..
@@ -750,9 +925,20 @@ I24614.AG	I24614	1240k	M	M-P87	M1a1a2a	..	E2a	Pass	..
 I24615.AG	I24615	1240k	F	n/a (female)	n/a (female)	n/a (female)	E2a	Pass	..
 I24616.AG	I24616	1240k	F	..	..	..	E2	PROVISIONAL_PASS	mtcontam=[0.896,0.966]
 I24617.AG	I24617	1240k	M	O-BY164485	O2a2b2a2b	..	E2a	Pass	..
+I24638.AG	I24638	1240k	M	J-FT115799	J2b2a1a1a1b2~	..	U5a1g	Pass	..
+I24639.AG	I24639	1240k	M	J-FT115799	J2b2a1a1a1b2~	..	H1	Pass	..
 I24671.AG	I24671	1240k	M	J-Z631	J2b2a1a1a1a1a1a	..	H13a1a1	Pass	mtcontam=[0.923,0.954], hapConX=[0.004,0.007], f4(All,Damage;CEU,CHB)=2.402
+I24672.AG	I24672	1240k	M	R-Y138836	R1b1a1b1a1a	..	H13b1+200	Pass	..
+I24673.AG	I24673	1240k	F	n/a (female)	n/a (female)	n/a (female)	L1b1a+189	Pass	f4(All,Damage;CEU,CHB)=-2.288
+I24674.AG	I24674	1240k	M	R-Z205	R1b1a1b1a1a2a1b1a1a~	..	H1e2c	Pass	mtcontam=[0.883,0.929], hapConX=[0.003,0.006]
+I24675.AG	I24675	1240k	F	n/a (female)	n/a (female)	n/a (female)	T1a1	Pass	..
+I24676.AG	I24676	1240k	F	n/a (female)	n/a (female)	n/a (female)	H	Pass	..
+I24678.AG	I24678	1240k	F	n/a (female)	n/a (female)	n/a (female)	N1b1a	Pass	..
 I24679.AG	I24679	1240k	M	R-M417	R1a1a1	..	T2	Pass	..
 I24680.AG	I24680	1240k	M	R-Y88944	R1b1a1b1b3	..	U1a1a	Pass	..
+I2469.AG	I2469	1240k	F	n/a (female)	n/a (female)	n/a (female)	H3an	Pass	..
+I24879.AG	I24879	1240k	F	n/a (female)	n/a (female)	n/a (female)	H5	Pass	..
+I24882.AG	I24882	1240k	M	J-Y86930	J2b2a1a1a1b2~	..	H	Pass	..
 I25082.AG	I25082	1240k	M	O-BY164485	O2a2b2a2b	..	E2a	Pass	..
 I2512.AG	I2512	1240k	M	T-L206	T	..	HV	Pass	..
 I2514.SG	I2514	Shotgun	M	T-Y13280	T1a3b2	..	W3b	Pass	..
@@ -772,6 +958,7 @@ I26709.AG	I26709	1240k	F	n/a (female)	n/a (female)	n/a (female)	H15a1	Pass	..
 I26714.AG	I26714	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1a+195	Pass	f4(All,Damage;CEU,CHB)=2.938
 I26718.AG	I26718	1240k	M	R-Y23493	R1b1a1b1b3a1a1b	..	V16	Pass	..
 I26719.AG	I26719	1240k	F	n/a (female)	n/a (female)	n/a (female)	H27a	Pass	..
+I26742.AG	I26742	1240k	M	J-Z38241	J2b2a1a1a1b~	..	HV0e	Pass	ANGSD=[0.005,0.008], hapConX=[0.005,0.007]
 I26745.AG	I26745	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c2	Pass	..
 I26746.AG	I26746	1240k	M	G-Y232698	G2a2a1a2a1a	..	H9a	Pass	ANGSD=[0.005,0.008], hapConX=[0.005,0.008]
 I26747.AG	I26747	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1+16189	Pass	..
@@ -790,13 +977,24 @@ I26765.AG	I26765	1240k	M	G-L497	G2a2b2a1a1b	..	U8b1b1	Pass	..
 I26766.AG	I26766	1240k	M	R-Z645	R1a1a1	..	HV1a'b'c	Pass	ANGSD=[0.008,0.011], hapConX=[0.006,0.008]
 I26767.AG	I26767	1240k	M	G-Z6494	G2a2a1a2a1a	..	K1a19	Pass	ANGSD=[0.005,0.010], hapConX=[0.006,0.009]
 I26775.AG	I26775	1240k	M	J-Y13128	J2a1a2b2~	..	H14a	Pass	mtcontam=[0.951,0.978], hapConX=[0.002,0.005]
+I26842.AG	I26842	1240k	F	n/a (female)	n/a (female)	n/a (female)	U5b1+16189+@16192	Pass	mtcontam=[0.944,0.97]
+I26844.AG	I26844	1240k	F	n/a (female)	n/a (female)	n/a (female)	H10	Pass	..
 I26894.AG	I26894	1240k	F	n/a (female)	n/a (female)	n/a (female)	H60a	Pass	..
 I26895.AG	I26895	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2g1a	Pass	f4(All,Damage;CEU,CHB)=-2.232
 I26897.AG	I26897	1240k	M	R-BY3614	R1b1a1b1a1a2b1c	..	H1e	Pass	ANGSD=[0.007,0.011], hapConX=[0.007,0.009]
+I26915.AG	I26915	1240k	F	n/a (female)	n/a (female)	n/a (female)	H10	Pass	..
+I26931.AG	I26931	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2a1b1a2	Pass	..
+I26932.AG	I26932	1240k	M	J-PF5177	J2a1a1b1a1a	..	HV0+195	Pass	..
 I27295.AG	I27295	1240k	F	n/a (female)	n/a (female)	n/a (female)	V7	Pass	..
 I27296.AG	I27296	1240k	M	R-Z93	R1a1a1	..	H28	Pass	..
 I27297.AG	I27297	1240k	M	E-CTS9320	E1b1b1a1b1a6a1~	..	H5d	Pass	..
 I27298.AG	I27298	1240k	F	n/a (female)	n/a (female)	n/a (female)	T1a1	Pass	..
+I27602.AG	I27602	1240k	M	R-FT6586	R1b1a1b1a1a	..	H1e	Pass	..
+I27613.AG	I27613	1240k	F	n/a (female)	n/a (female)	n/a (female)	H5	Pass	..
+I27614.AG	I27614	1240k	F	n/a (female)	n/a (female)	n/a (female)	H2	Pass	mtcontam=[0.858,0.951]
+I27618.AG	I27618	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV0f	Pass	mtcontam=[0.943,0.973]
+I27619.AG	I27619	1240k	F	n/a (female)	n/a (female)	n/a (female)	H3	Pass	..
+I27620.AG	I27620	1240k	M	R-Z2573	R1b1a1b1a1a2a	..	HV0a	Pass	ANGSD=[0.005,0.011], hapConX=[0.007,0.012]
 I28388.AG.TW	I28388	1240k,Twist1.4M	M	E-FGC11451	E1b1b1a1b1a10b	..	U8b1a1	Pass	..
 I28390.AG	I28390	1240k	F	n/a (female)	n/a (female)	n/a (female)	H16	Pass	f4(All,Damage;CEU,CHB)=2.323
 I28392.AG	I28392	1240k	F	n/a (female)	n/a (female)	n/a (female)	H7a1a	Pass	..
@@ -808,6 +1006,8 @@ I28400.AG	I28400	1240k	M	Q-YP789	Q1a2a1a~	..	H14b2	Pass	..
 I28446.AG	I28446	1240k	F	n/a (female)	n/a (female)	n/a (female)	H+16311	Pass	f4(All,Damage;CEU,CHB)=-2.145
 I28447.AG	I28447	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2c1d1	Pass	..
 I28448.AG	I28448	1240k	F	n/a (female)	n/a (female)	n/a (female)	H13b1b	Pass	..
+I28502.AG	I28502	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1a+195	Pass	..
+I28504.AG	I28504	1240k	M	R-M269	R1b1a1b	..	U4b1b1	Pass	ANGSD=[0.006,0.015], hapConX=[0.007,0.012]
 I2921.AG	I2921	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1d	Pass	..
 I2922.AG	I2922	1240k	F	n/a (female)	n/a (female)	n/a (female)	W3b	Pass	..
 I2923.AG	I2923	1240k	M	L-L595	L	..	W3b	Pass	..
@@ -815,13 +1015,23 @@ I2924.AG	I2924	1240k	F	n/a (female)	n/a (female)	n/a (female)	U5b2	Pass	..
 I2925.AG	I2925	1240k	F	n/a (female)	n/a (female)	n/a (female)	X2p	Pass	..
 I2927.AG	I2927	1240k	M	J-F3133	J2a1a4b	..	T2h2	Pass	..
 I2928.AG	I2928	1240k	F	n/a (female)	n/a (female)	n/a (female)	U7a	Pass	..
+I31735.TW	I31735	Twist1.4M	M	I-Y21971	I2a1a1a1a1b3~	..	J2a2d	Pass	..
+I3225.AG	I3225	1240k	M	L	L	..	H5	Pass	..
 I32304.TW	I32304	Twist1.4M	M	T-L208	T1a1a	..	V+@72	Pass	..
 I32305.TW	I32305	Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	T1a1b1	Pass	..
+I3303.AG	I3303	1240k	M	J-L25	J2a1a4b	..	K1a3	Pass	..
 I3308.AG	I3308	1240k	F	n/a (female)	n/a (female)	n/a (female)	C5b	Pass	..
 I3310.AG	I3310	1240k	F	n/a (female)	n/a (female)	n/a (female)	W	Pass	..
 I3311.AG	I3311	1240k	M	I-P78	I2a1b1a2a1	..	H4a	Pass	..
+I3313.SG	I3313	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	HV0e	Pass	..
+I3315.AG	I3315	1240k	M	R-L151	R1b1a1b1a1a	..	U5b1+16189+@16192	Pass	..
 I3320.AG	I3320	1240k	M	R-L151	R1b1a1b1a1a	..	I1	Pass	hapConX=[0.014,0.019], ANGSD=[0.014,0.021]
 I3321.AG	I3321	1240k	M	R-BY3332	R1b1a1b1a1a2a	..	U3a1	Pass	ANGSD=[0.014,0.026], possible wrong bam
+I3322.AG	I3322	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1t	Pass	..
+I3323.AG	I3323	1240k	M	R-Y132498	R1b1a1b1a1a2c1	..	X2b	Pass	..
+I3324.AG	I3324	1240k	M	R-P297	R1b1a1	..	H1	Pass	..
+I3326.AG	I3326	1240k	M	R-YP4131	R1a2b1~	..	J1c	Pass	library with technical problems: S3326.E1.L4
+I3327.AG	I3327	1240k	M	R-M269	R1b1a1b	..	J2b1a	Pass	..
 I33808.TW	I33808	Twist1.4M	M	J-FGC32690	J2a1a1b2a1b1b2c~	..	H3k	Pass	..
 I33810.TW	I33810	Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	HV	Pass	..
 I33811.TW	I33811	Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	U5b1b	Pass	..
@@ -843,7 +1053,17 @@ I34800.TW	I34800	Twist1.4M	M	J-Z631	J2b2a1a1a1a1a1a	..	H16	Pass	..
 I35009.TW	I35009	Twist1.4M	M	E-Y95697	E1b1b1a1b1	..	K1a+195	Pass	..
 I35081.TW	I35081	Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	U4a3a	Pass	..
 I35082.TW	I35082	Twist1.4M	M	R-M269	R1b1a1b	..	H80	Pass	..
+I35285.TW	I35285	Twist1.4M	M	R-Y5141	R1b1a1b1a	..	K1a4	Pass	ANGSD=[0.011,0.021]
+I35286.TW	I35286	Twist1.4M	M	T-Y3836	T1a1a1b2a2a1a	..	T2b3+151	Pass	ANGSD=[0.008,0.013], damage=0.092
+I35287.TW	I35287	Twist1.4M	M	E-FT79472	E1b1b1b2a1a1a1a1f1b1a1	..	K1a30	Pass	ANGSD=[0.008,0.011], mtcontam=[0.938,0.966], damage=0.058
 I35325.TW	I35325	Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	H3	Pass	mtcontam=[0.944,0.978]
+I35327.TW	I35327	Twist1.4M	M	J-L817	J1a2a1a2c1	..	T2b37	Pass	..
+I35328.TW	I35328	Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	U6a7c1	Pass	..
+I35336.TW	I35336	Twist1.4M	M	E-Y20282	E1b1b1a1b2a4b~	..	H5a	Pass	..
+I35338.TW	I35338	Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	K1a	Pass	..
+I35339.TW	I35339	Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	H1bo	Pass	..
+I35340.TW	I35340	Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	H5a	Pass	..
+I35344.TW	I35344	Twist1.4M	M	G-Z27264	G2a2b2a1a1b2	..	V15	Pass	..
 I3574.AG	I3574	1240k	F	n/a (female)	n/a (female)	n/a (female)	U5b1+16189+@16192	Pass	..
 I3575.AG	I3575	1240k	M	I	I	..	U5b1+16189+@16192	Pass	..
 I3576.AG	I3576	1240k	M	R-PH4318	R1b1a1b1a1a2a	..	T2c1a2	Pass	..
@@ -861,6 +1081,9 @@ I3703.AG	I3703	1240k	M	J-Z2331	J1a2a1a2d2b~	..	U3b3	Pass	..
 I3705.AG	I3705	1240k	M	J-Y2919	J1a2a1a2d2b2b2~	..	J1b2	Pass	..
 I3706.AG	I3706	1240k	M	J-Y2919	J1a2a1a2d2b2b2~	..	L0f2b	Pass	..
 I3707.AG	I3707	1240k	F	n/a (female)	n/a (female)	n/a (female)	N1b1a	Pass	..
+I3757.AG	I3757	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c1	Pass	..
+I3758.SG	I3758	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U5b1+16189+@16192	Pass	..
+I3759.AG	I3759	1240k	M	I-Z2049	I2a1a1a1~	..	H1	Pass	..
 I3772.AG	I3772	1240k	F	n/a (female)	n/a (female)	n/a (female)	W3a1	Pass	damage.ds.half=0.027
 I3775.AG	I3775	1240k	M	R-L389	R1b1a	..	H3t	Pass	..
 I3777.AG	I3777	1240k	F	n/a (female)	n/a (female)	n/a (female)	V17	Pass	..
@@ -873,6 +1096,8 @@ I3912.AG	I3912	1240k	M	G-PH2314	G1a1a1b2b	..	J1d6	Pass	..
 I3913.AG	I3913	1240k	F	n/a (female)	n/a (female)	n/a (female)	U2d	Pass	..
 I3914.AG	I3914	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1b6	Pass	..
 I3915.AG	I3915	1240k	M	G-CTS11562	G1a	..	U2e1b	Pass	ANGSD=[0.006,0.016], hapConX=[0.007,0.009]
+I3916.AG	I3916	1240k	F	n/a (female)	n/a (female)	n/a (female)	X2n	Pass	..
+I3917.AG	I3917	1240k	F	n/a (female)	n/a (female)	n/a (female)	U3b2a1a	Pass	..
 I3938.AG	I3938	1240k	M	G-FGC2964	G2b2	..	H28	Pass	..
 I3944.AG	I3944	1240k	M	G-Y37100	G2b2	..	H7c5	Pass	..
 I3965.AG	I3965	1240k	M	J-Z2331	J1a2a1a2d2b~	..	HV1b3	Pass	..
@@ -884,6 +1109,7 @@ I3983.AG	I3983	1240k	M	J-M67	J2a1a1a2b2	..	H4a1c2	Pass	mtcontam=[0.96,0.977], ha
 I3985.AG	I3985	1240k	M	J-Y2919	J1a2a1a2d2b2b2~	..	N1b1a2	Pass	..
 I3986.AG	I3986	1240k	F	n/a (female)	n/a (female)	n/a (female)	U3a2a	Pass	..
 I3987.AG	I3987	1240k	M	J-Y2919	J1a2a1a2d2b2b2~	..	N2a1	Pass	..
+I4029.SG	I4029	Shotgun	M	J-Z43668	J2a1a	..	H14a	Pass	..
 I4030.AG	I4030	1240k	M	J-Y29678	J2a2a1a~	..	H20	Pass	..
 I4054.AG	I4054	1240k	M	J-L26	J2a1a	..	H4a1c2	Pass	..
 I4055.AG	I4055	1240k	M	T-L206	T	..	U3a1	Pass	..
@@ -924,7 +1150,18 @@ I4531.AG	I4531	1240k	M	R-YP5844	R1a1a1b2a2a3~	..	U7b	Pass	..
 I4532.SG	I4532	Shotgun	M	J-PF5116	J2a1a	..	N1a3a	Pass	..
 I4533.SG	I4533	Shotgun	M	J-Y147362	J1a2b1b2~	..	X4	Pass	..
 I4534.AG	I4534	1240k	F	n/a (female)	n/a (female)	n/a (female)	U4b	Pass	..
+I4556.AG	I4556	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1a12a	Pass	..
 I4613.AG	I4613	1240k	F	n/a (female)	n/a (female)	n/a (female)	X2+225+@153	Pass	..
+I4798.AG	I4798	1240k	M	J-L283	J2b2a1	..	I6	Pass	..
+I4799.AG	I4799	1240k	F	n/a (female)	n/a (female)	n/a (female)	X2m	Pass	..
+I4800.AG	I4800	1240k	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
+I5255.AG	I5255	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV1a1b	Pass	..
+I5723.AG	I5723	1240k	M	J-FT184881	J2b2a1b~	..	HV1a'b'c	Pass	..
+I5724.AG	I5724	1240k	M	E-Y16721	E1b1b1a1b1a14~	..	U5b1d1a	Pass	..
+I5725.SG	I5725	Shotgun	M	R-Y4354	R1b1a1b1a1a2b1c2	..	H+195	Pass	..
+I5726.AG	I5726	1240k	F	n/a (female)	n/a (female)	n/a (female)	T1a2a	Pass	..
+I5727.SG	I5727	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	J1c2	Pass	..
+I5728.SG	I5728	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	T1a5	Pass	..
 I6232.AG	I6232	1240k	M	Q-Y145452	Q1b1a3a1a~	..	U4b1a1a1	Pass	..
 I6263.AG	I6263	1240k	F	n/a (female)	n/a (female)	n/a (female)	H5a1	Pass	..
 I6356.AG	I6356	1240k	M	Q-YP1102	Q1b1a3	..	C4a1a3	Pass	..
@@ -963,23 +1200,48 @@ I7026.AG	I7026	1240k	M	BT	BT	..	C4a1a+195	Pass	..
 I7028.AG	I7028	1240k	F	n/a (female)	n/a (female)	n/a (female)	H2a2a	Pass	..
 I7030.AG	I7030	1240k	M	R-S23592	R1a1a1b2a2a3~	..	D4b1a2a1	Pass	..
 I7182.AG	I7182	1240k	M	J-M102	J2	..	T1a2	Pass	..
+I7217.AG	I7217	1240k	M	LT	LT	..	H5	Pass	..
+I7218.AG	I7218	1240k	M	T-S27463	T1a2b1	..	H5+709	Pass	..
+I7219.AG	I7219	1240k	M	G-P303	G2a2b2a	..	J1c2	Pass	library with technical problems: S7219.E1.L1, hapConX=[0.004,0.007]
 I7221.SG	I7221	Shotgun	M	G-Y216605	G2a2a1a2b1b	..	K1a4j1	Pass	ANGSD=[0.006,0.011], hapConX=[0.003,0.005]
+I7223.SG	I7223	Shotgun	M	J-FGC45722	J2a1a1a2b2a2b1	..	U5a1g1	Pass	ANGSD=[0.005,0.011], hapConX=[0.003,0.006]
+I7224.SG	I7224	Shotgun	M	T-FT39851	T1a2b1	..	U1a1a	Pass	ANGSD=[0.005,0.01], hapConX=[0.003,0.005]
+I7225.AG	I7225	1240k	M	R-L2	R1b1a1b1a1a2b1	..	K1a4	Pass	..
+I7261.AG	I7261	1240k	M	G-Z1903	G2a2b2a1a1c1	..	T2b32	Pass	..
+I7263.AG	I7263	1240k	F	n/a (female)	n/a (female)	n/a (female)	U3a2a	Pass	mtcontam=[0.942,0.977]
 I7265.AG	I7265	1240k	M	J-Y169874	J1a2a1b1~	..	R0a	Pass	..
 I7427.AG	I7427	1240k	M	E-M2	E1b1a1~	..	H1+16189	Pass	..
+I7454.AG	I7454	1240k	F	n/a (female)	n/a (female)	n/a (female)	H5a	Pass	..
 I7500.AG	I7500	1240k	M	E-M35	E1b1b	..	M1b1a	Pass	damage.ds.half=0.017
 I7526.AG.TW	I7526	1240k,Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	U7a	Pass	mtcontam=[0.937,0.97]
+I7650.AG	I7650	1240k	M	R-P297	R1b1a1	..	J2a1a1	Pass	..
+I7651.AG	I7651	1240k	F	n/a (female)	n/a (female)	n/a (female)	J2b1	Pass	..
 I7672.AG	I7672	1240k	M	R-Z202	R1b1a1b1a1a2a1b1a1~	..	T2h	Pass	..
 I7673.AG	I7673	1240k	F	n/a (female)	n/a (female)	n/a (female)	W1+119	Pass	..
 I7675.AG	I7675	1240k	M	R-L151	R1b1a1b1a1a	..	U3a1	Pass	..
 I7676.AG	I7676	1240k	F	n/a (female)	n/a (female)	n/a (female)	U5a1c	Pass	..
+I7762.AG	I7762	1240k	M	R-DF81	R1b1a1b1a1a2a7~	..	K1	Pass	..
 I7833.AG	I7833	1240k	M	T-CTS3767	T1a2b1a	..	H	Pass	..
+I8135.AG	I8135	1240k	F	n/a (female)	n/a (female)	n/a (female)	J2a1a1c	Pass	..
 I8188.AG	I8188	1240k	M	J-Z1853	J1a2a1a2d2b~	..	U2d	Pass	mtcontam=[0.937,0.965], hapConX=[0,0.01]
 I8202.AG	I8202	1240k	M	R-L151	R1b1a1b1a1a	..	K2b1	Pass	..
 I8203.AG	I8203	1240k	F	n/a (female)	n/a (female)	n/a (female)	H13a1a1	Pass	..
+I8204.TW	I8204	Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	H1e	Pass	mtcontam=[0.935,0.966]
 I8205.AG.TW	I8205	1240k,Twist1.4M	M	J-Y33967	J1a2b1	..	H14a2c	Pass	mtcontam=[0.956,0.977], damage=0.082
 I8206.AG	I8206	1240k	M	R-M269	R1b1a1b	..	H7a1	Pass	..
+I8208.AG.TW	I8208	1240k,Twist1.4M	M	J-FTB66281	J2a1a1a2b2a1b1~	..	H33	Pass	mtcontam=[0.942,0.968]
+I8209.AG.TW	I8209	1240k,Twist1.4M	M	R-CTS2819	R1b1a1b1a1a2b1c	..	U1a1a	Pass	damage=0.092
+I8210.AG	I8210	1240k	M	R1	R1	..	U5b3	Pass	..
+I8211.AG.TW	I8211	1240k,Twist1.4M	M	R-FT177021	R1b1a1b1a1a2a	..	HV0+195	Pass	ANGSD=[0.006,0.016], hapConX=[0.006,0.012]
+I8212.AG.TW	I8212	1240k,Twist1.4M	M	R-BY9459	R1b1a1b1a1a2	..	H27+16093	Pass	mtcontam=[0.930,0.967]
+I8213.AG.TW	I8213	1240k,Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	K2a	Pass	mtcontam=[0.948,0.973]
+I8214.AG.TW	I8214	1240k,Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	H3+152	Pass	..
+I8215.AG.TW	I8215	1240k,Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	HV11	Pass	mtcontam=[0.944,0.975]
 I8339.AG	I8339	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1a+195	Pass	..
+I8340.AG.TW	I8340	1240k,Twist1.4M	F	n/a (female)	n/a (female)	n/a (female)	K1a+195	Pass	..
+I8341.AG.TW	I8341	1240k,Twist1.4M	M	R-Y28950	R1b1a1b1a1a2a1b3	..	H1+16189	Pass	mtcontam=[0.933,0.966]
 I8343.AG	I8343	1240k	M	R-M269	R1b1a1b	..	J1c2c2	Pass	..
+I8344.AG.TW	I8344	1240k,Twist1.4M	M	R-S16136	R1b1a1b1a1a2f	..	H3	Pass	mtcontam=[0.938,0.965]
 I8366.AG.TW	I8366	1240k,Twist1.4M	M	E-Y37092	E1b1b1a1b1	..	T2g1	Pass	..
 I8367.AG	I8367	1240k	M	E-V13	E1b1b1a1b1	..	T2g1	Pass	..
 I8368.AG	I8368	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV1a'b'c	Pass	..
@@ -1002,8 +1264,13 @@ IRN31.SG	IRN31	Shotgun	M	..	..	..	..	PROVISIONAL_PASS	..
 IRN34.TW	IRN34	Twist1.4M	M	..	..	..	..	PROVISIONAL_PASS	..
 IRN85.TW.SG	IRN85	Twist1.4M,Shotgun	F	..	..	..	..	PROVISIONAL_PASS	..
 IS2.SG	IS2	Shotgun	M	Q-L332	Q1b1a3a1~	..	HV_CRS	Pass	..
+ITTQ10.SG	ITTQ10	Shotgun	M	J-Z638	J2b2a1a1a1~	..	U5b2b3	Pass	..
+ITTQ11.SG	ITTQ11	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	H3	Pass	..
+ITTQ19.SG	ITTQ19	Shotgun	M	J-Y161916	J2b2a1a1a1a1b~	..	T2b	Pass	..
+ITTQ8.SG	ITTQ8	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	HV+16311	Pass	..
 JAA001.AG	JAA001	1240k	F	n/a (female)	n/a (female)	n/a (female)	M10a1b	Pass	..
 JAG001.AG	JAG001	1240k	M	C-F1756	C2a1a1b1	..	F1b1f	Pass	..
+JK2911.AG	JK2911	1240k	M	J-M102	J2	..	M1a1	Pass	..
 KBO001.AG	KBO001	1240k	M	Q-FT421589	Q1b1a3a~	..	G2a1d2	Pass	..
 KBU001.AG	KBU001	1240k	F	n/a (female)	n/a (female)	n/a (female)	U5b2c	Pass	..
 KBU002.AG	KBU002	1240k	F	n/a (female)	n/a (female)	n/a (female)	I4a	Pass	..
@@ -1037,6 +1304,7 @@ LP129_5.TW	LP129_5	Twist1.4M	F	..	..	..	..	PROVISIONAL_PASS	..
 MA2197.SG	MA2197	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U8b1b2	Pass	..
 MA2198.SG	MA2198	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
 MAS002.AG	MAS002	1240k	M	R-M269	R1b1a1b	..	H74	Pass	..
+MAS004.AG	MAS004	1240k	M	R-M269	R1b1a1b	..	R1b1	Pass	..
 MH1_LT.SG	MH1_LT	Shotgun	M	J-Y397526	J2a2a1a~	..	R2	Pass	..
 MH2_LT.SG	MH2_LT	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	T2b	Pass	..
 MH3_LT.SG	MH3_LT	Shotgun	M	H-Y28140	H	..	U8b1a2a	Pass	..
@@ -1044,14 +1312,26 @@ MJ-51.SG	MJ-51	Shotgun	M	R-M417	R1a1a1	..	U5a1f1	Pass	..
 MJ-52.SG	MJ-52	Shotgun	M	J-ZS6592	J1a2a1b1a~	..	A23	Pass	..
 MJ-53.SG	MJ-53	Shotgun	M	F	F	..	U5b2b	Pass	..
 MMR001.AG	MMR001	1240k	M	J-ZS6592	J1a2a1b1a~	..	C4a1a4a	Pass	..
+MS10614.SG	MS10614	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	T2b	Pass	..
+MSR002.AG	MSR002	1240k	M	G-PF3177	G2a2a1a	..	H13b1	Pass	..
+MSR003.AG	MSR003	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c3	Pass	..
 NAI001.AG	NAI001	1240k	M	J-Y17404	J2a1a4b	..	K1a12a1a	Pass	..
 NEO816.SG	NEO816	Shotgun	M	J-Y182822	J2a2~	..	R2	Pass	..
 NEO819.SG	NEO819	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U7a	Pass	..
 NEO902.SG	NEO902	Shotgun	M	Q-L56	Q1b	..	J1b1a1	Pass	..
 NEV020.AG	NEV020	1240k	F	n/a (female)	n/a (female)	n/a (female)	L2a1+143+@16309	Pass	..
 NEV021.AG	NEV021	1240k	F	n/a (female)	n/a (female)	n/a (female)	J2b2	Pass	..
+NEV030.AG	NEV030	1240k	M	E-FGC18401	E1b1b1b2a1a1a1a1a1a~	..	J2a1a2a	Pass	..
 NUL001.AG	NUL001	1240k	F	n/a (female)	n/a (female)	n/a (female)	W3a1	Pass	..
 NUR002.AG	NUR002	1240k	M	R-YP1548	R1a1a1b2a2a3b~	..	H6a1b2	Pass	..
+ORC002.AG	ORC002	1240k	M	I-PF4393	I2a1a1a1a1a1a1e5e~	..	HV0j	Pass	..
+ORD009.SG	ORD009	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	H5c	Pass	..
+PECH3.SG	PECH3	Shotgun	M	R-L20	R1b1a1b1a1a2b1a1	..	HV0a	Pass	sex.ratio.shotgun=0.092, saved by hapConX=[0,0.003]
+PECH5.SG	PECH5	Shotgun	M	R1b	R1b	..	H1e1b1a	Pass	..
+PECH8.SG	PECH8	Shotgun	M	R-M269	R1b1a1b	..	J1c2m	Pass	..
+PECH9.SG	PECH9	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	J1c	Pass	..
+PEY163.SG	PEY163	Shotgun	M	R-M269	R1b1a1b	..	W1g	Pass	..
+PEY53.SG	PEY53	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	J1c11a	Pass	..
 PF1.SG	PF1	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
 PF11.SG	PF11	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
 PF19.SG	PF19	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
@@ -1059,16 +1339,71 @@ PF24.SG	PF24	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	
 PF28.SG	PF28	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
 PF32.SG	PF32	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
 PF36.SG	PF36	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN101.SG	PN101	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN103.SG	PN103	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN105.SG	PN105	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN107_Italy.SG	PN107_Italy	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN125.SG	PN125	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN135.SG	PN135	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN138.SG	PN138	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN141.SG	PN141	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN146.SG	PN146	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN157.SG	PN157	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN158.SG	PN158	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN162.SG	PN162	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN168.SG	PN168	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN171A.SG	PN171A	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN172.SG	PN172	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN174.SG	PN174	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN176.SG	PN176	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN177.SG	PN177	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN179.SG	PN179	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN180.SG	PN180	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN20.SG	PN20	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN24.SG	PN24	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN29.SG	PN29	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN3.SG	PN3	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN35.SG	PN35	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN41.SG	PN41	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN42.SG	PN42	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN44.SG	PN44	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN45.SG	PN45	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN50.SG	PN50	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN51.SG	PN51	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN56.SG	PN56	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN6.SG	PN6	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN78.SG	PN78	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN79.SG	PN79	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN85.SG	PN85	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN87.SG	PN87	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN90.SG	PN90	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PN91.SG	PN91	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PNU17.SG	PNU17	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PNU76.SG	PNU76	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
 POP001.AG	POP001	1240k	M	R-BY39291	R1b1a1b1a1a2b1	..	H4a1a	Pass	..
 POP23.SG	POP23	Shotgun	M	R-F1019	R1a1a1b2a2b1d1~	..	T2f2	Pass	..
+PRZ001.AG	PRZ001	1240k	F	n/a (female)	n/a (female)	n/a (female)	U5b3b	Pass	..
+PRZ002.AG	PRZ002	1240k	M	R-L2	R1b1a1b1a1a2b1	..	H1	Pass	..
+PSD2.SG	PSD2	Shotgun	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	..	Pass	..
+PT2.SG	PT2	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	J1c1b1	Pass	..
+PT7.SG	PT7	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	J1c1	Pass	..
 QED-12.SG	QED-12	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	H2a5	Pass	..
 QED-2.SG	QED-2	Shotgun	M	T-CTS9882	T1a1a1b2b2b1a1a1	..	T1	Pass	..
 QED-4.SG	QED-4	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U3b	Pass	..
 QED-7.SG	QED-7	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	HV1b	Pass	..
+R1015.SG	R1015	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	K1a4	Pass	..
+R1021.SG	R1021	Shotgun	M	R-BY73204	R1b1a1b1a	..	U4a1a	Pass	..
 R10337.SG	R10337	Shotgun	M	R2	R2	..	..	Pass	..
+R10338.SG	R10338	Shotgun	M	R-L151	R1b1a1b1a1a	..	..	Pass	..
 R10339.SG	R10339	Shotgun	M	R-Y24836	R1b1a1b1a1a1c1a	..	..	Pass	..
+R10340.SG	R10340	Shotgun	M	R-BY11117	R1b1a1b1a1a2c1a5c2	..	..	Pass	..
 R10341.SG	R10341	Shotgun	M	J-Z1884	J1a2a1a2d2b2b2~	..	..	Pass	..
 R10342.SG	R10342	Shotgun	M	R-L2	R1b1a1b1a1a2b1	..	..	Pass	..
+R10343.SG	R10343	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
+R10344.SG	R10344	Shotgun	M	R-Y146438	R1b1a1b1a1a2	..	..	Pass	..
+R10359.SG	R10359	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
+R10361.SG	R10361	Shotgun	M	R-BY3477	R1b1a1b1a1a2b1	..	..	Pass	..
+R10363.SG	R10363	Shotgun	M	G-BY27899	G2a2b2a1a1b	..	..	Pass	..
 R104.SG	R104	Shotgun	M	I-L160	I2a1a1a1a1	..	U5b3a1a	Pass	..
 R10467.SG	R10467	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
 R10469.SG	R10469	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
@@ -1119,10 +1454,21 @@ R116.SG	R116	Shotgun	M	J-Z631	J2b2a1a1a1a1a1a	..	U3a2	Pass	..
 R11668.SG	R11668	Shotgun	M	I-Y16419	I2a2b	..	..	Pass	..
 R11675.SG	R11675	Shotgun	M	E-FT278388	E1b1b1b2a1a1a1a1e1~	..	..	Pass	..
 R117.SG	R117	Shotgun	M	J-Y151557	J2a1a1a2b1b	..	T2b	Pass	..
+R11746.SG	R11746	Shotgun	M	R-PF6287	R1b1b	..	..	Pass	..
+R11749.SG	R11749	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
+R11753.AG	R11753	1240k	M	J-Z597	J2b2a1	..	H1ag	Pass	..
+R11755.AG	R11755	1240k	F	n/a (female)	n/a (female)	n/a (female)	M1a1b1	Pass	..
+R11759.SG	R11759	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
+R11776.AG	R11776	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV0+195	Pass	..
+R11778.AG	R11778	1240k	F	n/a (female)	n/a (female)	n/a (female)	L3e2	Pass	..
+R11780.SG	R11780	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
+R11790.AG	R11790	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV13a	Pass	..
+R11791.AG	R11791	1240k	F	n/a (female)	n/a (female)	n/a (female)	I5	Pass	..
 R118.SG	R118	Shotgun	M	H-Y21598	H2c1a1a~	..	H1e1a	Pass	..
 R11832.SG	R11832	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
 R11833.SG	R11833	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
 R11834.SG	R11834	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
+R11835.SG	R11835	Shotgun	M	H-Y21612	H2c1a~	..	..	Pass	..
 R11836.SG	R11836	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
 R120.SG	R120	Shotgun	M	T-Z19917	T1a2	..	I1c	Pass	..
 R121.SG	R121	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	H17	Pass	..
@@ -1158,6 +1504,7 @@ R1554.SG	R1554	Shotgun	M	R-BY25318	R1b1a1b1a1a2b1	..	..	Pass	..
 R1555.SG	R1555	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
 R1556.SG	R1556	Shotgun	M	R-BY21049	R1b1a1b1a1a2a	..	..	Pass	..
 R1557.SG	R1557	Shotgun	M	J-L70	J2a1a1b2a1b1	..	..	Pass	..
+R1_Italy.SG	R1_Italy	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U5a2b	Pass	..
 R2040.SG	R2040	Shotgun	M	J-Z38240	J2b2a1a1a1b~	..	..	Pass	..
 R2041.SG	R2041	Shotgun	M	J-FT151551	J2a2a	..	..	Pass	..
 R2042.SG	R2042	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
@@ -1205,9 +1552,14 @@ R40.SG	R40	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	K1a4a	Pass	..
 R41.SG	R41	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	H5a1	Pass	..
 R42.SG	R42	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U1a1	Pass	..
 R43.SG	R43	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	H7f	Pass	..
+R435.SG	R435	Shotgun	M	R-BY173146	R1b1a1b1a1a2	..	H11a	Pass	..
 R436.SG	R436	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U5b3a	Pass	..
+R437.SG	R437	Shotgun	M	R-L2	R1b1a1b1a1a2b1	..	H10	Pass	..
 R44.SG	R44	Shotgun	M	J-FT86547	J2a1a1a2b2a2b2b1~	..	T2	Pass	..
 R45.SG	R45	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U3b1	Pass	..
+R473.SG	R473	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U5a1	Pass	..
+R474.SG	R474	Shotgun	M	J-Y45181	J2b2a1a1a1b3a~	..	H	Pass	..
+R475.SG	R475	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	T2b32	Pass	..
 R49.SG	R49	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	H1u	Pass	..
 R50.SG	R50	Shotgun	M	J-Y134209	J2b1	..	H5	Pass	..
 R51.SG	R51	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U3b1	Pass	..
@@ -1238,6 +1590,8 @@ R78.SG	R78	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	D4j11	Pass	..
 R80.SG	R80	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U6a5	Pass	..
 R81.SG	R81	Shotgun	M	J-FGC21347	J2a1a1a2b2a2b2~	..	K1b1c	Pass	..
 R836.SG	R836	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	H5n	Pass	..
+R850.SG	R850	Shotgun	M	T-L208	T1a1a	..	T2c1f	Pass	..
+R851.SG	R851	Shotgun	M	R-FT32936	R1b1a1b1a1a2b1	..	H2a	Pass	..
 R9669.SG	R9669	Shotgun	M	J-Z638	J2b2a1a1a1~	..	..	Pass	..
 R9673.SG	R9673	Shotgun	M	R-Y88926	R1a1a1b1a2a1a3~	..	..	Pass	..
 R9674.SG	R9674	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
@@ -1247,6 +1601,9 @@ RISE407.SG	RISE407	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	H8a	Pass	..
 RISE408.SG	RISE408	Shotgun	M	J-L283	J2b2a1	..	I5c	Pass	..
 RISE412.SG	RISE412	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U4c1a	Pass	..
 RISE423.SG	RISE423	Shotgun	M	E-Y5413	E1b1b1b2a1a~	..	T2a	Pass	..
+RISE596.AG	RISE596	1240k	F	n/a (female)	n/a (female)	n/a (female)	X1'2'3	Pass	..
+SAL003.SG	SAL003	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	K1a2a	Pass	..
+SAL007.SG	SAL007	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	K1a+195T!	Pass	..
 SAN001.AG	SAN001	1240k	F	n/a (female)	n/a (female)	n/a (female)	F1b1e	Pass	..
 SBL001.AG	SBL001	1240k	F	n/a (female)	n/a (female)	n/a (female)	X2b4a	Pass	..
 SFI-12.SG	SFI-12	Shotgun	M	E-V22	E1b1b1a1b2	E1b1b1a1	..	Pass	..
@@ -1254,6 +1611,15 @@ SFI-15.SG	SFI-15	Shotgun	M	G-M3422	G2a2b1a2a	G2a2b1a2a	..	Pass	..
 SFI-20.SG	SFI-20	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
 SFI-24.SG	SFI-24	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
 SFI-33.SG	SFI-33	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
+SFI-34.SG	SFI-34	Shotgun	M	J-Z18216	J1a2a1a2d2b2b2c4b2a~	J1a2a1a2d2b2b2~	..	Pass	..
+SFI-35.SG	SFI-35	Shotgun	M	I-L699	I2a1b1a2a2a	I2a1b1a2a2a	..	Pass	..
+SFI-36.SG	SFI-36	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
+SFI-42.SG	SFI-42	Shotgun	M	J-Z1884	J1a2a1a2d2b2b2~	J1a2a1a2d2b2b2~	..	Pass	..
+SFI-43.SG	SFI-43	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
+SFI-45.SG	SFI-45	Shotgun	M	J-Z1828	J1	J1a2b2~	..	Pass	..
+SFI-50.SG	SFI-50	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
+SFI-56.SG	SFI-56	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	..	Pass	..
+SGR003.SG	SGR003	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	H1+16311T!	Pass	..
 SGZ001.AG	SGZ001	1240k	F	n/a (female)	n/a (female)	n/a (female)	K1b1a	Pass	..
 SGZ002.AG	SGZ002	1240k	F	n/a (female)	n/a (female)	n/a (female)	A	Pass	..
 SKT001.AG	SKT001	1240k	F	n/a (female)	n/a (female)	n/a (female)	U5a1i	Pass	..
@@ -1274,18 +1640,34 @@ T46.SG	T46	Shotgun	U	..	..	J	H+152	Pass	sex.ratio.shotgun=0.105, saved by hapCon
 TAK001.AG	TAK001	1240k	F	n/a (female)	n/a (female)	n/a (female)	G2a1	Pass	..
 TAL003.AG	TAL003	1240k	M	R-YP1455	R1a1a1b2a2a3b~	..	U5a1f1	Pass	..
 TAL005.AG	TAL005	1240k	M	C-Y10418	C2a1a	..	H6a1b	Pass	..
+TAQ001.AG	TAQ001	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2e	Pass	..
 TAQ002.AG	TAQ002	1240k	M	R-L2	R1b1a1b1a1a2b1	..	H	Pass	..
 TAQ003.AG	TAQ003	1240k	F	n/a (female)	n/a (female)	n/a (female)	X2n	Pass	..
+TAQ004.AG	TAQ004	1240k	M	R-L151	R1b1a1b1a1a	..	H	Pass	..
+TAQ005.AG	TAQ005	1240k	M	R-L2	R1b1a1b1a1a2b1	..	T2d2	Pass	..
+TAQ006.AG	TAQ006	1240k	M	G-Y7538	G2a2b2a1a1b	..	HV22	Pass	..
+TAQ007.AG	TAQ007	1240k	F	n/a (female)	n/a (female)	n/a (female)	H5	Pass	..
+TAQ008.AG	TAQ008	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV0	Pass	..
 TAQ009.AG	TAQ009	1240k	M	I-YSC261	I1a2a1a1a	..	T1b2	Pass	..
+TAQ010.AG	TAQ010	1240k	M	R-L151	R1b1a1b1a1a	..	H13a1a1d	Pass	..
 TAQ011.AG	TAQ011	1240k	F	n/a (female)	n/a (female)	n/a (female)	L2a1c3a	Pass	..
+TAQ012.AG	TAQ012	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1	Pass	..
+TAQ013.AG	TAQ013	1240k	M	R-M269	R1b1a1b	..	U5a1a2a	Pass	..
 TAQ015.AG	TAQ015	1240k	F	n/a (female)	n/a (female)	n/a (female)	H5a7	Pass	..
+TAQ016.AG	TAQ016	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1bz	Pass	..
+TAQ017.AG	TAQ017	1240k	M	R-BY61900	R1b1a1b1a	..	T2e	Pass	..
+TAQ018.AG	TAQ018	1240k	M	R-L2	R1b1a1b1a1a2b1	..	W6a	Pass	..
+TAQ019.AG	TAQ019	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c3	Pass	..
 TAQ020.AG	TAQ020	1240k	M	J-L210	J2a1a1a2b2a2b3a	..	H44a	Pass	..
 TAQ021.AG	TAQ021	1240k	M	J-Y16819	J2a1a1a2b1b	..	X1	Pass	..
+TAQ023.AG	TAQ023	1240k	M	G-Z1903	G2a2b2a1a1c1	..	U5b2a3	Pass	..
+TAQ024.AG	TAQ024	1240k	M	R-BY61900	R1b1a1b1a	..	T2e	Pass	..
 TAV001.AG	TAV001	1240k	M	R-YP955	R1a1a1	..	M9a	Pass	..
 TAV005.AG	TAV005	1240k	M	R-Y20747	R1b1a1a1b1	..	D4j+16311	Pass	..
 TAV006.AG	TAV006	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV2a2	Pass	..
 TEV002.AG	TEV002	1240k	F	n/a (female)	n/a (female)	n/a (female)	C5b	Pass	..
 TEV003.AG	TEV003	1240k	M	C-Y10417	C2a1a1b1	..	N9a1	Pass	..
+TIR008.AG	TIR008	1240k	M	R-M269	R1b1a1b	..	..	Pass	..
 TMI001.AG	TMI001	1240k	F	n/a (female)	n/a (female)	n/a (female)	J2b1a2a	Pass	..
 TUH001.AG	TUH001	1240k	M	C-M48	C2a1a2	..	B5a2a1a	Pass	..
 TUH002.AG	TUH002	1240k	M	J-Y164552	J2a2a1a~	..	B5a2a1a	Pass	..
@@ -1311,6 +1693,20 @@ VEN013.AG	VEN013	1240k	M	J-Y86930	J2b2a1a1a1b2~	..	H14a	Pass	ANGSD=[0.005,0.016]
 VEN015.AG	VEN015	1240k	F	n/a (female)	n/a (female)	n/a (female)	H1	Pass	..
 VEN016.AG	VEN016	1240k	F	n/a (female)	n/a (female)	n/a (female)	I1b	Pass	..
 VEN018.AG	VEN018	1240k	F	n/a (female)	n/a (female)	n/a (female)	H5a1g1a	Pass	..
+VET001.AG	VET001	1240k	F	n/a (female)	n/a (female)	n/a (female)	H5'36	Pass	..
+VET002.AG	VET002	1240k	M	G-PF3378	G2a2b2b1a1a	..	J1c3	Pass	ANGSD=[0.005,0.014], hapConX=[0.009,0.017]
+VET003_4.AG	VET003_4	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c9	Pass	..
+VET005.AG	VET005	1240k	F	n/a (female)	n/a (female)	n/a (female)	H79	Pass	..
+VET006_9.AG	VET006_9	1240k	F	n/a (female)	n/a (female)	n/a (female)	J1c3	Pass	..
+VET007.AG	VET007	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2b	Pass	..
+VET008.AG	VET008	1240k	F	n/a (female)	n/a (female)	n/a (female)	H3	Pass	..
+VET010.AG	VET010	1240k	F	n/a (female)	n/a (female)	n/a (female)	H58	Pass	..
+VEU001.AG	VEU001	1240k	M	R-Y57468	R1b1a1b1a1a2b1c1b	..	V	Pass	..
+VIL004.AG	VIL004	1240k	F	n/a (female)	n/a (female)	n/a (female)	I	Pass	..
+VIL006.AG	VIL006	1240k	F	n/a (female)	n/a (female)	n/a (female)	L2a1c3b1	Pass	..
+VIL007.AG	VIL007	1240k	M	J-Z2331	J1a2a1a2d2b~	..	K1a3a	Pass	..
+VIL009.AG	VIL009	1240k	F	n/a (female)	n/a (female)	n/a (female)	V	Pass	..
+VIL010.AG	VIL010	1240k	F	n/a (female)	n/a (female)	n/a (female)	H3	Pass	..
 VOL001.AG	VOL001	1240k	M	R-L2	R1b1a1b1a1a2b1	..	H13a1a1	Pass	ANGSD=[0.006,0.011], hapConX=[0.007,0.011]
 Vim2b.SG	Vim2b	Shotgun	M	R-Y84684	R1b2a	..	H7	Pass	..
 WAR001.AG	WAR001	1240k	M	Q-Y125584	Q1b1b1~	..	H2b	Pass	..

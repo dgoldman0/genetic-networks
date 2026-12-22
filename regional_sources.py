@@ -10,12 +10,14 @@ IBERIA = ("roman_iberia",)
 ITALY = ("roman_italy",)
 BALKANS = ("roman_balkans",)
 ANATOLIA = ("roman_anatolia",)
+PUNIC_GREEK = ("punic_greek_med",)
 SILK_ROAD_REGIONS = (*REGIONS, *SILK_ROAD)
 STEPPE_REGIONS = (*SILK_ROAD_REGIONS, *STEPPE)
 IBERIA_REGIONS = (*STEPPE_REGIONS, *IBERIA)
 ITALY_REGIONS = (*IBERIA_REGIONS, *ITALY)
 BALKANS_REGIONS = (*ITALY_REGIONS, *BALKANS)
-ALL_REGIONS = (*BALKANS_REGIONS, *ANATOLIA)
+ANATOLIA_REGIONS = (*BALKANS_REGIONS, *ANATOLIA)
+ALL_REGIONS = (*ANATOLIA_REGIONS, *PUNIC_GREEK)
 REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in REGIONS}
 ALL_REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in ALL_REGIONS}
 SEVAN_ROOTS = {"I15731", "I18166", "I18276", "I18483", "I19326"}
@@ -102,11 +104,45 @@ ANATOLIA_JEWISH_REVIEW = {
     "R10766": "mt_unknown,damage_unknown",
     "SFI-15": "mt_unknown,damage_unknown",
 }
+PUNIC_GREEK_JEWISH_REVIEW = {
+    "CSN013": "mt_unknown,damage_unknown",
+    "I10944": "none",
+    "I10947": "none",
+    "I12848": "none",
+    "I14688": "none",
+    "I18193": "none",
+    "I18830": "warning",
+    "I22119": "none",
+    "I22122": "none",
+    "I24208": "none",
+    "I24213": "none",
+    "I24555": "none",
+    "I26932": "none",
+    "I28504": "warning",
+    "I31735": "none",
+    "I35285": "warning",
+    "I35327": "none",
+    "I35344": "none",
+    "I3758": "mt_unknown,damage_unknown",
+    "I3916": "damage_unknown",
+    "I5726": "none",
+    "I7218": "none",
+    "I8208": "warning",
+    "I8211": "warning",
+    "I8341": "warning",
+    "R10338": "mt_unknown,damage_unknown",
+    "R437": "mt_unknown,damage_unknown",
+    "SFI-50": "mt_unknown,damage_unknown",
+    "TAQ004": "mt_unknown,damage_unknown",
+    "TAQ018": "mt_unknown,damage_unknown",
+}
 
 
 def active_regions(mapping):
-    if any(n in mapping for n in ANATOLIA) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in ANATOLIA):
+    if any(n in mapping for n in PUNIC_GREEK) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in PUNIC_GREEK):
         return ALL_REGIONS
+    if any(n in mapping for n in ANATOLIA) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in ANATOLIA):
+        return ANATOLIA_REGIONS
     if any(n in mapping for n in BALKANS) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in BALKANS):
         return BALKANS_REGIONS
     if any(n in mapping for n in ITALY) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in ITALY):
@@ -125,7 +161,7 @@ def primary(name, r):
         return r["region"] == "Bronze" or r["panel"] == "1"
     if name == "lake_sevan" and "group" in r:
         return r["group"] in ("sevan", "outside")
-    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA:
+    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK:
         return r["group"] == "focal"
     if name == "xinjiang":
         return True
@@ -186,6 +222,17 @@ def balkans_flags(r, held_people):
 def anatolia_flags(r, held_people):
     if r["master_id"] in ANATOLIA_JEWISH_REVIEW:
         return ANATOLIA_JEWISH_REVIEW[r["master_id"]]
+    items = [] if r["assessment"] == "Pass" else [r["assessment"]]
+    if r["warnings"] not in ("", ".."):
+        items.append("archive warning")
+    if r["master_id"] in held_people:
+        items.append("identity hold on pairwise check")
+    return ", ".join(items) or "none"
+
+
+def punic_greek_flags(r, held_people):
+    if r["master_id"] in PUNIC_GREEK_JEWISH_REVIEW:
+        return PUNIC_GREEK_JEWISH_REVIEW[r["master_id"]]
     items = [] if r["assessment"] == "Pass" else [r["assessment"]]
     if r["warnings"] not in ("", ".."):
         items.append("archive warning")
@@ -286,6 +333,15 @@ def regional_rosters(files, main, approved, table):
                 require(p["archive_assessment"]==r["assessment"] and p["review"]==anatolia_flags(r, held_people),
                         f"{name} review {who}")
                 root = True
+            elif name in PUNIC_GREEK:
+                held_people = {
+                    u for hr in table(files[f"context/{name}/identity.tsv"])
+                    if hr["status"] == "hold" and hr["group_a"] == "focal" and hr["group_b"] == "focal"
+                    for u in (hr["a"], hr["b"])
+                }
+                require(p["archive_assessment"]==r["assessment"] and p["review"]==punic_greek_flags(r, held_people),
+                        f"{name} review {who}")
+                root = True
             elif name == "lake_sevan":
                 root = key in SEVAN_ROOTS or r.get("group") == "outside"
             else:
@@ -331,7 +387,7 @@ def check_family(name, files, bound, roster, table):
                     and Decimal(w["all_observed"]) < Decimal(w["all_expected"])
                     and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])):
                 expected.setdefault(key, "screen_segment")
-    elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA:
+    elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK:
         held = {tuple(sorted((r["a"], r["b"]))) for r in table(files[f"context/{name}/identity.tsv"])
                 if r["status"] == "hold" and r["group_a"] == "focal" and r["group_b"] == "focal"}
         expected = {tuple(sorted((r["a"], r["b"]))): "unknown"
@@ -421,7 +477,7 @@ def check_intervals(files, main, rosters, table):
                     continue
                 require(Decimal(y) - Decimal(x) == 12, "Xinjiang window changed")
                 expect[f"main_windows.tsv/{a}/{b}"] = (ids[a], ids[b], [int(c), int(r["start_bp"]), int(r["end_bp"]), x, y])
-        elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA:
+        elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK:
             held = {tuple(sorted((r["a"], r["b"]))) for r in rows("identity")
                     if r["status"] == "hold" and r["group_a"] == "focal" and r["group_b"] == "focal"}
             qual = {tuple(sorted((r["a"], r["b"]))) for r in rows("main_leads")
