@@ -9,6 +9,7 @@ NETWORKS = ("pacific", "mediterranean", "lake_sevan", "middle_east")
 SILK_ROAD_NETWORKS = (*NETWORKS, "dulan", "xinjiang")
 STEPPE_NETWORKS = (*SILK_ROAD_NETWORKS, "xiongnu_mongolia", "iron_age_kazakhstan")
 IBERIA_NETWORKS = (*STEPPE_NETWORKS, "roman_iberia")
+ITALY_NETWORKS = (*IBERIA_NETWORKS, "roman_italy")
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -19,6 +20,7 @@ SHA256 = "4a8e15d0b8d5a8bd6c929ccab7ff83a17091dc91b5e0d8015d9896dd9a5f7f7a"
 CARRION_FILE = "mmc3.xlsx"
 CARRION_ACCESSION = "Carrión et al. Cell 2026 doi:10.1016/j.cell.2026.09.052"
 CARRION_SHA256 = "b5e72b0450c1369665f8e90a4dcc806e32e27d2c2820fa0161d735e24f723511"
+ITALY_SHA256 = "6a77865c769e356aca840a27a3739c945c6bf68b3b418c85551e43bfe4e2c2fe"
 IBERIA_SHA256 = "4586564d0ac0b4b71aeac697efb18314660137146d3b0d238a3926d6abd30a61"
 STEPPE_SHA256 = "0defd71afde14a5326838183e15218528b7ef25d1688c673bd9fda7ed9c9098f"
 SILK_ROAD_SHA256 = "ed2c251bec3d86aefbf77493349f75f3360e3d4f36e6a9455b5102cd8ec84143"
@@ -29,6 +31,8 @@ SEX_MAP = {"U": "?", "F": "F", "M": "M"}
 
 def active_networks(container):
     if hasattr(container, "__truediv__"):
+        if (container / "roman_italy.jsonl").exists():
+            return ITALY_NETWORKS
         if (container / "roman_iberia.jsonl").exists():
             return IBERIA_NETWORKS
         if (container / "xiongnu_mongolia.jsonl").exists() or (container / "iron_age_kazakhstan.jsonl").exists():
@@ -36,6 +40,8 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for k in ("roman_italy", "roman_italy.jsonl", "context/roman_italy/lineages.jsonl")):
+        return ITALY_NETWORKS
     if any(k in container for k in ("roman_iberia", "roman_iberia.jsonl", "context/roman_iberia/lineages.jsonl")):
         return IBERIA_NETWORKS
     if any(k in container for k in ("xiongnu_mongolia", "iron_age_kazakhstan",
@@ -167,7 +173,9 @@ def build(files, main, rosters, merged, table, tsv):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets == IBERIA_NETWORKS:
+    if nets == ITALY_NETWORKS:
+        pin = ITALY_SHA256
+    elif nets == IBERIA_NETWORKS:
         pin = IBERIA_SHA256
     elif nets == STEPPE_NETWORKS:
         pin = STEPPE_SHA256

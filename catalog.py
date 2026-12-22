@@ -15,7 +15,7 @@ import extensions
 import regional_lineages as lineages
 import combined_lineages as combined
 from schema_v1 import Panel, decode, encode, number, require
-from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, IBERIA, REGIONS, REGIONAL_ROLES, SILK_ROAD,
+from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, IBERIA, ITALY, REGIONS, REGIONAL_ROLES, SILK_ROAD,
                               STEPPE, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
@@ -295,7 +295,7 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -344,6 +344,9 @@ def assemble(files):
     iberia = bool(set(IBERIA) & main.keys())
     if iberia:
         require(set(IBERIA) <= main.keys() and steppe, "Incomplete Roman Iberia panel set")
+    italy = bool(set(ITALY) & main.keys())
+    if italy:
+        require(set(ITALY) <= main.keys() and iberia, "Incomplete Roman Italy panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -563,6 +566,24 @@ def assemble(files):
             "[Distant kinship review](context/roman_iberia/distant_leads.tsv) · "
             "[Lucena f4 benchmark](context/roman_iberia/lucena_f4_contrasts.tsv) · "
             "[Release coverage audit](context/roman_iberia/carrion_coverage_audit.tsv)", ""])
+    if italy:
+        index = [line.replace("records from all ten panels.", "records from all eleven panels.")
+                     .replace("all nine regional sources", "all ten regional sources")
+                     .replace("nine-source regional mapping", "ten-source regional mapping")
+                     .replace("## Ten-panel lineage searches", "## Eleven-panel lineage searches")
+                     .replace("the nine regional sources", "the ten regional sources")
+                     .replace("ten-source mapping", "eleven-source mapping") for line in index]
+        index.extend(["## Roman and Late Antique Italy addition", "",
+            "Study 34 adds 187 focal Roman, Late Antique, and Early Medieval Italian burials "
+            "(200 BCE–1000 CE, AADR v66.p1) in [roman_italy.jsonl](roman_italy.jsonl) (22 measured "
+            "12 cM links, 25 reviewed family records, and 0 identity holds), extending the merged "
+            "graph to 1,607 distinct historical profiles. Two Italian burials already assigned to the "
+            "mediterranean panel (R68.SG and VEN015.AG) remain owned by mediterranean (0 links to "
+            "roman_italy focal burials), while 27 AADR Italian profiles overlap the Jewish comparison "
+            "set and carry zero active intervals in the Jewish panel.", "",
+            "[Roman Italy families](context/roman_italy/pedigrees.jsonl) · "
+            "[Roman Italy lineages](context/roman_italy/lineages.jsonl) · "
+            "[Distant kinship review](context/roman_italy/distant_leads.tsv)", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])
