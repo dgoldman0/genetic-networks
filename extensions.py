@@ -17,12 +17,15 @@ STEPPE_TREES_PIN = "c90f7cc13653b0808bcddff67346aa1bb33b5110a73ee3f0c2ea58d1952d
 IBERIA_TREES_PIN = "8b91d517acf6dd4b15fcaf8e4e5603433011d1043b95e6bff55aaf91b41fa0c9"
 ITALY_TREES_PIN = "3bb7d4f6e8f2620ff0257214de1f720f3f308abe16e5ae7e547ed1b9a0edc116"
 BALKANS_TREES_PIN = "4eda9d984bbc9966194502936f98871a0a76a77d337bc650bca926031ad4bf91"
+ANATOLIA_TREES_PIN = "7b7655e693d88911817c45da5aa9b9da62f1464da7b73df7ed83d1bb4bcf5a78"
 
 
 def extend(files, main, table, tsv):
     med = main["mediterranean"][2]
     _, records, arm = main["lake_sevan"]
-    if "roman_balkans" in main:
+    if "roman_anatolia" in main:
+        pins = dict(PINS, **{TREES: ANATOLIA_TREES_PIN})
+    elif "roman_balkans" in main:
         pins = dict(PINS, **{TREES: BALKANS_TREES_PIN})
     elif "roman_italy" in main:
         pins = dict(PINS, **{TREES: ITALY_TREES_PIN})

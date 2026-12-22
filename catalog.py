@@ -15,7 +15,7 @@ import extensions
 import regional_lineages as lineages
 import combined_lineages as combined
 from schema_v1 import Panel, decode, encode, number, require
-from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, BALKANS, IBERIA, ITALY, REGIONS, REGIONAL_ROLES, SILK_ROAD,
+from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, ANATOLIA, BALKANS, IBERIA, ITALY, REGIONS, REGIONAL_ROLES, SILK_ROAD,
                               STEPPE, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
@@ -295,7 +295,7 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -350,6 +350,9 @@ def assemble(files):
     balkans = bool(set(BALKANS) & main.keys())
     if balkans:
         require(set(BALKANS) <= main.keys() and italy, "Incomplete Roman Balkans panel set")
+    anatolia = bool(set(ANATOLIA) & main.keys())
+    if anatolia:
+        require(set(ANATOLIA) <= main.keys() and balkans, "Incomplete Roman Anatolia panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -610,6 +613,24 @@ def assemble(files):
             "[Roman Balkans families](context/roman_balkans/pedigrees.jsonl) · "
             "[Roman Balkans lineages](context/roman_balkans/lineages.jsonl) · "
             "[Distant kinship & Croatian benchmark audit](context/roman_balkans/distant_leads.tsv)", ""])
+    if anatolia:
+        index = [line.replace("records from all twelve panels.", "records from all thirteen panels.")
+                     .replace("all eleven regional sources", "all twelve regional sources")
+                     .replace("eleven-source regional mapping", "twelve-source regional mapping")
+                     .replace("## Twelve-panel lineage searches", "## Thirteen-panel lineage searches")
+                     .replace("the eleven regional sources", "the twelve regional sources")
+                     .replace("twelve-source mapping", "thirteen-source mapping") for line in index]
+        index.extend(["## Roman and Byzantine Anatolia, Levant, and North Africa addition", "",
+            "Phase 3 (04_eastern_mediterranean/anatolia/) completes the contiguous Roman and Late "
+            "Antique Mediterranean corridor by adding 79 focal burials (200 BCE–1000 CE, AADR v66.p1, "
+            "across Turkey, Lebanon, Syria, and Algeria) in [roman_anatolia.jsonl](roman_anatolia.jsonl) "
+            "(3 measured 12 cM links, 6 reviewed family records, and 0 identity holds), extending the "
+            "merged graph to 1,832 distinct historical profiles. Three burials already owned by "
+            "mediterranean (NEV021.AG, QED-2.SG, QED-7.SG) remain in mediterranean, while 12 AADR "
+            "profiles overlap the Jewish comparison set with zero active intervals in the Jewish panel.", "",
+            "[Roman Anatolia/EastMed families](context/roman_anatolia/pedigrees.jsonl) · "
+            "[Roman Anatolia/EastMed lineages](context/roman_anatolia/lineages.jsonl) · "
+            "[Distant kinship review](context/roman_anatolia/distant_leads.tsv)", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])

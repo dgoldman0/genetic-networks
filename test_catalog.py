@@ -123,7 +123,7 @@ class Collection(unittest.TestCase):
         panel = parsed(result["merged.jsonl"])[1]
         self.assertEqual(len(panel.people),len({r["master_id"] for r in panel.people.values()}))
         self.assertEqual({"mediterranean","jewish","pacific","lake_sevan","middle_east",
-                          "dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans"},
+                          "dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="main"})
         by_id = {r["id"]:r for r in table(result["membership.tsv"])}
         self.assertEqual(by_id["I21116.AG"],dict(id="I21116.AG",panels="jewish,middle_east",
@@ -133,7 +133,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(panel.people["I21116.AG"]["archive_assessment"],"Pass")
         self.assertEqual(panel.people["I21116.AG"]["review"],"none")
         records = [json.loads(line) for line in result[MERGED_ROLES].splitlines()]
-        for name in ("mediterranean","lake_sevan","middle_east","dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans"):
+        for name in ("mediterranean","lake_sevan","middle_east","dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia"):
             source = self.files[f"context/{name}/pedigrees.jsonl"]
             self.assertEqual([dict(r,release=panel.digest,source=name+"/"+r["source"])
                               for r in map(json.loads,source.splitlines())],
@@ -230,7 +230,7 @@ class Collection(unittest.TestCase):
         merged = parsed(result["merged.jsonl"])[1]
         header, *maps = map(json.loads, result[lineages.MAPPING].splitlines())
         self.assertEqual(header, dict(kind="lineages", schema=1, release=merged.digest))
-        self.assertEqual([r["network"] for r in maps], list(lineages.BALKANS_NETWORKS))
+        self.assertEqual([r["network"] for r in maps], list(lineages.ANATOLIA_NETWORKS))
         self.assertNotIn("jewish", {r["network"] for r in maps})
         seen, keys, blocked = set(), set(), set()
         for mapping in maps:
@@ -262,8 +262,8 @@ class Collection(unittest.TestCase):
                                    ("ldo058.SG", "ldo263.SG")})
         self.assertEqual(seen, {k for k, v in merged.people.items() if v["networks"] != ["jewish"]})
         self.assertTrue(seen.isdisjoint(merged.modern))
-        self.assertEqual(len(seen), 1458)
-        self.assertEqual(len(keys), 2227)
+        self.assertEqual(len(seen), 1537)
+        self.assertEqual(len(keys), 2345)
         self.assertEqual({who for who in seen if "jewish" in merged.people[who]["networks"]},
                          {r["id"] for r in table(result["identities.tsv"])})
 
@@ -273,8 +273,8 @@ class Collection(unittest.TestCase):
         totals = [sum(int(r[k]) for r in counts) for k in
                   ("people","any_reported","y_reported","mt_reported","any_unflagged",
                    "y_unflagged","mt_unflagged","missing_calls","held_pairs")]
-        self.assertEqual(totals, [1458,1362,750,1263,1183,639,1097,214,7])
-        calls = {(r["person"],r["system"]): r for name in lineages.BALKANS_NETWORKS
+        self.assertEqual(totals, [1537,1431,788,1326,1239,666,1149,231,7])
+        calls = {(r["person"],r["system"]): r for name in lineages.ANATOLIA_NETWORKS
                  for r in map(json.loads, result[lineages.path(name)].splitlines())
                  if r["kind"] == "observation"}
         self.assertNotIn(("QED-7.SG","Y"), calls)
@@ -348,7 +348,7 @@ class Collection(unittest.TestCase):
         reports = table(result[full.COUNTS])
         self.assertEqual([int(reports[-1][k]) for k in
             ("people","any_reported","any_unflagged","distinct_records","exports","held_pairs")],
-            [1765,1643,1423,2692,2805,7])
+            [1832,1701,1470,2789,2923,7])
 
     def test_jewish_companions(self):
         result = assemble(self.files)
@@ -408,34 +408,55 @@ class Collection(unittest.TestCase):
         self.assertEqual(verify(prev10), prev10.name)
         prev11 = HERE / "releases" / "6791e2640deff360457838324ca529c883266cdd8353c32513e763f5e04b9ca3"
         self.assertEqual(verify(prev11), prev11.name)
+        prev12 = HERE / "releases" / "a5cd52363113bce90d7d659ef0550c0a27af39c5508a30747c4ca75bde75ca48"
+        self.assertEqual(verify(prev12), prev12.name)
         result = assemble(self.files)
         merged = parsed(result["merged.jsonl"])[1]
-        before = parsed((prev11 / "merged.jsonl").read_bytes())[1]
+        before = parsed((prev12 / "merged.jsonl").read_bytes())[1]
         shared_new = {
-            "I15520.AG", "I15552.AG", "I15742.AG", "I26707.AG", "I26752.AG", "I26762.AG",
-            "I26763.AG", "I26764.AG", "I26766.AG", "I28392.AG", "I28397.AG", "I28447.AG",
-            "I28448.AG", "I33810.TW", "I33812.TW", "I33886.TW", "I33888.TW", "I33889.TW",
-            "I33890.TW", "I34292.TW", "I34294.TW", "I35081.TW", "I7833.AG", "R10477.SG",
-            "R3745.SG", "R3746.SG", "R6701.SG", "R9673.SG",
+            "I10430.AG", "I14824.AG", "I20000.AG", "I4472.AG", "I4475.AG", "I4529.SG",
+            "I4530.AG", "I4532.SG", "I4613.AG", "MA2198.SG", "R10766.SG", "SFI-15.SG",
         }
         self.assertTrue(all(merged.people[k] == r for k, r in before.people.items() if k not in shared_new))
         for k in shared_new:
-            self.assertEqual(merged.people[k]["networks"], ["jewish", "roman_balkans"])
-            self.assertEqual(merged.people[k]["root_in"], ["roman_balkans"])
+            self.assertEqual(merged.people[k]["networks"], ["jewish", "roman_anatolia"])
+            self.assertEqual(merged.people[k]["root_in"], ["roman_anatolia"])
             self.assertTrue(merged.people[k]["root"])
             self.assertEqual(merged.people[k]["archive_assessment"], "Pass")
             for fld in ("site", "mean_ce", "assay", "date", "review", "reserved", "master_id"):
                 self.assertEqual(merged.people[k][fld], before.people[k][fld])
-        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots)), (1765, 2887, 1242))
+        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots)), (1832, 2890, 1321))
         self.assertTrue(set(before.links) <= set(merged.links))
         header, *records = map(json.loads, result["context/merged/projection.jsonl"].splitlines())
         self.assertEqual(header["release"], merged.digest)
-        self.assertEqual(sum(len(r.get("observations", {})) for r in records), 1899)
+        self.assertEqual(sum(len(r.get("observations", {})) for r in records), 1960)
         for r in table(result["context/middle_east/iran_lineages.tsv"]):
             self.assertEqual(r["status"], "review_only")
             calls = list(map(json.loads, result[lineages.path("middle_east")].splitlines()))
             self.assertTrue(all(c["branch"] is None and c["flags"] for c in calls
                                 if c.get("person") == r["person"]))
+
+    def test_roman_anatolia_panel_and_safeguards(self):
+        result = assemble(self.files)
+        an_rows = list(map(json.loads, result[lineages.path("roman_anatolia")].splitlines()))
+        an_calls = {(r["person"], r["system"]): r for r in an_rows if r["kind"] == "observation"}
+        an_holds = {(r["a"], r["b"]) for r in an_rows if r["kind"] == "hold"}
+        self.assertEqual(an_holds, set())
+        # Anchor profiles remain owned by mediterranean without regional duplication or cross-map bridges
+        merged = parsed(result["merged.jsonl"])[1]
+        self.assertEqual(merged.people["NEV021.AG"]["networks"], ["mediterranean"])
+        self.assertEqual(merged.people["QED-2.SG"]["networks"], ["mediterranean"])
+        self.assertEqual(merged.people["QED-7.SG"]["networks"], ["jewish", "mediterranean"])
+        # Normalized ASCII date on EphesosOctagonI.SG is preserved and printable
+        self.assertTrue(merged.people["EphesosOctagonI.SG"]["date"].isprintable())
+        self.assertIn("2180 ± 15 BP", merged.people["EphesosOctagonI.SG"]["date"])
+        # Archive warning flag on I10429.AG is preserved conservatively
+        self.assertTrue(any("mtcontam" in fl for fl in an_calls["I10429.AG", "mt"]["flags"]))
+        # Tampering with Roman Anatolia focal interval evidence fails verification
+        self.change_table("context/roman_anatolia/main_windows.tsv",
+                          lambda rows: next(r for r in rows if r["pair_role"] == "focal").update(window="1:10.00:20.00"))
+        with self.assertRaisesRegex(ValueError, "roman_anatolia window"):
+            assemble(self.files)
 
     def test_roman_balkans_panel_and_safeguards(self):
         result = assemble(self.files)
