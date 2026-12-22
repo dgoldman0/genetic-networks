@@ -11,13 +11,15 @@ ITALY = ("roman_italy",)
 BALKANS = ("roman_balkans",)
 ANATOLIA = ("roman_anatolia",)
 PUNIC_GREEK = ("punic_greek_med",)
+CARPATHIAN = ("carpathian_migration",)
 SILK_ROAD_REGIONS = (*REGIONS, *SILK_ROAD)
 STEPPE_REGIONS = (*SILK_ROAD_REGIONS, *STEPPE)
 IBERIA_REGIONS = (*STEPPE_REGIONS, *IBERIA)
 ITALY_REGIONS = (*IBERIA_REGIONS, *ITALY)
 BALKANS_REGIONS = (*ITALY_REGIONS, *BALKANS)
 ANATOLIA_REGIONS = (*BALKANS_REGIONS, *ANATOLIA)
-ALL_REGIONS = (*ANATOLIA_REGIONS, *PUNIC_GREEK)
+PUNIC_GREEK_REGIONS = (*ANATOLIA_REGIONS, *PUNIC_GREEK)
+ALL_REGIONS = (*PUNIC_GREEK_REGIONS, *CARPATHIAN)
 REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in REGIONS}
 ALL_REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in ALL_REGIONS}
 SEVAN_ROOTS = {"I15731", "I18166", "I18276", "I18483", "I19326"}
@@ -136,11 +138,60 @@ PUNIC_GREEK_JEWISH_REVIEW = {
     "TAQ004": "mt_unknown,damage_unknown",
     "TAQ018": "mt_unknown,damage_unknown",
 }
+CARPATHIAN_JEWISH_ARMS = frozenset({
+    "ASZK-1.SG", "CSK025.AG", "KFJ033.AG", "KFJ036.AG", "KFJ043.AG", "KUP026.AG",
+    "LEO020.AG", "LEO039.AG", "LEO067.AG", "LEO087.AG", "LEO098.AG", "LEO104.AG",
+    "LEO139.AG", "LEO153.AG", "MGS039.AG", "MGS110.AG", "MGS115.AG", "MGS248.AG",
+    "MGS292.AG", "MGS307.AG", "MGS315.AG", "MGS316.AG", "OBT-3.SG", "OBT-56.SG",
+    "PTL013.AG", "TGB023.AG", "TGH015.AG", "TGH016.AG", "TGH058.AG",
+})
+CARPATHIAN_JEWISH_REVIEW = {
+    "A1806": "mt_unknown", "A1810": "mt_unknown", "A181015": "mt_unknown",
+    "A181024": "mt_unknown", "A181025": "mt_unknown", "A181029": "mt_unknown",
+    "A1812": "mt_unknown", "A1814": "mt_unknown", "A1824": "mt_unknown",
+    "ADN001": "mt_unknown", "AHPS206W": "mt_unknown,damage_unknown",
+    "ALT-369": "mt_unknown,warning", "ALT-442": "mt_unknown,warning",
+    "ALT-596": "mt_unknown", "ARK-38": "mt_unknown", "CSK009": "mt_unknown",
+    "CSPF-182": "mt_unknown,warning", "HNJ003": "mt_unknown", "HNJ015": "mt_unknown",
+    "I12991": "none", "I16744": "none", "I16751": "none", "I18743": "none",
+    "I19104": "none", "I19110": "none",
+    "I19265": "mt_unknown,X_unknown,damage_unknown",
+    "I19266": "mt_unknown,X_unknown,damage_unknown",
+    "I32376": "none", "IND009": "mt_unknown",
+    "KBS14": "mt_unknown,damage_unknown", "KD-16": "mt_unknown,warning",
+    "KD-29": "mt_unknown", "KFJ004": "mt_unknown", "KFP-7": "mt_unknown,warning",
+    "KK1-252": "mt_unknown,warning", "KK2-429": "mt_unknown",
+    "KUP011": "mt_unknown,X_unknown", "KUP016": "none", "LEO054": "mt_unknown",
+    "MGS001": "mt_unknown", "MGS030": "mt_unknown,X_unknown", "MGS055": "mt_unknown",
+    "MGS142": "mt_unknown,X_unknown", "MGS143": "mt_unknown,X_unknown",
+    "MGS150": "mt_unknown", "MGS151": "mt_unknown,X_unknown", "MGS174": "mt_unknown",
+    "MGS206": "mt_unknown,X_unknown", "MGS215": "mt_unknown",
+    "MGS263": "mt_unknown,X_unknown", "MGS286": "mt_unknown,X_unknown",
+    "MGS305": "mt_unknown", "MGS407": "mt_unknown,X_unknown",
+    "MM-61": "mt_unknown,warning", "MT-74": "mt_unknown,warning",
+    "R10665": "mt_unknown,damage_unknown", "RKC017": "none", "RKC029": "none",
+    "RKF017": "mt_unknown", "RKF038": "mt_unknown,X_unknown",
+    "RKF054": "mt_unknown,X_unknown", "RKF055": "mt_unknown",
+    "RKF062": "mt_unknown,X_unknown", "RKF074": "mt_unknown,X_unknown",
+    "RKF116": "mt_unknown", "RKF117": "X_unknown",
+    "RKF124": "mt_unknown,X_unknown", "RKF134": "mt_unknown",
+    "RKF189": "mt_unknown", "RKF222": "none", "RKF226": "mt_unknown,X_unknown",
+    "RKF247": "mt_unknown,X_unknown", "RKO005": "mt_unknown,X_unknown",
+    "RKO014": "mt_unknown", "RKO018": "mt_unknown,X_unknown",
+    "SSD-35": "mt_unknown", "SZ15": "mt_unknown", "SZ2": "mt_unknown",
+    "SZ23": "mt_unknown", "SZ43": "mt_unknown", "SZF-181": "mt_unknown",
+    "SZF-371": "mt_unknown", "SZK-180": "mt_unknown,warning",
+    "SZKT-311": "mt_unknown,warning", "SZRV-147": "mt_unknown,warning",
+    "SZRV-67": "mt_unknown", "TGH068": "mt_unknown,damage_unknown",
+    "TMH-509": "mt_unknown,warning",
+}
 
 
 def active_regions(mapping):
-    if any(n in mapping for n in PUNIC_GREEK) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in PUNIC_GREEK):
+    if any(n in mapping for n in CARPATHIAN) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in CARPATHIAN):
         return ALL_REGIONS
+    if any(n in mapping for n in PUNIC_GREEK) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in PUNIC_GREEK):
+        return PUNIC_GREEK_REGIONS
     if any(n in mapping for n in ANATOLIA) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in ANATOLIA):
         return ANATOLIA_REGIONS
     if any(n in mapping for n in BALKANS) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in BALKANS):
@@ -161,6 +212,8 @@ def primary(name, r):
         return r["region"] == "Bronze" or r["panel"] == "1"
     if name == "lake_sevan" and "group" in r:
         return r["group"] in ("sevan", "outside")
+    if name in CARPATHIAN:
+        return r["group"] in ("focal", "steppe_bridge") and r["genetic_id"] not in CARPATHIAN_JEWISH_ARMS
     if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK:
         return r["group"] == "focal"
     if name == "xinjiang":
@@ -233,6 +286,17 @@ def anatolia_flags(r, held_people):
 def punic_greek_flags(r, held_people):
     if r["master_id"] in PUNIC_GREEK_JEWISH_REVIEW:
         return PUNIC_GREEK_JEWISH_REVIEW[r["master_id"]]
+    items = [] if r["assessment"] == "Pass" else [r["assessment"]]
+    if r["warnings"] not in ("", ".."):
+        items.append("archive warning")
+    if r["master_id"] in held_people:
+        items.append("identity hold on pairwise check")
+    return ", ".join(items) or "none"
+
+
+def carpathian_flags(r, held_people):
+    if r["master_id"] in CARPATHIAN_JEWISH_REVIEW:
+        return CARPATHIAN_JEWISH_REVIEW[r["master_id"]]
     items = [] if r["assessment"] == "Pass" else [r["assessment"]]
     if r["warnings"] not in ("", ".."):
         items.append("archive warning")
@@ -342,6 +406,16 @@ def regional_rosters(files, main, approved, table):
                 require(p["archive_assessment"]==r["assessment"] and p["review"]==punic_greek_flags(r, held_people),
                         f"{name} review {who}")
                 root = True
+            elif name in CARPATHIAN:
+                roster_mids = {rr["master_id"] for rr in roster.values()}
+                held_people = {
+                    u for hr in table(files[f"context/{name}/identity.tsv"])
+                    if hr["status"] == "hold" and hr["a"] in roster_mids and hr["b"] in roster_mids
+                    for u in (hr["a"], hr["b"])
+                }
+                require(p["archive_assessment"]==r["assessment"] and p["review"]==carpathian_flags(r, held_people),
+                        f"{name} review {who}")
+                root = True
             elif name == "lake_sevan":
                 root = key in SEVAN_ROOTS or r.get("group") == "outside"
             else:
@@ -356,7 +430,7 @@ def regional_rosters(files, main, approved, table):
                 "Review cross-panel family evidence "+who)
         for field in ("master_id", "skeletal_code"):
             require({r[field] for r in group.values()}=={approved[who][field]}, "Review "+field+" "+who)
-        require(len({r["sex"] for r in group.values()})==1,"Review sex "+who)
+        require(len({{"U": "?"}.get(r["sex"], r["sex"]) for r in group.values()})==1,"Review sex "+who)
     require(set(approved)=={k for k,v in shared.items() if len(v)>1}, "Stale identity approval")
     return rosters
 
@@ -387,6 +461,34 @@ def check_family(name, files, bound, roster, table):
                     and Decimal(w["all_observed"]) < Decimal(w["all_expected"])
                     and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])):
                 expected.setdefault(key, "screen_segment")
+    elif name in CARPATHIAN:
+        held = {tuple(sorted((r["a"], r["b"]))) for r in table(files[f"context/{name}/identity.tsv"])
+                if r["status"] == "hold" and r["a"] in ids and r["b"] in ids}
+        expected = {tuple(sorted((r["a"], r["b"]))): "unknown"
+                    for r in table(files[f"context/{name}/relationships.tsv"])
+                    if r["a"] in ids and r["b"] in ids}
+        wins = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[f"context/{name}/main_windows.tsv"])
+                if r["pair_role"] == "focal"}
+        for r in table(files[f"context/{name}/main_leads.tsv"]):
+            if r["pair_role"] != "focal":
+                continue
+            key = tuple(sorted((r["a"], r["b"])))
+            if key in held:
+                continue
+            w = wins.get(key)
+            if (w and r["trigger"] == "1" and r["joint"] == "1"
+                    and r["priority_votes_fwd"] != "NA" and int(r["priority_votes_fwd"]) >= 11
+                    and r["date_gap_yr"] == "0" and w["both_alleles_excess"] == "1"
+                    and Decimal(w["all_observed"]) < Decimal(w["all_expected"])
+                    and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])):
+                expected.setdefault(key, "screen_segment")
+        for key in held:
+            expected[key] = "hold"
+        for sr in table(files[f"context/{name}/stage3_validation_summary.tsv"]):
+            if Decimal(sr["ancibd_sum_ge12_cm"]) >= 20:
+                a, b = [x.strip() for x in sr["pair"].split(" x ")]
+                if a in ids and b in ids:
+                    expected.setdefault(tuple(sorted((a, b))), "lead")
     elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK:
         held = {tuple(sorted((r["a"], r["b"]))) for r in table(files[f"context/{name}/identity.tsv"])
                 if r["status"] == "hold" and r["group_a"] == "focal" and r["group_b"] == "focal"}
@@ -426,9 +528,10 @@ def check_family(name, files, bound, roster, table):
             continue
         key = tuple(sorted(roster[row[k]]["master_id"] for k in ("a","b")))
         parent = expected.pop(key, None)
-        require(parent is not None and (parent in ids or parent in ("hold","unknown","-","screen_segment")),
+        require(parent is not None and (parent in ids or parent in ("hold","unknown","-","screen_segment","lead")),
                 "Unexpected regional relationship")
         kind = ("hold" if parent=="hold" else "screen_segment" if parent=="screen_segment"
+                else "lead" if parent=="lead"
                 else "parent_child" if parent in ids else "recorded")
         require(row["evidence"]==kind and row["parent"]==ids.get(parent,"unknown"), "Family evidence changed")
     require(not expected, "Incomplete regional relationships")
@@ -477,9 +580,11 @@ def check_intervals(files, main, rosters, table):
                     continue
                 require(Decimal(y) - Decimal(x) == 12, "Xinjiang window changed")
                 expect[f"main_windows.tsv/{a}/{b}"] = (ids[a], ids[b], [int(c), int(r["start_bp"]), int(r["end_bp"]), x, y])
-        elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK:
+        elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in CARPATHIAN:
             held = {tuple(sorted((r["a"], r["b"]))) for r in rows("identity")
-                    if r["status"] == "hold" and r["group_a"] == "focal" and r["group_b"] == "focal"}
+                    if r["status"] == "hold" and (
+                        (r["a"] in ids and r["b"] in ids) if name in CARPATHIAN
+                        else (r["group_a"] == "focal" and r["group_b"] == "focal"))}
             qual = {tuple(sorted((r["a"], r["b"]))) for r in rows("main_leads")
                     if r["pair_role"] == "focal" and r["trigger"] == "1" and r["joint"] == "1"
                     and r["priority_votes_fwd"] != "NA" and int(r["priority_votes_fwd"]) >= 11

@@ -15,7 +15,7 @@ import extensions
 import regional_lineages as lineages
 import combined_lineages as combined
 from schema_v1 import Panel, decode, encode, number, require
-from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, ANATOLIA, BALKANS, IBERIA, ITALY, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SILK_ROAD,
+from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, ITALY, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SILK_ROAD,
                               STEPPE, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
@@ -295,7 +295,7 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -356,6 +356,9 @@ def assemble(files):
     punic_greek = bool(set(PUNIC_GREEK) & main.keys())
     if punic_greek:
         require(set(PUNIC_GREEK) <= main.keys() and anatolia, "Incomplete Punic-Greek Mediterranean panel set")
+    carpathian = bool(set(CARPATHIAN) & main.keys())
+    if carpathian:
+        require(set(CARPATHIAN) <= main.keys() and punic_greek, "Incomplete Carpathian Migration panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -653,6 +656,28 @@ def assemble(files):
             "[Punic-Greek Mediterranean families](context/punic_greek_med/pedigrees.jsonl) · "
             "[Punic-Greek Mediterranean lineages](context/punic_greek_med/lineages.jsonl) · "
             "[Distant kinship review](context/punic_greek_med/distant_leads.tsv)", ""])
+    if carpathian:
+        index = [line.replace("records from all fourteen panels.", "records from all fifteen panels.")
+                     .replace("all thirteen regional sources", "all fourteen regional sources")
+                     .replace("thirteen-source regional mapping", "fourteen-source regional mapping")
+                     .replace("## Fourteen-panel lineage searches", "## Fifteen-panel lineage searches")
+                     .replace("the thirteen regional sources", "the fourteen regional sources")
+                     .replace("fourteen-source mapping", "fifteen-source mapping") for line in index]
+        index.extend(["## Carpathian Basin, Danube, and Volga-Ural migration addition", "",
+            "Study 37 (37_carpathian_migration/) adds 1,611 Early Medieval Central European, Danube, "
+            "and Volga-Ural migration-horizon burials (400–1200 CE, AADR v66.p1, across 206 sites and "
+            "26 publications) in [carpathian_migration.jsonl](carpathian_migration.jsonl) (1,532 measured "
+            "12 cM links including the 118.77 km Tisza Avar pair SZOD1-829.SG × TMH-199.SG, 4,010 reviewed "
+            "family records including two Stage 3 raw-BAM/GLIMPSE2 diploid-validated cross-site leads "
+            "CGG_2_018927.SG × MGS231.AG and HMSZ-231.SG × SP-2.SG, and one cross-publication duplicate "
+            "hold on KFP-7.SG × KUP004.AG), extending the merged graph to 3,721 distinct historical profiles. "
+            "Twenty-nine burials carrying existing family arms in jewish remain owned solely by jewish, while "
+            "88 arm-free AADR profiles overlap the Jewish comparison set with zero active intervals in the "
+            "Jewish panel.", "",
+            "[Carpathian migration families](context/carpathian_migration/pedigrees.jsonl) · "
+            "[Carpathian migration lineages](context/carpathian_migration/lineages.jsonl) · "
+            "[Stage 3 raw-BAM diploid validation](context/carpathian_migration/stage3_validation_summary.tsv) · "
+            "[Distant kinship review](context/carpathian_migration/distant_leads.tsv)", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])

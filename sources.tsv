@@ -13,6 +13,7 @@ roman_italy	main	adna-cross-site-kinship	34_roman_italy/outputs/panel.jsonl	roma
 roman_balkans	main	adna-cross-site-kinship	04_eastern_mediterranean/balkans/outputs/panel.jsonl	roman_balkans.jsonl
 roman_anatolia	main	adna-cross-site-kinship	04_eastern_mediterranean/anatolia/outputs/panel.jsonl	roman_anatolia.jsonl
 punic_greek_med	main	adna-cross-site-kinship	36_punic_greek_med/outputs/panel.jsonl	punic_greek_med.jsonl
+carpathian_migration	main	adna-cross-site-kinship	37_carpathian_migration/outputs/panel.jsonl	carpathian_migration.jsonl
 mediterranean-original	archive	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/panel.jsonl	archive/mediterranean-original.jsonl
 jewish-exploratory	alternative	genetic-network-discovery	applications/jewish/update/outputs/exploratory.jsonl	alternatives/jewish-exploratory.jsonl
 jewish-original	archive	genetic-network-discovery	applications/jewish/outputs/panel.jsonl	archive/jewish-original.jsonl
@@ -80,7 +81,7 @@ mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/ir
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/publication.tsv	context/mediterranean/publication.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/mt_sites.tsv	context/mediterranean/mt_sites.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/summary.tsv	context/mediterranean/iron_summary.tsv
-merged	context	adna-cross-site-kinship	36_punic_greek_med/outputs/trees.tsv	context/merged/trees.tsv
+merged	context	adna-cross-site-kinship	37_carpathian_migration/outputs/trees.tsv	context/merged/trees.tsv
 merged	context	adna-cross-site-kinship	27_registry_update/handoff/inputs.tsv	context/merged/review_inputs.tsv
 middle_east	context	adna-cross-site-kinship	27_registry_update/handoff/iran.tsv	context/middle_east/iran_lineages.tsv
 merged	context	adna-cross-site-kinship	23_levant_sevan/hazor/outputs/placements.tsv	context/merged/hazor_placements.tsv
@@ -165,3 +166,18 @@ punic_greek_med	context	adna-cross-site-kinship	36_punic_greek_med/outputs/main_
 punic_greek_med	context	adna-cross-site-kinship	36_punic_greek_med/outputs/main_windows.tsv	context/punic_greek_med/main_windows.tsv
 punic_greek_med	context	adna-cross-site-kinship	36_punic_greek_med/outputs/distant_leads.tsv	context/punic_greek_med/distant_leads.tsv
 punic_greek_med	context	adna-cross-site-kinship	36_punic_greek_med/outputs/evidence.jsonl	context/punic_greek_med/pedigrees.jsonl
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/people.tsv	context/carpathian_migration/people.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/inputs.tsv	context/carpathian_migration/inputs.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/relationships.tsv	context/carpathian_migration/relationships.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/identity.tsv	context/carpathian_migration/identity.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/main_leads.tsv	context/carpathian_migration/main_leads.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/main_windows.tsv	context/carpathian_migration/main_windows.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/distant_leads.tsv	context/carpathian_migration/distant_leads.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/stage3_validation_summary.tsv	context/carpathian_migration/stage3_validation_summary.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/stage3_ibd_tracts.tsv	context/carpathian_migration/stage3_ibd_tracts.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/stage3_raw_bam_verification.tsv	context/carpathian_migration/stage3_raw_bam_verification.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/stage3_bam_imputation_qc.tsv	context/carpathian_migration/stage3_bam_imputation_qc.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/stage3_ena_provenance.tsv	context/carpathian_migration/stage3_ena_provenance.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/stage3_negative_controls.tsv	context/carpathian_migration/stage3_negative_controls.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/stage3_pedigree_posterior.tsv	context/carpathian_migration/stage3_pedigree_posterior.tsv
+carpathian_migration	context	adna-cross-site-kinship	37_carpathian_migration/outputs/evidence.jsonl	context/carpathian_migration/pedigrees.jsonl

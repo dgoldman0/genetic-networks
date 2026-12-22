@@ -13,6 +13,7 @@ ITALY_NETWORKS = (*IBERIA_NETWORKS, "roman_italy")
 BALKANS_NETWORKS = (*ITALY_NETWORKS, "roman_balkans")
 ANATOLIA_NETWORKS = (*BALKANS_NETWORKS, "roman_anatolia")
 PUNIC_GREEK_NETWORKS = (*ANATOLIA_NETWORKS, "punic_greek_med")
+CARPATHIAN_NETWORKS = (*PUNIC_GREEK_NETWORKS, "carpathian_migration")
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -23,6 +24,7 @@ SHA256 = "4a8e15d0b8d5a8bd6c929ccab7ff83a17091dc91b5e0d8015d9896dd9a5f7f7a"
 CARRION_FILE = "mmc3.xlsx"
 CARRION_ACCESSION = "Carrión et al. Cell 2026 doi:10.1016/j.cell.2026.09.052"
 CARRION_SHA256 = "b5e72b0450c1369665f8e90a4dcc806e32e27d2c2820fa0161d735e24f723511"
+CARPATHIAN_SHA256 = "27ccd18c5a4386771b4eb2eae99d0114ead0c58775d4087460f7ca798c649052"
 PUNIC_GREEK_SHA256 = "a36c10f261e462eb55a2084160e3e917b50c4664c61f997c0ff5571d36363124"
 ANATOLIA_SHA256 = "e77c2ba558b99a1916916cc814837469689be5b3e5393bb94fbebd7c45ffdea6"
 BALKANS_SHA256 = "1aeee3a30720e4a5c3aa71d379cddb8dbc5f5bc7db00fc8bf11dbc17a134d06c"
@@ -37,6 +39,8 @@ SEX_MAP = {"U": "?", "F": "F", "M": "M"}
 
 def active_networks(container):
     if hasattr(container, "__truediv__"):
+        if (container / "carpathian_migration.jsonl").exists():
+            return CARPATHIAN_NETWORKS
         if (container / "punic_greek_med.jsonl").exists():
             return PUNIC_GREEK_NETWORKS
         if (container / "roman_anatolia.jsonl").exists():
@@ -52,6 +56,8 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for k in ("carpathian_migration", "carpathian_migration.jsonl", "context/carpathian_migration/lineages.jsonl")):
+        return CARPATHIAN_NETWORKS
     if any(k in container for k in ("punic_greek_med", "punic_greek_med.jsonl", "context/punic_greek_med/lineages.jsonl")):
         return PUNIC_GREEK_NETWORKS
     if any(k in container for k in ("roman_anatolia", "roman_anatolia.jsonl", "context/roman_anatolia/lineages.jsonl")):
@@ -109,7 +115,7 @@ def observations(person, row):
             continue
         value = row[system.lower()]
         sex_y_anomaly = system == "Y" and value == "n/a (female)"
-        branch = None if (sex_y_anomaly or value in ("..", "n/a (<2x)")) else value
+        branch = None if (sex_y_anomaly or value in ("..", "NA", "n/a (<2x)")) else value
         require(branch is None or (branch.isprintable() and branch[:1].isupper()),
                 "Unknown archive code for " + person)
         flags = []
@@ -191,7 +197,9 @@ def build(files, main, rosters, merged, table, tsv):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets == PUNIC_GREEK_NETWORKS:
+    if nets == CARPATHIAN_NETWORKS:
+        pin = CARPATHIAN_SHA256
+    elif nets == PUNIC_GREEK_NETWORKS:
         pin = PUNIC_GREEK_SHA256
     elif nets == ANATOLIA_NETWORKS:
         pin = ANATOLIA_SHA256
