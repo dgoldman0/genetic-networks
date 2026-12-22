@@ -1,0 +1,10 @@
+panel	people	any_reported	y_reported	mt_reported	any_unflagged	y_unflagged	mt_unflagged	missing_calls	held_pairs
+pacific	120	120	60	120	102	55	102	0	0
+mediterranean	85	81	48	76	76	44	71	9	0
+lake_sevan	121	120	64	115	78	38	73	6	2
+middle_east	137	129	67	128	102	46	102	14	1
+dulan	10	10	4	10	10	4	10	1	0
+xinjiang	153	152	81	150	133	68	133	3	0
+xiongnu_mongolia	77	77	40	75	72	36	70	2	0
+iron_age_kazakhstan	86	85	45	83	83	44	81	3	1
+roman_iberia	296	257	136	222	224	115	199	87	3

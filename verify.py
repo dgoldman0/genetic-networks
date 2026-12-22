@@ -39,9 +39,10 @@ def check_lineages(folder, merged, annotation, exhaustive):
             {who for who, _ in combined.calls} == people and
             all(len(keys) == 1 for keys in combined.calls.values()), "Changed regional lineage evidence")
     if annotation is not None:
-        raw = tsv(lineages.extract(annotation, people))
+        aadr_people = {r["person"] for r in expected.values() if r["source_sha256"] == lineages.SHA256}
+        raw = tsv(lineages.extract(annotation, aadr_people))
         require(raw == (folder / lineages.ARCHIVE).read_bytes(), "Archive extract mismatch")
-        print(f"Reproduced {len(people)} records from the public annotation file.")
+        print(f"Reproduced {len(aadr_people)} records from the public annotation file.")
     families = read(folder / MERGED_ROLES)
     shared = {w for w in people if len(merged.people[w]["networks"]) > 1}
     replay_labels("regional", merged, mappings, sources, families, combined, shared, exhaustive, owners)
@@ -142,13 +143,16 @@ def compare(folder, tool, annotation=None, exhaustive=False):
             layer(alt, EXPLORATORY_ROLES)
         contexts.extend((network,path) for network,path in ALL_REGIONAL_ROLES.items() if (folder/path).exists())
         expected_births, expected_pairs = set(), set()
+        deferred_jewish = {("R10499.SG", "R10501.SG"): "roman_iberia"} if (folder / "roman_iberia.jsonl").exists() else {}
         for network, name in contexts:
             source = Panel.read(folder / (network+".jsonl"))
             original = layer(source, name)
-            require(expected_births.isdisjoint(original.births) and expected_pairs.isdisjoint(original.evidence),
+            own_evidence = ({k: v for k, v in original.evidence.items() if k not in deferred_jewish}
+                            if network == "jewish" else original.evidence)
+            require(expected_births.isdisjoint(original.births) and expected_pairs.isdisjoint(own_evidence),
                     "Conflicting evidence owners")
             expected_births.update(original.births)
-            expected_pairs.update(original.evidence)
+            expected_pairs.update(own_evidence)
             for person in source.people:
                 # A reviewed shared person may also have contacts in a different source.
                 contacts = combined.adj[person]
@@ -156,10 +160,17 @@ def compare(folder, tool, annotation=None, exhaustive=False):
                     contacts = contacts & source.people.keys()
                 require(original.adj[person] == contacts, "Changed family contacts")
             for before, after in ((original.births, combined.births),
-                                  (original.evidence, combined.evidence)):
+                                  (own_evidence, combined.evidence)):
                 for key, record in before.items():
                     require(after[key] == dict(record, release=merged.digest,
                             source=network + "/" + record["source"]), "Changed family record")
+            if network == "jewish":
+                for key, owner in deferred_jewish.items():
+                    require(key in original.evidence and key in combined.evidence
+                            and original.evidence[key]["evidence"] == combined.evidence[key]["evidence"] == "recorded"
+                            and original.evidence[key]["parent"] == combined.evidence[key]["parent"] == "unknown"
+                            and combined.evidence[key]["source"].startswith(owner + "/"),
+                            "Deferred shared family record changed")
             print(f"Verified {len(original.births)} {network} birth ranges and "
                   f"{len(original.evidence)} comparisons in both releases.")
         require(expected_births == combined.births.keys() and expected_pairs == combined.evidence.keys(),

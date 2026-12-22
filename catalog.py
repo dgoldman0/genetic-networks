@@ -15,7 +15,7 @@ import extensions
 import regional_lineages as lineages
 import combined_lineages as combined
 from schema_v1 import Panel, decode, encode, number, require
-from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, REGIONS, REGIONAL_ROLES, SILK_ROAD,
+from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, IBERIA, REGIONS, REGIONAL_ROLES, SILK_ROAD,
                               STEPPE, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
@@ -48,11 +48,12 @@ EXPLORATORY_ROLES = "context/jewish/exploratory.jsonl"
 MERGED_ROLES = "context/merged/pedigrees.jsonl"
 
 
-def rebind(data, source, merged, network="pacific", roster=None):
+def rebind(data, source, merged, network="pacific", roster=None, deferred=None):
     """Carry reviewed historical context to identical profiles in this particular union."""
     require(network in {"pacific", "jewish"} or network in ALL_REGIONS, "Unknown family context")
     regional = network in ALL_REGIONS
     require(regional == (roster is not None), "Missing reviewed roster")
+    deferred = {} if deferred is None else deferred
     def eligible(who):
         # Only the reviewed regional source can supply evidence for a shared profile.
         # The Jewish file stays restricted to its own unshared profiles.
@@ -62,7 +63,7 @@ def rebind(data, source, merged, network="pacific", roster=None):
                       and who in roster))
                 and merged.people[who]["assay"] == source.people[who]["assay"])
 
-    lines, births, arms = [], set(), set()
+    lines, births, arms, used_deferred = [], set(), set(), set()
     for line in data.decode().splitlines():
         row = decode(line)
         require(row["release"] == source.digest, "Outdated pedigree evidence")
@@ -89,6 +90,15 @@ def rebind(data, source, merged, network="pacific", roster=None):
             require((type(n) is int and n >= 0) or (network == "jewish" and n is None),
                     "Invalid marker count")
             pair = tuple(sorted((row["a"], row["b"])))
+            if network == "jewish" and pair in deferred:
+                reg = deferred[pair]
+                require(pair not in arms and row["evidence"] == "recorded" and row["parent"] == "unknown"
+                        and all(w in source.people and merged.people[w]["networks"] == sorted(["jewish", reg])
+                                and merged.people[w]["assay"] == source.people[w]["assay"] for w in pair),
+                        "Invalid deferred shared pedigree comparison")
+                arms.add(pair)
+                used_deferred.add(pair)
+                continue
             require(pair[0] != pair[1] and pair not in arms and all(map(eligible, pair)),
                     "Invalid pedigree comparison")
             require(row["parent"] == "unknown" or (row["evidence"] == "parent_child"
@@ -96,11 +106,11 @@ def rebind(data, source, merged, network="pacific", roster=None):
             arms.add(pair)
         lines.append(encode(dict(row,release=merged.digest,source=network+"/"+row["source"]))+"\n")
     expected = source.roots if network == "jewish" else source.people.keys()
-    require(births == expected and arms, "Incomplete family context")
+    require(births == expected and arms and used_deferred == deferred.keys(), "Incomplete family context")
     return "".join(lines).encode()
 
 
-def jewish_context(files, source, alternative, merged, approved, pac, med):
+def jewish_context(files, source, alternative, merged, approved, pac, med, deferred=None):
     """Check both release bindings and the evidence carried by each contact."""
     rows = table(files["context/jewish/people.tsv"])
     people = {r["id"]: r for r in rows}
@@ -123,7 +133,7 @@ def jewish_context(files, source, alternative, merged, approved, pac, med):
     alt = [decode(line) for line in files[EXPLORATORY_ROLES].decode().splitlines()]
     require(alt == [dict(r, release=alternative.digest) for r in main],
             "Exploratory evidence differs from primary context")
-    result = rebind(files[JEWISH_ROLES], source, merged, "jewish")
+    result = rebind(files[JEWISH_ROLES], source, merged, "jewish", deferred=deferred)
     counts = [Counter(tuple(sorted((l.a,l.b))) for l in panel.links)
               for panel in (source, alternative)]
     arms = {}
@@ -285,7 +295,7 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -331,6 +341,9 @@ def assemble(files):
     steppe = bool(set(STEPPE) & main.keys())
     if steppe:
         require(set(STEPPE) <= main.keys() and silk_road, "Incomplete Eurasian Steppe panel set")
+    iberia = bool(set(IBERIA) & main.keys())
+    if iberia:
+        require(set(IBERIA) <= main.keys() and steppe, "Incomplete Roman Iberia panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -388,8 +401,11 @@ def assemble(files):
     if JEWISH_ROLES in files or EXPLORATORY_ROLES in files:
         require(alternative and PACIFIC_ROLES in files and JEWISH_ROLES in files
                 and EXPLORATORY_ROLES in files, "Incomplete family release")
+        deferred = {}
+        if iberia:
+            deferred[("R10499.SG", "R10501.SG")] = "roman_iberia"
         files[MERGED_ROLES] += jewish_context(files, main["jewish"][2], alternative, panel,
-                                              approved, pac, med)
+                                              approved, pac, med, deferred=deferred)
         index.extend(["## Family searches", "",
                       "Choose the file for the panel you search. "
                       "[Jewish](context/jewish/pedigrees.jsonl) · "
@@ -526,6 +542,27 @@ def assemble(files):
             "[Iron Age Kazakhstan families](context/iron_age_kazakhstan/pedigrees.jsonl) · "
             "[Iron Age Kazakhstan lineages](context/iron_age_kazakhstan/lineages.jsonl) · "
             "[Nearest-ancestry audits](context/merged/steppe_audits.tsv)", ""])
+    if iberia:
+        index = [line.replace("records from all nine panels.", "records from all ten panels.")
+                     .replace("all eight regional sources", "all nine regional sources")
+                     .replace("eight-source regional mapping", "nine-source regional mapping")
+                     .replace("## Nine-panel lineage searches", "## Ten-panel lineage searches")
+                     .replace("the eight regional sources", "the nine regional sources")
+                     .replace("nine-source mapping", "ten-source mapping") for line in index]
+        index.extend(["## Roman and Visigothic Iberia addition", "",
+            "Study 32 integrates the public Carrión et al. Cell 2026 release with Roman, Late Antique, "
+            "and Early Medieval Iberian burials from AADR v66.p1 into [roman_iberia.jsonl](roman_iberia.jsonl) "
+            "(296 focal burials, 36 measured 12 cM links including the 568.5 km Castelló–Mérida control "
+            "I22103.AGTW × I23273.AG and unannotated-in-AADR Las Gobas link ldo040.SG × ldo257.SG, 172 "
+            "reviewed family records, and 3 within-site 22-autosome identity holds: I3983.AG × I4054.AG, "
+            "ldo048.SG × ldo249.SG, and ldo058.SG × ldo263.SG), extending the merged graph to 1,447 distinct "
+            "historical profiles. Nine AADR Iberian profiles overlap the Jewish comparison set and carry zero "
+            "active intervals in the Jewish panel.", "",
+            "[Roman Iberia families](context/roman_iberia/pedigrees.jsonl) · "
+            "[Roman Iberia lineages](context/roman_iberia/lineages.jsonl) · "
+            "[Distant kinship review](context/roman_iberia/distant_leads.tsv) · "
+            "[Lucena f4 benchmark](context/roman_iberia/lucena_f4_contrasts.tsv) · "
+            "[Release coverage audit](context/roman_iberia/carrion_coverage_audit.tsv)", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])

@@ -8,6 +8,7 @@ from schema_v1 import decode, encode, require
 NETWORKS = ("pacific", "mediterranean", "lake_sevan", "middle_east")
 SILK_ROAD_NETWORKS = (*NETWORKS, "dulan", "xinjiang")
 STEPPE_NETWORKS = (*SILK_ROAD_NETWORKS, "xiongnu_mongolia", "iron_age_kazakhstan")
+IBERIA_NETWORKS = (*STEPPE_NETWORKS, "roman_iberia")
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -15,6 +16,10 @@ COUNTS = "context/lineage_counts.tsv"
 ANNOTATION = "v66.p1_1240K.aadr.PUB.anno"
 ACCESSION = "AADR v66.p1 doi:10.7910/DVN/FFIDCW"
 SHA256 = "4a8e15d0b8d5a8bd6c929ccab7ff83a17091dc91b5e0d8015d9896dd9a5f7f7a"
+CARRION_FILE = "mmc3.xlsx"
+CARRION_ACCESSION = "Carrión et al. Cell 2026 doi:10.1016/j.cell.2026.09.052"
+CARRION_SHA256 = "b5e72b0450c1369665f8e90a4dcc806e32e27d2c2820fa0161d735e24f723511"
+IBERIA_SHA256 = "4586564d0ac0b4b71aeac697efb18314660137146d3b0d238a3926d6abd30a61"
 STEPPE_SHA256 = "0defd71afde14a5326838183e15218528b7ef25d1688c673bd9fda7ed9c9098f"
 SILK_ROAD_SHA256 = "ed2c251bec3d86aefbf77493349f75f3360e3d4f36e6a9455b5102cd8ec84143"
 EXTENDED_SHA256 = "054e3d845826ece608c0c538663f975b49336702f1dd64c202d8992fd6043269"
@@ -24,11 +29,15 @@ SEX_MAP = {"U": "?", "F": "F", "M": "M"}
 
 def active_networks(container):
     if hasattr(container, "__truediv__"):
+        if (container / "roman_iberia.jsonl").exists():
+            return IBERIA_NETWORKS
         if (container / "xiongnu_mongolia.jsonl").exists() or (container / "iron_age_kazakhstan.jsonl").exists():
             return STEPPE_NETWORKS
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for k in ("roman_iberia", "roman_iberia.jsonl", "context/roman_iberia/lineages.jsonl")):
+        return IBERIA_NETWORKS
     if any(k in container for k in ("xiongnu_mongolia", "iron_age_kazakhstan",
                                      "xiongnu_mongolia.jsonl", "iron_age_kazakhstan.jsonl",
                                      "context/xiongnu_mongolia/lineages.jsonl",
@@ -96,11 +105,41 @@ def observations(person, row):
                    support="reported" if branch else "uncertain", flags=flags)
 
 
-def validate(name, roster, members, archive, records):
+def carrion_observations(person, row):
+    """Preserve Carrión et al. Cell 2026 Table S1A lineage calls conservatively."""
+    require(row["sex"] in ("M", "F", "U") and row["assessment"] == "Pass",
+            "Review Carrión status for " + person)
+    require(row["sex"] != "F" or row["y"] in ("n/a (female)", ".."), "Review Carrión Y record " + person)
+    for system in ("mt", "Y"):
+        if system == "Y" and row["sex"] != "M":
+            continue
+        value = row[system.lower()].strip()
+        provisional = value.startswith("possibly ")
+        branch = None if (provisional or value in ("..", "n/a (<2x)", "n/a (<2x coverage)", "inconclusive")) else value
+        require(branch is None or (branch.isprintable() and branch[:1].isupper()),
+                "Unknown Carrión lineage code for " + person + ": " + value)
+        flags = []
+        if row["warnings"] not in ("", ".."):
+            flags.append(row["warnings"])
+        if provisional:
+            flags.append(f"Provisional {system} assignment: {value}")
+        yield dict(kind="observation", person=person, system=system, assay=row["assay"],
+                   source=CARRION_ACCESSION + " Table S1A", source_sha256=CARRION_SHA256,
+                   id=f"{person}/{system}", method="archive", branch=branch,
+                   resolution="published Y label" if system == "Y" else "published mtDNA label",
+                   tree=None, version=None,
+                   support="reported" if branch else "uncertain", flags=flags)
+
+
+def validate(name, roster, members, archive, records, carrion_people=()):
     births = {r["person"]: r["sex"] for r in records if r["kind"] == "birth"}
     require(births.keys() == members.keys(), name + " lineage birth records")
     for person, profile in members.items():
-        row, source = archive[person], roster[person]
+        source = roster[person]
+        if person in carrion_people:
+            require(births[person] == SEX_MAP.get(source["sex"], source["sex"]), "Carrión sex mismatch " + person)
+            continue
+        row = archive[person]
         fields = {"master_id": "master_id", "sex": "sex", "assessment": "assessment"}
         if name == "pacific":
             fields.update(mt="mt_haplo", y="y_haplo")
@@ -128,7 +167,9 @@ def build(files, main, rosters, merged, table, tsv):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets == STEPPE_NETWORKS:
+    if nets == IBERIA_NETWORKS:
+        pin = IBERIA_SHA256
+    elif nets == STEPPE_NETWORKS:
         pin = STEPPE_SHA256
     elif nets == SILK_ROAD_NETWORKS:
         pin = SILK_ROAD_SHA256
@@ -139,20 +180,32 @@ def build(files, main, rosters, merged, table, tsv):
     require(sha256(raw).hexdigest() == pin, "Changed regional annotation extract")
     rows = table(raw)
     archive = {r["genetic_id"]: r for r in rows}
-    seen, mappings, summaries = set(), [], []
+    seen, seen_aadr, mappings, summaries = set(), set(), [], []
     membership_hash = sha256(files["membership.tsv"]).hexdigest()
     for name in nets:
         inputs = table(files[f"context/{name}/inputs.tsv"])
         refs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == ANNOTATION]
         require(refs == [(ACCESSION, SHA256)], name + " annotation provenance")
+        if name == "roman_iberia":
+            crefs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == CARRION_FILE]
+            require(crefs == [(CARRION_ACCESSION, CARRION_SHA256)], name + " Carrión provenance")
         panel = main[name][2]
         people = panel.people
-        require(not panel.reserved and seen.isdisjoint(people) and people.keys() <= archive.keys(),
+        carrion_people = ({w for w in people if rosters[name][w]["source_dataset"] == "CarrionCell2026"}
+                          if name == "roman_iberia" else set())
+        aadr_people = people.keys() - carrion_people
+        require(not panel.reserved and seen.isdisjoint(people) and aadr_people <= archive.keys()
+                and carrion_people.isdisjoint(archive.keys()),
                 "Review regional lineage membership " + name)
         seen.update(people)
+        seen_aadr.update(aadr_people)
         records = [decode(line) for line in files[f"context/{name}/pedigrees.jsonl"].decode().splitlines()]
-        validate(name, rosters[name], people, archive, records)
-        calls = [r for who in sorted(people) for r in observations(who, archive[who])]
+        validate(name, rosters[name], people, archive, records, carrion_people)
+        calls = [
+            r for who in sorted(people)
+            for r in (carrion_observations(who, rosters[name][who]) if who in carrion_people
+                      else observations(who, archive[who]))
+        ]
         holds = [dict(kind="hold", a=r["a"], b=r["b"], source=r["source"])
                  for r in records if r.get("evidence") == "hold"]
         files[path(name)] = jsonl(panel, calls + holds)
@@ -160,6 +213,6 @@ def build(files, main, rosters, merged, table, tsv):
         mappings.append(dict(kind="mapping", network=name, source_release=panel.digest,
                              target_release=merged.digest, people={who: who for who in people},
                              source="membership.tsv", source_sha256=membership_hash))
-    require(len(rows) == len(archive) and seen == archive.keys(), "Unexpected regional annotation")
+    require(len(rows) == len(archive) and seen_aadr == archive.keys(), "Unexpected regional annotation")
     files[MAPPING] = jsonl(merged, mappings)
     files[COUNTS] = tsv(summaries)
