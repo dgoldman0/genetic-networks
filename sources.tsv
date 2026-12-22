@@ -10,6 +10,7 @@ xiongnu_mongolia	main	adna-cross-site-kinship	15_eurasian_steppe/xiongnu_mongoli
 iron_age_kazakhstan	main	adna-cross-site-kinship	15_eurasian_steppe/iron_age_kazakhstan/outputs/panel.jsonl	iron_age_kazakhstan.jsonl
 roman_iberia	main	adna-cross-site-kinship	32_roman_iberia/outputs/panel.jsonl	roman_iberia.jsonl
 roman_italy	main	adna-cross-site-kinship	34_roman_italy/outputs/panel.jsonl	roman_italy.jsonl
+roman_balkans	main	adna-cross-site-kinship	04_eastern_mediterranean/balkans/outputs/panel.jsonl	roman_balkans.jsonl
 mediterranean-original	archive	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/panel.jsonl	archive/mediterranean-original.jsonl
 jewish-exploratory	alternative	genetic-network-discovery	applications/jewish/update/outputs/exploratory.jsonl	alternatives/jewish-exploratory.jsonl
 jewish-original	archive	genetic-network-discovery	applications/jewish/outputs/panel.jsonl	archive/jewish-original.jsonl
@@ -77,7 +78,7 @@ mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/ir
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/publication.tsv	context/mediterranean/publication.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/mt_sites.tsv	context/mediterranean/mt_sites.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/summary.tsv	context/mediterranean/iron_summary.tsv
-merged	context	adna-cross-site-kinship	34_roman_italy/outputs/trees.tsv	context/merged/trees.tsv
+merged	context	adna-cross-site-kinship	04_eastern_mediterranean/balkans/outputs/trees.tsv	context/merged/trees.tsv
 merged	context	adna-cross-site-kinship	27_registry_update/handoff/inputs.tsv	context/merged/review_inputs.tsv
 middle_east	context	adna-cross-site-kinship	27_registry_update/handoff/iran.tsv	context/middle_east/iran_lineages.tsv
 merged	context	adna-cross-site-kinship	23_levant_sevan/hazor/outputs/placements.tsv	context/merged/hazor_placements.tsv
@@ -138,3 +139,11 @@ roman_italy	context	adna-cross-site-kinship	34_roman_italy/outputs/main_leads.ts
 roman_italy	context	adna-cross-site-kinship	34_roman_italy/outputs/main_windows.tsv	context/roman_italy/main_windows.tsv
 roman_italy	context	adna-cross-site-kinship	34_roman_italy/outputs/distant_leads.tsv	context/roman_italy/distant_leads.tsv
 roman_italy	context	adna-cross-site-kinship	34_roman_italy/outputs/evidence.jsonl	context/roman_italy/pedigrees.jsonl
+roman_balkans	context	adna-cross-site-kinship	04_eastern_mediterranean/balkans/outputs/people.tsv	context/roman_balkans/people.tsv
+roman_balkans	context	adna-cross-site-kinship	04_eastern_mediterranean/balkans/outputs/inputs.tsv	context/roman_balkans/inputs.tsv
+roman_balkans	context	adna-cross-site-kinship	04_eastern_mediterranean/balkans/outputs/relationships.tsv	context/roman_balkans/relationships.tsv
+roman_balkans	context	adna-cross-site-kinship	04_eastern_mediterranean/balkans/outputs/identity.tsv	context/roman_balkans/identity.tsv
+roman_balkans	context	adna-cross-site-kinship	04_eastern_mediterranean/balkans/outputs/main_leads.tsv	context/roman_balkans/main_leads.tsv
+roman_balkans	context	adna-cross-site-kinship	04_eastern_mediterranean/balkans/outputs/main_windows.tsv	context/roman_balkans/main_windows.tsv
+roman_balkans	context	adna-cross-site-kinship	04_eastern_mediterranean/balkans/outputs/distant_leads.tsv	context/roman_balkans/distant_leads.tsv
+roman_balkans	context	adna-cross-site-kinship	04_eastern_mediterranean/balkans/outputs/evidence.jsonl	context/roman_balkans/pedigrees.jsonl

@@ -1,15 +1,16 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The eleven panels in this collection cover **1,607 historical people**.
-Researchers reported 2,875 chromosome intervals linking 306 pairs.
+The twelve panels in this collection cover **1,765 historical people**.
+Researchers reported 2,887 chromosome intervals linking 318 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the eleven-panel release](releases/6791e2640deff360457838324ca529c883266cdd8353c32513e763f5e04b9ca3/README.md)
+[Browse the twelve-panel release](releases/a5cd52363113bce90d7d659ef0550c0a27af39c5508a30747c4ca75bde75ca48/README.md)
 for the individual files, counts and sources. The release includes
-Roman and Late Antique Italy, Roman and Visigothic Iberia, medieval
-Jewish communities, the Eastern Mediterranean, Armenia, the Middle East,
-the Eurasian Steppe, Xinjiang, Dulan and the Pacific.
+Roman and Late Antique Balkans, Roman and Late Antique Italy, Roman
+and Visigothic Iberia, medieval Jewish communities, the Eastern
+Mediterranean, Armenia, the Middle East, the Eurasian Steppe,
+Xinjiang, Dulan and the Pacific.
 
 ## Choose a starting point
 
@@ -35,7 +36,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/6791e2640deff360457838324ca529c883266cdd8353c32513e763f5e04b9ca3"
+export COLLECTION="$PWD/releases/a5cd52363113bce90d7d659ef0550c0a27af39c5508a30747c4ca75bde75ca48"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

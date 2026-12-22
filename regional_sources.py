@@ -8,10 +8,12 @@ SILK_ROAD = ("dulan", "xinjiang")
 STEPPE = ("xiongnu_mongolia", "iron_age_kazakhstan")
 IBERIA = ("roman_iberia",)
 ITALY = ("roman_italy",)
+BALKANS = ("roman_balkans",)
 SILK_ROAD_REGIONS = (*REGIONS, *SILK_ROAD)
 STEPPE_REGIONS = (*SILK_ROAD_REGIONS, *STEPPE)
 IBERIA_REGIONS = (*STEPPE_REGIONS, *IBERIA)
-ALL_REGIONS = (*IBERIA_REGIONS, *ITALY)
+ITALY_REGIONS = (*IBERIA_REGIONS, *ITALY)
+ALL_REGIONS = (*ITALY_REGIONS, *BALKANS)
 REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in REGIONS}
 ALL_REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in ALL_REGIONS}
 SEVAN_ROOTS = {"I15731", "I18166", "I18276", "I18483", "I19326"}
@@ -54,11 +56,43 @@ ITALY_JEWISH_REVIEW = {
     "TAQ002": "mt_unknown,damage_unknown",
     "VEN013": "mt_unknown,damage_unknown,warning",
 }
+BALKANS_JEWISH_REVIEW = {
+    "I15520": "none",
+    "I15552": "none",
+    "I15742": "none",
+    "I26707": "none",
+    "I26752": "none",
+    "I26762": "none",
+    "I26763": "warning",
+    "I26764": "none",
+    "I26766": "warning",
+    "I28392": "none",
+    "I28397": "none",
+    "I28447": "none",
+    "I28448": "none",
+    "I33810": "none",
+    "I33812": "none",
+    "I33886": "none",
+    "I33888": "none",
+    "I33889": "none",
+    "I33890": "none",
+    "I34292": "none",
+    "I34294": "none",
+    "I35081": "none",
+    "I7833": "mt_unknown,damage_unknown",
+    "R10477": "mt_unknown,damage_unknown",
+    "R3745": "mt_unknown,damage_unknown",
+    "R3746": "mt_unknown,damage_unknown",
+    "R6701": "mt_unknown,damage_unknown",
+    "R9673": "mt_unknown,damage_unknown",
+}
 
 
 def active_regions(mapping):
-    if any(n in mapping for n in ITALY) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in ITALY):
+    if any(n in mapping for n in BALKANS) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in BALKANS):
         return ALL_REGIONS
+    if any(n in mapping for n in ITALY) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in ITALY):
+        return ITALY_REGIONS
     if any(n in mapping for n in IBERIA) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in IBERIA):
         return IBERIA_REGIONS
     if any(n in mapping for n in STEPPE) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in STEPPE):
@@ -73,7 +107,7 @@ def primary(name, r):
         return r["region"] == "Bronze" or r["panel"] == "1"
     if name == "lake_sevan" and "group" in r:
         return r["group"] in ("sevan", "outside")
-    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY:
+    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS:
         return r["group"] == "focal"
     if name == "xinjiang":
         return True
@@ -112,6 +146,17 @@ def iberia_flags(r, held_people):
 def italy_flags(r, held_people):
     if r["master_id"] in ITALY_JEWISH_REVIEW:
         return ITALY_JEWISH_REVIEW[r["master_id"]]
+    items = [] if r["assessment"] == "Pass" else [r["assessment"]]
+    if r["warnings"] not in ("", ".."):
+        items.append("archive warning")
+    if r["master_id"] in held_people:
+        items.append("identity hold on pairwise check")
+    return ", ".join(items) or "none"
+
+
+def balkans_flags(r, held_people):
+    if r["master_id"] in BALKANS_JEWISH_REVIEW:
+        return BALKANS_JEWISH_REVIEW[r["master_id"]]
     items = [] if r["assessment"] == "Pass" else [r["assessment"]]
     if r["warnings"] not in ("", ".."):
         items.append("archive warning")
@@ -194,6 +239,15 @@ def regional_rosters(files, main, approved, table):
                 require(p["archive_assessment"]==r["assessment"] and p["review"]==italy_flags(r, held_people),
                         f"{name} review {who}")
                 root = True
+            elif name in BALKANS:
+                held_people = {
+                    u for hr in table(files[f"context/{name}/identity.tsv"])
+                    if hr["status"] == "hold" and hr["group_a"] == "focal" and hr["group_b"] == "focal"
+                    for u in (hr["a"], hr["b"])
+                }
+                require(p["archive_assessment"]==r["assessment"] and p["review"]==balkans_flags(r, held_people),
+                        f"{name} review {who}")
+                root = True
             elif name == "lake_sevan":
                 root = key in SEVAN_ROOTS or r.get("group") == "outside"
             else:
@@ -239,7 +293,7 @@ def check_family(name, files, bound, roster, table):
                     and Decimal(w["all_observed"]) < Decimal(w["all_expected"])
                     and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])):
                 expected.setdefault(key, "screen_segment")
-    elif name in STEPPE or name in IBERIA or name in ITALY:
+    elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS:
         held = {tuple(sorted((r["a"], r["b"]))) for r in table(files[f"context/{name}/identity.tsv"])
                 if r["status"] == "hold" and r["group_a"] == "focal" and r["group_b"] == "focal"}
         expected = {tuple(sorted((r["a"], r["b"]))): "unknown"
@@ -329,7 +383,7 @@ def check_intervals(files, main, rosters, table):
                     continue
                 require(Decimal(y) - Decimal(x) == 12, "Xinjiang window changed")
                 expect[f"main_windows.tsv/{a}/{b}"] = (ids[a], ids[b], [int(c), int(r["start_bp"]), int(r["end_bp"]), x, y])
-        elif name in STEPPE or name in IBERIA or name in ITALY:
+        elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS:
             held = {tuple(sorted((r["a"], r["b"]))) for r in rows("identity")
                     if r["status"] == "hold" and r["group_a"] == "focal" and r["group_b"] == "focal"}
             qual = {tuple(sorted((r["a"], r["b"]))) for r in rows("main_leads")

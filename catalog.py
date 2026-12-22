@@ -15,7 +15,7 @@ import extensions
 import regional_lineages as lineages
 import combined_lineages as combined
 from schema_v1 import Panel, decode, encode, number, require
-from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, IBERIA, ITALY, REGIONS, REGIONAL_ROLES, SILK_ROAD,
+from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, BALKANS, IBERIA, ITALY, REGIONS, REGIONAL_ROLES, SILK_ROAD,
                               STEPPE, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
@@ -295,7 +295,7 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -347,6 +347,9 @@ def assemble(files):
     italy = bool(set(ITALY) & main.keys())
     if italy:
         require(set(ITALY) <= main.keys() and iberia, "Incomplete Roman Italy panel set")
+    balkans = bool(set(BALKANS) & main.keys())
+    if balkans:
+        require(set(BALKANS) <= main.keys() and italy, "Incomplete Roman Balkans panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -407,6 +410,9 @@ def assemble(files):
         deferred = {}
         if iberia:
             deferred[("R10499.SG", "R10501.SG")] = "roman_iberia"
+        if balkans:
+            deferred[("I33810.TW", "I33886.TW")] = "roman_balkans"
+            deferred[("I33886.TW", "I33888.TW")] = "roman_balkans"
         files[MERGED_ROLES] += jewish_context(files, main["jewish"][2], alternative, panel,
                                               approved, pac, med, deferred=deferred)
         index.extend(["## Family searches", "",
@@ -584,6 +590,26 @@ def assemble(files):
             "[Roman Italy families](context/roman_italy/pedigrees.jsonl) · "
             "[Roman Italy lineages](context/roman_italy/lineages.jsonl) · "
             "[Distant kinship review](context/roman_italy/distant_leads.tsv)", ""])
+    if balkans:
+        index = [line.replace("records from all eleven panels.", "records from all twelve panels.")
+                     .replace("all ten regional sources", "all eleven regional sources")
+                     .replace("ten-source regional mapping", "eleven-source regional mapping")
+                     .replace("## Eleven-panel lineage searches", "## Twelve-panel lineage searches")
+                     .replace("the ten regional sources", "the eleven regional sources")
+                     .replace("eleven-source mapping", "twelve-source mapping") for line in index]
+        index.extend(["## Roman and Late Antique Balkans addition", "",
+            "Phase 2 (04_eastern_mediterranean/balkans/) adds 186 focal Roman and Late Antique "
+            "Balkan/Adriatic burials (200 BCE–1000 CE, AADR v66.p1) in "
+            "[roman_balkans.jsonl](roman_balkans.jsonl) (12 measured 12 cM links, 16 reviewed "
+            "family records, and 0 identity holds), extending the merged graph to 1,765 distinct "
+            "historical profiles. Two Balkan burials already owned by mediterranean (I26709.AG, "
+            "I26753.AG) and three anchored in jewish (I33809.TW, I33893.TW, ASZK-1.SG) remain in "
+            "their existing panels, while 28 AADR Balkan profiles overlap the Jewish comparison set "
+            "(with the shared Hvar recorded arms I33810.TW × I33886.TW and I33886.TW × I33888.TW "
+            "owned once by roman_balkans).", "",
+            "[Roman Balkans families](context/roman_balkans/pedigrees.jsonl) · "
+            "[Roman Balkans lineages](context/roman_balkans/lineages.jsonl) · "
+            "[Distant kinship & Croatian benchmark audit](context/roman_balkans/distant_leads.tsv)", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])

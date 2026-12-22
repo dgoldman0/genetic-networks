@@ -143,7 +143,12 @@ def compare(folder, tool, annotation=None, exhaustive=False):
             layer(alt, EXPLORATORY_ROLES)
         contexts.extend((network,path) for network,path in ALL_REGIONAL_ROLES.items() if (folder/path).exists())
         expected_births, expected_pairs = set(), set()
-        deferred_jewish = {("R10499.SG", "R10501.SG"): "roman_iberia"} if (folder / "roman_iberia.jsonl").exists() else {}
+        deferred_jewish = {}
+        if (folder / "roman_iberia.jsonl").exists():
+            deferred_jewish[("R10499.SG", "R10501.SG")] = "roman_iberia"
+        if (folder / "roman_balkans.jsonl").exists():
+            deferred_jewish[("I33810.TW", "I33886.TW")] = "roman_balkans"
+            deferred_jewish[("I33886.TW", "I33888.TW")] = "roman_balkans"
         for network, name in contexts:
             source = Panel.read(folder / (network+".jsonl"))
             original = layer(source, name)
