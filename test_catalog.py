@@ -120,7 +120,7 @@ class Collection(unittest.TestCase):
         result = assemble(self.files)
         panel = parsed(result["merged.jsonl"])[1]
         self.assertEqual(len(panel.people),len({r["master_id"] for r in panel.people.values()}))
-        self.assertEqual({"mediterranean","jewish","pacific","lake_sevan","middle_east"},
+        self.assertEqual({"mediterranean","jewish","pacific","lake_sevan","middle_east","dulan","xinjiang"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="main"})
         by_id = {r["id"]:r for r in table(result["membership.tsv"])}
         self.assertEqual(by_id["I21116.AG"],dict(id="I21116.AG",panels="jewish,middle_east",
@@ -130,7 +130,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(panel.people["I21116.AG"]["archive_assessment"],"Pass")
         self.assertEqual(panel.people["I21116.AG"]["review"],"none")
         records = [json.loads(line) for line in result[MERGED_ROLES].splitlines()]
-        for name in ("mediterranean","lake_sevan","middle_east"):
+        for name in ("mediterranean","lake_sevan","middle_east","dulan","xinjiang"):
             source = self.files[f"context/{name}/pedigrees.jsonl"]
             self.assertEqual([dict(r,release=panel.digest,source=name+"/"+r["source"])
                               for r in map(json.loads,source.splitlines())],
@@ -227,7 +227,7 @@ class Collection(unittest.TestCase):
         merged = parsed(result["merged.jsonl"])[1]
         header, *maps = map(json.loads, result[lineages.MAPPING].splitlines())
         self.assertEqual(header, dict(kind="lineages", schema=1, release=merged.digest))
-        self.assertEqual([r["network"] for r in maps], list(lineages.NETWORKS))
+        self.assertEqual([r["network"] for r in maps], list(lineages.SILK_ROAD_NETWORKS))
         self.assertNotIn("jewish", {r["network"] for r in maps})
         seen, keys, blocked = set(), set(), set()
         for mapping in maps:
@@ -255,8 +255,8 @@ class Collection(unittest.TestCase):
                                    ("I18467.AG", "R11536.SG"), ("I18470.AG", "R11675.SG")})
         self.assertEqual(seen, {k for k, v in merged.people.items() if v["networks"] != ["jewish"]})
         self.assertTrue(seen.isdisjoint(merged.modern))
-        self.assertEqual(len(seen), 463)
-        self.assertEqual(len(keys), 707)
+        self.assertEqual(len(seen), 626)
+        self.assertEqual(len(keys), 956)
         self.assertEqual({who for who in seen if "jewish" in merged.people[who]["networks"]},
                          {r["id"] for r in table(result["identities.tsv"])})
 
@@ -266,8 +266,8 @@ class Collection(unittest.TestCase):
         totals = [sum(int(r[k]) for r in counts) for k in
                   ("people","any_reported","y_reported","mt_reported","any_unflagged",
                    "y_unflagged","mt_unflagged","missing_calls","held_pairs")]
-        self.assertEqual(totals, [463,450,239,439,358,183,348,29,3])
-        calls = {(r["person"],r["system"]): r for name in lineages.NETWORKS
+        self.assertEqual(totals, [626,612,324,599,501,255,491,33,3])
+        calls = {(r["person"],r["system"]): r for name in lineages.SILK_ROAD_NETWORKS
                  for r in map(json.loads, result[lineages.path(name)].splitlines())
                  if r["kind"] == "observation"}
         self.assertNotIn(("QED-7.SG","Y"), calls)
@@ -341,7 +341,7 @@ class Collection(unittest.TestCase):
         reports = table(result[full.COUNTS])
         self.assertEqual([int(reports[-1][k]) for k in
             ("people","any_reported","any_unflagged","distinct_records","exports","held_pairs")],
-            [837,792,653,1278,1285,3])
+            [1000,954,796,1527,1534,3])
 
     def test_jewish_companions(self):
         result = assemble(self.files)
@@ -391,20 +391,44 @@ class Collection(unittest.TestCase):
     def test_extended_release(self):
         old = HERE / "releases" / "ac3643e7e47b3d867428e1a0465212121fae27806141b762c2bf128841db6175"
         self.assertEqual(verify(old), old.name)
+        prev5 = HERE / "releases" / "d59993f6d77ef741a91fb700c0747d34860d5278f9ede1f77550eba7f4d290c5"
+        self.assertEqual(verify(prev5), prev5.name)
         result = assemble(self.files)
         merged = parsed(result["merged.jsonl"])[1]
-        before = parsed((old / "merged.jsonl").read_bytes())[1]
+        before = parsed((prev5 / "merged.jsonl").read_bytes())[1]
         self.assertTrue(all(merged.people[k] == r for k, r in before.people.items()))
-        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots)), (837, 2781, 247))
+        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots)), (1000, 2795, 410))
         self.assertTrue(set(before.links) <= set(merged.links))
         header, *records = map(json.loads, result["context/merged/projection.jsonl"].splitlines())
         self.assertEqual(header["release"], merged.digest)
-        self.assertEqual(sum(len(r.get("observations", {})) for r in records), 921)
+        self.assertEqual(sum(len(r.get("observations", {})) for r in records), 1119)
         for r in table(result["context/middle_east/iran_lineages.tsv"]):
             self.assertEqual(r["status"], "review_only")
             calls = list(map(json.loads, result[lineages.path("middle_east")].splitlines()))
             self.assertTrue(all(c["branch"] is None and c["flags"] for c in calls
                                 if c.get("person") == r["person"]))
+
+    def test_silk_road_panels_and_safeguards(self):
+        result = assemble(self.files)
+        dulan_calls = {(r["person"], r["system"]): r for r in map(json.loads, result[lineages.path("dulan")].splitlines())
+                       if r["kind"] == "observation"}
+        xj_calls = {(r["person"], r["system"]): r for r in map(json.loads, result[lineages.path("xinjiang")].splitlines())
+                    if r["kind"] == "observation"}
+        # BB2012.SG AADR M / n/a (female) Y anomaly is conservatively flagged and unresolved
+        self.assertIsNone(dulan_calls["BB2012.SG", "Y"]["branch"])
+        self.assertEqual(dulan_calls["BB2012.SG", "Y"]["support"], "uncertain")
+        self.assertTrue(any("n/a (female)" in fl for fl in dulan_calls["BB2012.SG", "Y"]["flags"]))
+        # C390.AG MERGE_PASS is preserved and flagged conservatively
+        self.assertIn("MERGE_PASS", xj_calls["C390.AG", "Y"]["flags"])
+        self.assertIn("MERGE_PASS", xj_calls["C390.AG", "mt"]["flags"])
+        # Sex-unknown Xinjiang burial C3631.AG carries no Y observation and sex="?" in pedigrees
+        self.assertNotIn(("C3631.AG", "Y"), xj_calls)
+        xj_peds = [json.loads(l) for l in result["context/xinjiang/pedigrees.jsonl"].splitlines()]
+        self.assertEqual(next(r for r in xj_peds if r.get("person") == "C3631.AG")["sex"], "?")
+        # Tampering with Dulan or Xinjiang interval evidence fails verification
+        self.change_table("context/dulan/main_windows.tsv", lambda rows: rows[0].update(window="11:33.23:44.23"))
+        with self.assertRaisesRegex(ValueError, "Dulan window"):
+            assemble(self.files)
 
     def test_extended_reference_tampering(self):
         self.change_table("context/merged/trees.tsv", lambda rows: rows[0].update(parent="X"))

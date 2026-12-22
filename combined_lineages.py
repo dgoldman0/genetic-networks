@@ -133,7 +133,7 @@ def build(files, panel, alt, merged, roster, approved, table, tsv):
                        source="membership.tsv", source_sha256=digest(files["membership.tsv"])))
     files[MAPPING] = regional.jsonl(merged, mapped)
     prior, holds = [], []
-    for name in regional.NETWORKS:
+    for name in regional.active_networks(files):
         for r in map(decode, files[regional.path(name)].decode().splitlines()[1:]):
             (holds if r["kind"] == "hold" else prior).append(r)
     def index(rows):

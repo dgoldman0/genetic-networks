@@ -15,7 +15,8 @@ import extensions
 import regional_lineages as lineages
 import combined_lineages as combined
 from schema_v1 import Panel, decode, encode, number, require
-from regional_sources import REGIONS, REGIONAL_ROLES, regional_rosters, check_family, check_intervals
+from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, REGIONS, REGIONAL_ROLES, SILK_ROAD,
+                              active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
 SCHEMA_DIGEST = "0680c270b959ffd3d4cb77ac1096dd1285f406315de160e00c09784136123f96"
@@ -49,8 +50,8 @@ MERGED_ROLES = "context/merged/pedigrees.jsonl"
 
 def rebind(data, source, merged, network="pacific", roster=None):
     """Carry reviewed historical context to identical profiles in this particular union."""
-    require(network in {"pacific", "jewish"} or network in REGIONS, "Unknown family context")
-    regional = network in REGIONS
+    require(network in {"pacific", "jewish"} or network in ALL_REGIONS, "Unknown family context")
+    regional = network in ALL_REGIONS
     require(regional == (roster is not None), "Missing reviewed roster")
     def eligible(who):
         # Only the reviewed regional source can supply evidence for a shared profile.
@@ -74,8 +75,9 @@ def rebind(data, source, merged, network="pacific", roster=None):
             require(who not in births and eligible(who), "Review pedigree identity")
             if regional:
                 p = roster[who]
+                sex = lineages.SEX_MAP.get(p["sex"], p["sex"])
                 require((row["early"],row["late"],row["sex"]) ==
-                        (int(p["early"])-100, int(p["late"]), p["sex"]), "Regional birth record")
+                        (int(p["early"])-100, int(p["late"]), sex), "Regional birth record")
             births.add(who)
         else:
             require(row["kind"] == "arm" and row["evidence"] in
@@ -166,7 +168,7 @@ def specifications():
             p = Path(r[k])
             require(not p.is_absolute() and ".." not in p.parts and "work" not in p.parts, r)
             is_table = r["role"] == "context" and r["file"] not in {
-                PACIFIC_ROLES, JEWISH_ROLES, EXPLORATORY_ROLES, *REGIONAL_ROLES.values()}
+                PACIFIC_ROLES, JEWISH_ROLES, EXPLORATORY_ROLES, *ALL_REGIONAL_ROLES.values()}
             require(p.suffix == (".tsv" if is_table else ".jsonl"), r)
     return specs
 
@@ -322,6 +324,11 @@ def assemble(files):
     require(len(approved) == len(rules), "duplicate identity review")
     expanded = bool({"lake_sevan", "middle_east"} & main.keys() or
                     "original" in main["mediterranean"][1][0] or set(REGIONAL_ROLES.values()) & files.keys())
+    silk_road = bool(set(SILK_ROAD) & main.keys())
+    if silk_road:
+        require(set(SILK_ROAD) <= main.keys(), "Incomplete Silk Road panel set")
+    regions = active_regions(main)
+    reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
     require(extended == ("archive/mediterranean-bronze.jsonl" in files) ==
             (extensions.TREES in files) == ("baseline" in main.get("lake_sevan", (None, [{}]))[1][0]),
@@ -331,7 +338,7 @@ def assemble(files):
     rosters = None
     if expanded:
         require(JEWISH_ROLES in files and PACIFIC_ROLES in files and
-                set(REGIONAL_ROLES.values()) <= files.keys(), "Incomplete regional family release")
+                set(reg_roles.values()) <= files.keys(), "Incomplete regional family release")
         rosters = regional_rosters(files, main, approved, table)
         med = rosters["mediterranean"]
     else:
@@ -341,7 +348,7 @@ def assemble(files):
     require(pac.keys() == main["pacific"][2].people.keys(), "Pacific roster")
     require(not {r["master_id"] for r in pac.values()} & {r["master_id"] for r in med.values()},
             "Review duplicate master IDs across studies")
-    evidence = {who:r for name in REGIONS for who,r in rosters[name].items()} if expanded else med
+    evidence = {who:r for name in regions for who,r in rosters[name].items()} if expanded else med
     merged, people, panel = merge(main, approved, evidence, rosters)
     if expanded:
         check_intervals(files, main, rosters, table)
@@ -401,7 +408,7 @@ def assemble(files):
                       "birth ranges and separate screening leads for Pacific people only. "
                       "Each search uses its own panel digest. Inferred histories stay in the study.", ""])
     if expanded:
-        for name, path in REGIONAL_ROLES.items():
+        for name, path in reg_roles.items():
             source = main[name][2]
             bound = rebind(files[path], source, panel, name, rosters[name])
             check_family(name, files, bound, rosters[name], table)
@@ -476,6 +483,24 @@ def assemble(files):
                           "(context/merged/projection.jsonl) with the five-source mapping. "
                           "This optional comparison includes nested branches. The exact search "
                           "remains available without the projection.", ""])
+    if silk_road:
+        index = [line.replace("records from all five panels.", "records from all seven panels.")
+                     .replace("all four sources", "all six regional sources")
+                     .replace("four-source mapping", "six-source regional mapping")
+                     .replace("## Five-panel lineage searches", "## Seven-panel lineage searches")
+                     .replace("the four regional sources", "the six regional sources")
+                     .replace("five-source mapping", "seven-source mapping") for line in index]
+        index.extend(["## Silk Road additions (Dulan and Xinjiang)", "",
+            "Two public Silk Road panels from Study 28 extend the merged collection to 1,000 "
+            "distinct historical profiles: [Dulan](dulan.jsonl) (10 Tubo-period Qinghai burials, "
+            "1 reproducible-segment pair) and [Xinjiang](xinjiang.jsonl) (153 Bronze Age through "
+            "Historical burials across 38 sites, 13 reproducible-segment pairs and 14 reviewed "
+            "family records). Neither panel overlaps earlier sources.", "",
+            "[Dulan families](context/dulan/pedigrees.jsonl) · "
+            "[Dulan lineages](context/dulan/lineages.jsonl) · "
+            "[Xinjiang families](context/xinjiang/pedigrees.jsonl) · "
+            "[Xinjiang lineages](context/xinjiang/lineages.jsonl) · "
+            "[Xinjiang era/edge audit](context/xinjiang/targeted_audit.tsv)", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])

@@ -12,12 +12,14 @@ PINS = {
     IRAN: "b95de3df80998d8fa8df5e426814a924fcdb994ba8618b0680df9324cb57f5bf",
     INPUTS: "c47ec4555ec0b89f2fc184e20b138c050e898818fdd7da24560470ea0c12e24a",
 }
+SILK_ROAD_TREES_PIN = "56609fce0b1a6bef775cda06d08701e57a15f040f1635f20e76344895f41e953"
 
 
 def extend(files, main, table, tsv):
     med = main["mediterranean"][2]
     _, records, arm = main["lake_sevan"]
-    for name, pin in PINS.items():
+    pins = dict(PINS, **{TREES: SILK_ROAD_TREES_PIN}) if ("dulan" in main or "xinjiang" in main) else PINS
+    for name, pin in pins.items():
         require(name in files and sha256(files[name]).hexdigest() == pin, "Review input " + name)
     old = Panel([decode(line) for line in files["archive/lake-sevan-original.jsonl"].decode().splitlines()])
     require(records[0]["baseline"] == old.digest and len(old.people) == 52 and

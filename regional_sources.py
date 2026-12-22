@@ -4,9 +4,18 @@ from decimal import Decimal
 from schema_v1 import Panel, decode, require
 
 REGIONS = ("mediterranean", "lake_sevan", "middle_east")
+SILK_ROAD = ("dulan", "xinjiang")
+ALL_REGIONS = (*REGIONS, *SILK_ROAD)
 REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in REGIONS}
+ALL_REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in ALL_REGIONS}
 SEVAN_ROOTS = {"I15731", "I18166", "I18276", "I18483", "I19326"}
 TWINS = ("IRN23", "IRN25")
+
+
+def active_regions(mapping):
+    if any(n in mapping for n in SILK_ROAD) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in SILK_ROAD):
+        return ALL_REGIONS
+    return REGIONS
 
 
 def primary(name, r):
@@ -14,7 +23,18 @@ def primary(name, r):
         return r["region"] == "Bronze" or r["panel"] == "1"
     if name == "lake_sevan" and "group" in r:
         return r["group"] in ("sevan", "outside")
+    if name == "dulan":
+        return r["group"] == "focal"
+    if name == "xinjiang":
+        return True
     return name != "middle_east" or r["group"] == "core"
+
+
+def silk_road_flags(r):
+    items = [] if r["assessment"] == "Pass" else [r["assessment"]]
+    if r["warnings"] not in ("", ".."):
+        items.append("archive warning")
+    return ", ".join(items) or "none"
 
 
 def flags(r):
@@ -29,7 +49,8 @@ def flags(r):
 
 
 def regional_rosters(files, main, approved, table):
-    require(set(main) == {"jewish", "pacific", *REGIONS}, "Review primary panel inventory")
+    regions = active_regions(main)
+    require(set(main) == {"jewish", "pacific", *regions}, "Review primary panel inventory")
     rosters, masters, specimens, shared = {}, {}, {}, defaultdict(dict)
     for name, (_, _, panel) in main.items():
         col = {"jewish":"id", "pacific":"person"}.get(name, "genetic_id")
@@ -47,7 +68,7 @@ def regional_rosters(files, main, approved, table):
                 specimen = (site.casefold(), code.casefold())
                 require(specimens.setdefault(specimen,who)==who, "Repeated specimen "+who)
             shared[who][name] = r
-            if name not in REGIONS:
+            if name not in regions:
                 continue
             require(code not in ("", "..", "NA") and p["master_id"]==key, "Regional identity "+who)
             require(p["site"]==site and p["date"]==r["date"] and p["mean_ce"]==r["mean_ce"],
@@ -56,6 +77,10 @@ def regional_rosters(files, main, approved, table):
             if name == "middle_east":
                 require(p["archive_assessment"]==r["assessment"] and p["review"]==flags(r),
                         "Middle East review "+who)
+                root = True
+            elif name in SILK_ROAD:
+                require(p["archive_assessment"]==r["assessment"] and p["review"]==silk_road_flags(r),
+                        f"{name} review {who}")
                 root = True
             elif name == "lake_sevan":
                 root = key in SEVAN_ROOTS or r.get("group") == "outside"
@@ -83,6 +108,25 @@ def check_family(name, files, bound, roster, table):
         rows = table(files["context/mediterranean/controls.tsv"])
         expected = {(r["a"],r["b"]):"unknown" for r in rows}
         expected["QED-2","QED-7"] = "unknown"
+    elif name == "dulan":
+        expected = {}
+        for r in table(files["context/dulan/main_pairs.tsv"]):
+            if (r["pair_role"] == "focal" and r["trigger"] == "1" and r["joint"] == "1"
+                    and r["priority_votes"] != "NA" and int(r["priority_votes"]) >= 11):
+                expected[tuple(sorted((r["a"], r["b"])))] = "screen_segment"
+    elif name == "xinjiang":
+        expected = {tuple(sorted((r["a"], r["b"]))): "unknown"
+                    for r in table(files["context/xinjiang/relationships.tsv"])}
+        wins = {tuple(sorted((r["a"], r["b"]))): r for r in table(files["context/xinjiang/main_windows.tsv"])}
+        for r in table(files["context/xinjiang/main_leads.tsv"]):
+            key = tuple(sorted((r["a"], r["b"])))
+            w = wins.get(key)
+            if (w and r["trigger"] == "1" and r["joint"] == "1"
+                    and r["priority_votes_fwd"] != "NA" and int(r["priority_votes_fwd"]) >= 11
+                    and r["date_gap_yr"] == "0" and w["both_alleles_excess"] == "1"
+                    and Decimal(w["all_observed"]) < Decimal(w["all_expected"])
+                    and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])):
+                expected.setdefault(key, "screen_segment")
     else:
         rows = table(files[f"context/{name}/relationships.tsv"])
         expected = {(r["a"],r["b"]):r["parent"] for r in rows if r.get("group","core")=="core"}
@@ -99,9 +143,10 @@ def check_family(name, files, bound, roster, table):
             continue
         key = tuple(sorted(roster[row[k]]["master_id"] for k in ("a","b")))
         parent = expected.pop(key, None)
-        require(parent is not None and (parent in ids or parent in ("hold","unknown","-")),
+        require(parent is not None and (parent in ids or parent in ("hold","unknown","-","screen_segment")),
                 "Unexpected regional relationship")
-        kind = "hold" if parent=="hold" else "parent_child" if parent in ids else "recorded"
+        kind = ("hold" if parent=="hold" else "screen_segment" if parent=="screen_segment"
+                else "parent_child" if parent in ids else "recorded")
         require(row["evidence"]==kind and row["parent"]==ids.get(parent,"unknown"), "Family evidence changed")
     require(not expected, "Incomplete regional relationships")
 
@@ -116,13 +161,40 @@ def check_intervals(files, main, rosters, table):
                 "Mediterranean Bronze Age baseline")
         med = bronze
     require(med[0]["original"]==Panel(old).digest and old[1:]==med[1:len(old)], "Mediterranean baseline")
-    for name in REGIONS:
+    for name in active_regions(main):
         base = "context/"+name+"/"
         def rows(stem):
             return table(files[base+stem+".tsv"])
         ids = {r["master_id"]:who for who,r in rosters[name].items()}
         expect = {}
-        if name=="lake_sevan":
+        if name == "dulan":
+            qual = {(r["a"], r["b"]) for r in rows("main_pairs")
+                    if r["pair_role"] == "focal" and r["trigger"] == "1" and r["joint"] == "1"
+                    and r["priority_votes"] != "NA" and int(r["priority_votes"]) >= 11}
+            for r in rows("main_windows"):
+                a, b = r["a"], r["b"]
+                if r["pair_role"] != "focal" or (a, b) not in qual:
+                    continue
+                c, x, y = r["window"].split(":")
+                require(Decimal(x) >= 0 and Decimal(y) - Decimal(x) == 12
+                        and Decimal(r["all_observed"]) < Decimal(r["all_expected"])
+                        and Decimal(r["tv_observed"]) < Decimal(r["tv_expected"]), "Dulan window changed")
+                expect[f"main_windows.tsv/{a}/{b}"] = (ids[a], ids[b], [int(c), int(r["start_bp"]), int(r["end_bp"]), x, y])
+        elif name == "xinjiang":
+            qual = {(r["a"], r["b"]) for r in rows("main_leads")
+                    if r["trigger"] == "1" and r["joint"] == "1"
+                    and r["priority_votes_fwd"] != "NA" and int(r["priority_votes_fwd"]) >= 11
+                    and r["date_gap_yr"] == "0"}
+            for r in rows("main_windows"):
+                a, b = r["a"], r["b"]
+                if (a, b) not in qual or r["both_alleles_excess"] != "1":
+                    continue
+                c, x, y = r["window"].split(":")
+                if Decimal(x) < 0 or any(Decimal(r[m+"_observed"]) >= Decimal(r[m+"_expected"]) for m in ("all", "tv")):
+                    continue
+                require(Decimal(y) - Decimal(x) == 12, "Xinjiang window changed")
+                expect[f"main_windows.tsv/{a}/{b}"] = (ids[a], ids[b], [int(c), int(r["start_bp"]), int(r["end_bp"]), x, y])
+        elif name=="lake_sevan":
             shifts = {int(r["chrom"]):Decimal(r["offset_cm"]) for r in rows("map")}
             require(set(shifts)==set(range(1,23)), "Missing map shift")
             records = rows("relationships")

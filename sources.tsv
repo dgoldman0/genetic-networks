@@ -4,6 +4,8 @@ pacific	main	adna-cross-site-kinship	02_pacific/network/outputs/panel.jsonl	paci
 mediterranean	main	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/mediterranean.jsonl	mediterranean.jsonl
 lake_sevan	main	adna-cross-site-kinship	14_south_caucasus/armenia/outputs/panel.jsonl	lake_sevan.jsonl
 middle_east	main	adna-cross-site-kinship	20_middle_east/outputs/panel.jsonl	middle_east.jsonl
+dulan	main	adna-cross-site-kinship	28_silk_road/dulan/outputs/panel.jsonl	dulan.jsonl
+xinjiang	main	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/panel.jsonl	xinjiang.jsonl
 mediterranean-original	archive	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/panel.jsonl	archive/mediterranean-original.jsonl
 jewish-exploratory	alternative	genetic-network-discovery	applications/jewish/update/outputs/exploratory.jsonl	alternatives/jewish-exploratory.jsonl
 jewish-original	archive	genetic-network-discovery	applications/jewish/outputs/panel.jsonl	archive/jewish-original.jsonl
@@ -71,7 +73,7 @@ mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/ir
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/publication.tsv	context/mediterranean/publication.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/mt_sites.tsv	context/mediterranean/mt_sites.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/summary.tsv	context/mediterranean/iron_summary.tsv
-merged	context	adna-cross-site-kinship	27_registry_update/handoff/trees.tsv	context/merged/trees.tsv
+merged	context	adna-cross-site-kinship	28_silk_road/outputs/trees.tsv	context/merged/trees.tsv
 merged	context	adna-cross-site-kinship	27_registry_update/handoff/inputs.tsv	context/merged/review_inputs.tsv
 middle_east	context	adna-cross-site-kinship	27_registry_update/handoff/iran.tsv	context/middle_east/iran_lineages.tsv
 merged	context	adna-cross-site-kinship	23_levant_sevan/hazor/outputs/placements.tsv	context/merged/hazor_placements.tsv
@@ -85,3 +87,16 @@ merged	context	adna-cross-site-kinship	26_chaocheng/outputs/archive.tsv	context/
 merged	context	adna-cross-site-kinship	26_chaocheng/outputs/queries.tsv	context/merged/chaocheng_queries.tsv
 merged	context	adna-cross-site-kinship	26_chaocheng/outputs/inputs.tsv	context/merged/chaocheng_inputs.tsv
 merged	context	adna-cross-site-kinship	25_northern_song/outputs/queries.tsv	context/merged/xigao_queries.tsv
+dulan	context	adna-cross-site-kinship	28_silk_road/dulan/outputs/people.tsv	context/dulan/people.tsv
+dulan	context	adna-cross-site-kinship	28_silk_road/outputs/inputs.tsv	context/dulan/inputs.tsv
+dulan	context	adna-cross-site-kinship	28_silk_road/dulan/outputs/relationships.tsv	context/dulan/relationships.tsv
+dulan	context	adna-cross-site-kinship	28_silk_road/dulan/outputs/main_pairs.tsv	context/dulan/main_pairs.tsv
+dulan	context	adna-cross-site-kinship	28_silk_road/dulan/outputs/main_windows.tsv	context/dulan/main_windows.tsv
+dulan	context	adna-cross-site-kinship	28_silk_road/dulan/outputs/evidence.jsonl	context/dulan/pedigrees.jsonl
+xinjiang	context	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/people.tsv	context/xinjiang/people.tsv
+xinjiang	context	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/inputs.tsv	context/xinjiang/inputs.tsv
+xinjiang	context	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/relationships.tsv	context/xinjiang/relationships.tsv
+xinjiang	context	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/main_leads.tsv	context/xinjiang/main_leads.tsv
+xinjiang	context	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/main_windows.tsv	context/xinjiang/main_windows.tsv
+xinjiang	context	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/targeted_audit.tsv	context/xinjiang/targeted_audit.tsv
+xinjiang	context	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/evidence.jsonl	context/xinjiang/pedigrees.jsonl

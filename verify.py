@@ -10,7 +10,7 @@ import regional_lineages as lineages
 from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, MERGED_ROLES, PACIFIC_ROLES,
                      table, tsv, verify)
 from schema_v1 import require
-from regional_sources import REGIONAL_ROLES
+from regional_sources import ALL_REGIONAL_ROLES
 
 
 def check_lineages(folder, merged, annotation, exhaustive):
@@ -21,7 +21,7 @@ def check_lineages(folder, merged, annotation, exhaustive):
 
     mappings = read(folder / lineages.MAPPING)
     sources, expected, holds = {}, {}, set()
-    for name in lineages.NETWORKS:
+    for name in lineages.active_networks(folder):
         panel = Panel.read(folder / (name + ".jsonl"))
         records = read(folder / lineages.path(name))
         original = Evidence(panel, records)
@@ -140,7 +140,7 @@ def compare(folder, tool, annotation=None, exhaustive=False):
             contexts.append(("jewish", JEWISH_ROLES))
             alt = Panel.read(folder / "alternatives/jewish-exploratory.jsonl")
             layer(alt, EXPLORATORY_ROLES)
-        contexts.extend((network,path) for network,path in REGIONAL_ROLES.items() if (folder/path).exists())
+        contexts.extend((network,path) for network,path in ALL_REGIONAL_ROLES.items() if (folder/path).exists())
         expected_births, expected_pairs = set(), set()
         for network, name in contexts:
             source = Panel.read(folder / (network+".jsonl"))

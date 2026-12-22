@@ -13,8 +13,171 @@ ASH087.AG	ASH087	1240k	M	L-L595	L	..	H4a1c	Pass	..
 ASH135.AG	ASH135	1240k	F	n/a (female)	n/a (female)	n/a (female)	JT	Pass	..
 ASH2-3.AG	ASH2-3	1240k	F	n/a (female)	n/a (female)	n/a (female)	I1	Pass	..
 AS_EMT.SG	AS_EMT	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	J1c15a1	Pass	..
+AYIM22BN.AG	AYIM22BN	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2d1a	Pass	..
+BB2004.SG	BB2004	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	D4	Pass	..
+BB2005.SG	BB2005	Shotgun	M	O-F20067	O2a2b1a1a1a4a1	..	D4j1b	Pass	..
+BB2006.SG	BB2006	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	M13a2	Pass	..
+BB2007.SG	BB2007	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	D4j13	Pass	..
+BB2008.SG	BB2008	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	C4d	Pass	..
+BB2009.SG	BB2009	Shotgun	M	O-MF10037	O2a2b1a1a1a4a1	..	D4g2a1	Pass	..
+BB2010.SG	BB2010	Shotgun	M	N-M1793	N1b2	..	A21	Pass	..
+BB2011.SG	BB2011	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	M9a1b1	Pass	..
+BB2012.SG	BB2012	Shotgun	M	n/a (female)	n/a (female)	..	G3a1	Pass	..
+BB2013.SG	BB2013	Shotgun	M	R-M417	R1a1a1	..	C4b1a	Pass	..
 BOE001.AG	BOE001	1240k	F	n/a (female)	n/a (female)	n/a (female)	HV19	Pass	..
 BOE003.AG	BOE003	1240k	M	J	J	J1b*	U7a	Pass	..
+C1192.AG	C1192	1240k	M	Q-FT239288	Q1b2a1a~	..	H14a	Pass	..
+C1197.AG	C1197	1240k	F	n/a (female)	n/a (female)	n/a (female)	A+152+16362	Pass	..
+C1203.AG	C1203	1240k	F	n/a (female)	n/a (female)	n/a (female)	U2e1h	Pass	damage.ds.half=0.029
+C1207.AG	C1207	1240k	F	n/a (female)	n/a (female)	n/a (female)	A+152+16362+16189	Pass	..
+C1212.AG	C1212	1240k	M	N-B187	N1a1a2~	..	M3a1+204	Pass	..
+C1220.AG	C1220	1240k	M	Q-YP4000	Q1b1b1~	..	C4a2c1	Pass	..
+C1227.AG	C1227	1240k	F	n/a (female)	n/a (female)	n/a (female)	C4a2c1	Pass	..
+C1230.AG	C1230	1240k	F	n/a (female)	n/a (female)	n/a (female)	D4j7	Pass	..
+C1235.AG	C1235	1240k	M	Q-L330	Q1b1a3	..	R2+13500	Pass	..
+C1258.AG	C1258	1240k	M	Q-L472	Q	..	H14b2	Pass	..
+C1259.AG	C1259	1240k	M	N	N	..	U3b1a1	Pass	..
+C1358.AG	C1358	1240k	F	n/a (female)	n/a (female)	n/a (female)	U5a1f1	Pass	..
+C1359.AG	C1359	1240k	F	n/a (female)	n/a (female)	n/a (female)	C4	Pass	..
+C1360.AG	C1360	1240k	F	n/a (female)	n/a (female)	n/a (female)	T1a1	Pass	..
+C1362.AG	C1362	1240k	M	R-Z94	R1a1a1	..	R1b1	Pass	..
+C1365.AG	C1365	1240k	F	n/a (female)	n/a (female)	n/a (female)	H13a2b3	Pass	..
+C1367.AG	C1367	1240k	F	n/a (female)	n/a (female)	n/a (female)	H7b	Pass	..
+C1368.AG	C1368	1240k	M	R-M459	R1a	..	H15b	Pass	..
+C1369.AG	C1369	1240k	F	n/a (female)	n/a (female)	n/a (female)	D4e1	Pass	..
+C1370.AG.SG	C1370	1240k sequenced so deeply it is effectively also Shotgun	F	n/a (female)	n/a (female)	n/a (female)	C4b	Pass	..
+C1633.AG	C1633	1240k	M	D-F901	D1a1a1	..	D4i	Pass	..
+C1634.AG	C1634	1240k	F	n/a (female)	n/a (female)	n/a (female)	A26	Pass	..
+C1635.AG	C1635	1240k	F	..	..	..	..	PROVISIONAL_PASS	damage=0.098
+C1636.AG	C1636	1240k	F	n/a (female)	n/a (female)	n/a (female)	C1e	Pass	..
+C1639.AG	C1639	1240k	M	Q-L56	Q1b	..	T2b34	Pass	..
+C1640.AG	C1640	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2b2	Pass	..
+C1646.AG.SG	C1646	1240k,Shotgun	F	n/a (female)	n/a (female)	n/a (female)	T2c1a	Pass	..
+C1647.AG.SG	C1647	1240k,Shotgun	M	R-M417	R1a1a1	..	A14	Pass	..
+C1649.AG.SG	C1649	1240k,Shotgun	M	Q-L301	Q2a1c1b1	..	U5a1b	Pass	..
+C1650.AG.SG	C1650	1240k,Shotgun	M	N-Y147969	N	..	D4j8	Pass	..
+C1652.AG	C1652	1240k	F	n/a (female)	n/a (female)	n/a (female)	C4a1a+195	Pass	..
+C1654.AG	C1654	1240k	M	L-L1320	L1a1	..	U9b1	Pass	damage.ds.half=0.025
+C1655.AG.SG	C1655	1240k,Shotgun	F	n/a (female)	n/a (female)	n/a (female)	T1a1b1	Pass	..
+C1656.AG	C1656	1240k	M	R-L51	R1b1a1b1a	..	K1a	Pass	damage.ds.half=0.022
+C1661.AG	C1661	1240k	M	R-YP1455	R1a1a1b2a2a3b~	..	G2a+152	Pass	..
+C1662.AG.SG	C1662	1240k,Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U5a2a1	Pass	..
+C1667.AG	C1667	1240k	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	T2b34	Pass	..
+C1670.AG.SG	C1670	1240k sequenced so deeply it is effectively also Shotgun	F	n/a (female)	n/a (female)	n/a (female)	D4j+(16286)	Pass	..
+C1673.AG	C1673	1240k	M	R1a	R1a	..	U2e1b	Pass	..
+C1675.AG	C1675	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2b34	Pass	..
+C1678.AG	C1678	1240k	M	R-Z2124	R1a1a1b2a2	..	U8b1a2a	Pass	damage.ds.half=0.028, hapConX=[0.006,0.017]
+C1679.AG.SG	C1679	1240k sequenced so deeply it is effectively also Shotgun	M	R-S21872	R1a1a1b2a2a3c2~	..	G2b2	Pass	..
+C1699.AG	C1699	1240k	F	n/a (female)	n/a (female)	n/a (female)	H2a1	Pass	..
+C1701.AG	C1701	1240k	M	P-P337	P1	..	R1b1	Pass	..
+C1703.AG.SG	C1703	1240k sequenced so deeply it is effectively also Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U4a1	Pass	..
+C1705.AG	C1705	1240k	M	C	C	..	F1c1a1	Pass	damage.ds.half=0.02, hapConX=[0.005,0.012]
+C1706.AG.SG	C1706	1240k sequenced so deeply it is effectively also Shotgun	M	C-FT411734	C2a1a3a	..	D4c1b1	Pass	damage.ds.half=0.015
+C1707.AG	C1707	1240k	M	R-M12149	R1b1a1b1b	..	U4d3	Pass	..
+C1708.AG	C1708	1240k	F	n/a (female)	n/a (female)	n/a (female)	H6a1b2	Pass	..
+C1709.AG	C1709	1240k	F	n/a (female)	n/a (female)	n/a (female)	D4e4	Pass	..
+C1710.AG.SG	C1710	1240k sequenced so deeply it is effectively also Shotgun	M	R-FT292014	R1b1a1a1b	..	D4o2a	Pass	..
+C1714.AG.SG	C1714	1240k,Shotgun	M	R-Y95238	R1a1a1b2a2a1d9~	..	U2e2a	Pass	..
+C2031.AG	C2031	1240k	M	R-Y81807	R1b2b2	..	I1b	Pass	..
+C2032.AG	C2032	1240k	M	R-PH155	R1b	..	U2e1h	Pass	damage.ds.half=0.024, hapConX=[0.005,0.012]
+C2036.AG	C2036	1240k	M	Q-L275	Q	..	A12	Pass	..
+C2037.AG.SG	C2037	1240k sequenced so deeply it is effectively also Shotgun	M	R-M12149	R1b1a1b1b	..	D4j15	Pass	..
+C2040.AG	C2040	1240k	F	n/a (female)	n/a (female)	n/a (female)	C4+152	Pass	..
+C2041.AG	C2041	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2c1a2	Pass	..
+C2042.AG	C2042	1240k	F	n/a (female)	n/a (female)	n/a (female)	H5a1	Pass	..
+C2043.AG	C2043	1240k	M	C-M217	C	..	C4	Pass	..
+C2045.AG	C2045	1240k	F	n/a (female)	n/a (female)	n/a (female)	W3a1a	Pass	..
+C2047.AG	C2047	1240k	M	R1a	R1a	..	N1b1a	Pass	..
+C2048.AG	C2048	1240k	M	R-M12149	R1b1a1b1b	..	U7a3a	Pass	..
+C2049.AG	C2049	1240k	F	n/a (female)	n/a (female)	n/a (female)	U5a1b1	Pass	..
+C3312.AG	C3312	1240k	M	E-M78	E1b1b1a1	..	T2b2	Pass	..
+C3313.AG	C3313	1240k	M	Q-YP4004	Q1b1b~	..	U4b1a4	Pass	..
+C3314.AG	C3314	1240k	F	n/a (female)	n/a (female)	n/a (female)	M3	Pass	..
+C3315.AG	C3315	1240k	M	J-Y958	J2b2a2b1a~	..	M3	Pass	..
+C3317.AG	C3317	1240k	F	n/a (female)	n/a (female)	n/a (female)	D4j5	Pass	..
+C3318.AG.SG	C3318	1240k sequenced so deeply it is effectively also Shotgun	F	n/a (female)	n/a (female)	n/a (female)	A11	Pass	..
+C3320.AG	C3320	1240k	M	J-M410	J2	..	U5b1b2	Pass	..
+C3326.AG.SG	C3326	1240k sequenced so deeply it is effectively also Shotgun	M	R-FGC45867	R1a1a1	..	G2a2	Pass	..
+C3331.AG	C3331	1240k	M	Q-L56	Q1b	..	HV18	Pass	..
+C3332.AG	C3332	1240k	F	n/a (female)	n/a (female)	n/a (female)	D5a2a1b	Pass	..
+C3333.AG	C3333	1240k	M	R-Z93	R1a1a1	..	H6b2	Pass	..
+C3337.AG	C3337	1240k	F	n/a (female)	n/a (female)	n/a (female)	C4a2c	Pass	..
+C3340.AG	C3340	1240k	M	R-M12149	R1b1a1b1b	..	U5a1b	Pass	..
+C3343.AG.SG	C3343	1240k sequenced so deeply it is effectively also Shotgun	M	C-F9458	C2a1a	..	A10	Pass	..
+C3344.AG	C3344	1240k	F	n/a (female)	n/a (female)	n/a (female)	R1b	Pass	..
+C3345.AG	C3345	1240k	F	n/a (female)	n/a (female)	n/a (female)	U7a	Pass	damage.ds.half=0.029
+C3346.AG	C3346	1240k	F	n/a (female)	n/a (female)	n/a (female)	F1b1+@152	Pass	..
+C3348.AG.SG	C3348	1240k sequenced so deeply it is effectively also Shotgun	F	n/a (female)	n/a (female)	n/a (female)	C4e	Pass	..
+C3349.AG	C3349	1240k	F	n/a (female)	n/a (female)	n/a (female)	U4a2	Pass	..
+C3350.AG	C3350	1240k	F	n/a (female)	n/a (female)	n/a (female)	U4b1a1a1	Pass	..
+C3351.AG	C3351	1240k	F	n/a (female)	n/a (female)	n/a (female)	D5a2a1b	Pass	..
+C3352.AG	C3352	1240k	M	R-M417	R1a1a1	..	D4e1	Pass	damage.ds.half=0.025
+C3353.AG	C3353	1240k	F	n/a (female)	n/a (female)	n/a (female)	A26	Pass	..
+C3354.AG.SG	C3354	1240k sequenced so deeply it is effectively also Shotgun	M	J-BY70400	J2a1a4b	..	HV20	Pass	..
+C3355.AG	C3355	1240k	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	H7b	Pass	..
+C3356.AG	C3356	1240k	M	R-Z280	R1a1a1	..	C4a1a+195	Pass	..
+C3361.AG	C3361	1240k	M	R-Z2124	R1a1a1b2a2	..	R1b1	Pass	..
+C3362.AG	C3362	1240k	F	n/a (female)	n/a (female)	n/a (female)	U7b	Pass	..
+C3365.AG.SG	C3365	1240k sequenced so deeply it is effectively also Shotgun	M	R-PH200	R1b2b	..	U5a2a1	Pass	..
+C3616.AG	C3616	1240k	F	n/a (female)	n/a (female)	n/a (female)	T2d1	Pass	..
+C3617.AG.SG	C3617	1240k sequenced so deeply it is effectively also Shotgun	M	O-CTS4658	O2a2b1a1a1a4a	..	R1b1	Pass	..
+C3619.AG	C3619	1240k	F	n/a (female)	n/a (female)	n/a (female)	D4c2a	Pass	damage.ds.half=0.026
+C3622.AG	C3622	1240k	F	n/a (female)	n/a (female)	n/a (female)	U4a2	Pass	..
+C3624.AG	C3624	1240k	M	P1	P1	..	H2b	Pass	..
+C3631.AG	C3631	1240k	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	U5a2a2a	Pass	..
+C3633.AG	C3633	1240k	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	W3a1	Pass	damage.ds.half=0.025
+C3642.AG	C3642	1240k	M	R1b	R1b	..	H6a1a	Pass	..
+C3652.AG.SG	C3652	1240k sequenced so deeply it is effectively also Shotgun	M	R-Y81807	R1b2b2	..	J1b2	Pass	..
+C3654.AG	C3654	1240k	M	R-Y482	R	..	C7b	Pass	..
+C3665.AG	C3665	1240k	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	D4i	Pass	..
+C3671.AG.SG	C3671	1240k sequenced so deeply it is effectively also Shotgun	M	R-Y81807	R1b2b2	..	H2b	Pass	..
+C3674.AG	C3674	1240k	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	N1a1a1a1	Pass	..
+C387.AG	C387	1240k	M	O-M1706	O2a2b1	..	U4b1a4	Pass	..
+C388.AG	C388	1240k	M	CT	CT	..	M3	Pass	..
+C389.AG	C389	1240k	F	n/a (female)	n/a (female)	n/a (female)	U5b1b	Pass	..
+C390.AG	C390	1240k	M	O-CTS1642	O2a2b1a1a1a4a	..	N	MERGE_PASS	..
+C392.AG	C392	1240k	M	CT	CT	..	J1b1a1	Pass	..
+C393.AG	C393	1240k	F	n/a (female)	n/a (female)	n/a (female)	T1a1	Pass	damage.ss.USER=0.082
+C401.AG	C401	1240k	M	O-CTS1642	O2a2b1a1a1a4a	..	U4a2	Pass	..
+C402.AG	C402	1240k	M	O-M1706	O2a2b1	..	C4a1a+195	Pass	..
+C4127.AG.SG	C4127	1240k,Shotgun	F	n/a (female)	n/a (female)	n/a (female)	C4	Pass	..
+C4131.AG.SG	C4131	1240k sequenced so deeply it is effectively also Shotgun	M	R-Z93	R1a1a1	..	T1a1	Pass	..
+C4132.AG.SG	C4132	1240k,Shotgun	F	n/a (female)	n/a (female)	n/a (female)	C4	Pass	..
+C4140.AG.SG	C4140	1240k sequenced so deeply it is effectively also Shotgun	M	Q-L715	Q1a2a1	..	U5a1d2	Pass	..
+C4149.AG.SG	C4149	1240k,Shotgun	F	n/a (female)	n/a (female)	n/a (female)	F2f	Pass	..
+C4150.AG.SG	C4150	1240k sequenced so deeply it is effectively also Shotgun	F	n/a (female)	n/a (female)	n/a (female)	D5a3a1	Pass	..
+C4255.AG.SG	C4255	1240k,Shotgun	M	R-YP1548	R1a1a1b2a2a3b~	..	U4a2	Pass	..
+C4260.AG.SG	C4260	1240k,Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U2e1'2'3	Pass	..
+C4265.AG.SG	C4265	1240k,Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U5a2a2a	Pass	..
+C4268.AG.SG	C4268	1240k,Shotgun	M	Q-YP4000	Q1b1b1~	..	H2b	Pass	..
+C4272.AG.SG	C4272	1240k,Shotgun	M	Q-F1213	Q2a	..	T1a1	Pass	..
+C4273.AG.SG	C4273	1240k,Shotgun	M	L-Y53750	L1a	..	C4	Pass	..
+C4276.AG.SG	C4276	1240k,Shotgun	F	n/a (female)	n/a (female)	n/a (female)	J1b1a1	Pass	..
+C4278.AG.SG	C4278	1240k,Shotgun	F	n/a (female)	n/a (female)	n/a (female)	C4+152	Pass	..
+C4279.AG.SG	C4279	1240k,Shotgun	M	R-M417	R1a1a1	..	D4b1	Pass	..
+C4280.AG.SG	C4280	1240k,Shotgun	F	n/a (female)	n/a (female)	n/a (female)	C4+152	Pass	..
+C4282.AG.SG	C4282	1240k,Shotgun	M	R-Z93	R1a1a1	..	T2b34	Pass	..
+C4283.AG.SG	C4283	1240k sequenced so deeply it is effectively also Shotgun	M	Q	Q	..	T2b4h	Pass	..
+C627.AG	C627	1240k	M	R-M198	R1a1a	..	..	PROVISIONAL_PASS	..
+C785.AG	C785	1240k	M	R-M12149	R1b1a1b1b	..	..	PROVISIONAL_PASS	mtcontam=[0.866,0.913], damage=0.053
+C787.AG.SG	C787	1240k sequenced so deeply it is effectively also Shotgun	M	R-M269	R1b1a1b	..	C4	Pass	..
+C790.AG	C790	1240k	M	R-Z93	R1a1a1	..	T2b	Pass	..
+C791.AG	C791	1240k	M	R-M198	R1a1a	..	D4j3a	Pass	..
+C793.AG.SG	C793	1240k,Shotgun	M	J-Y152335	J2a2a1a1a~	..	D4j5	Pass	..
+C795.AG	C795	1240k	M	C-M217	C	..	M13a1b	Pass	..
+C799.AG.SG	C799	1240k sequenced so deeply it is effectively also Shotgun	F	n/a (female)	n/a (female)	n/a (female)	U5a2+16294	Pass	..
+C812.AG	C812	1240k	F	n/a (female)	n/a (female)	n/a (female)	H5a1	Pass	..
+C814.AG	C814	1240k	M	R	R	..	D4j5	Pass	..
+C822.AG	C822	1240k	F	n/a (female)	n/a (female)	n/a (female)	H5a1	Pass	..
+C825.AG	C825	1240k	U	n/a (sex unknown)	n/a (sex unknown)	n/a (sex unknown)	N1a3a	Pass	..
+C830.AG.SG	C830	1240k sequenced so deeply it is effectively also Shotgun	M	R-FTD16668	R1b2b2	..	T1a1b1	Pass	damage.ds.half=0.029
+C833.AG.SG	C833	1240k sequenced so deeply it is effectively also Shotgun	M	R-Y81807	R1b2b2	..	R2+13500	Pass	..
+C837.AG.SG	C837	1240k sequenced so deeply it is effectively also Shotgun	M	R-Y81807	R1b2b2	..	HV12	Pass	..
+C840.AG	C840	1240k	M	P-P337	P1	..	U5a2a1	Pass	damage.ds.half=0.028
+C845.AG	C845	1240k	F	n/a (female)	n/a (female)	n/a (female)	G3a3	Pass	damage.ds.half=0.026
+C846.AG	C846	1240k	F	n/a (female)	n/a (female)	n/a (female)	A8a1	Pass	..
+C847.AG.SG	C847	1240k sequenced so deeply it is effectively also Shotgun	M	R-FT361710	R1a1a1	..	W3b	Pass	damage.ds.half=0.03
+C851.AG	C851	1240k	M	R-M417	R1a1a1	..	C4a1a+195	Pass	..
 DA35.SG	DA35	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	J1b1a1+146	Pass	..
 ERS1790729.SG	ERS1790729	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	H1bc	Pass	..
 ERS1790730.SG	ERS1790730	Shotgun	F	n/a (female)	n/a (female)	n/a (female)	K1a2	Pass	..

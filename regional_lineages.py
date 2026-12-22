@@ -6,6 +6,7 @@ import io
 from schema_v1 import decode, encode, require
 
 NETWORKS = ("pacific", "mediterranean", "lake_sevan", "middle_east")
+SILK_ROAD_NETWORKS = (*NETWORKS, "dulan", "xinjiang")
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -13,8 +14,21 @@ COUNTS = "context/lineage_counts.tsv"
 ANNOTATION = "v66.p1_1240K.aadr.PUB.anno"
 ACCESSION = "AADR v66.p1 doi:10.7910/DVN/FFIDCW"
 SHA256 = "4a8e15d0b8d5a8bd6c929ccab7ff83a17091dc91b5e0d8015d9896dd9a5f7f7a"
+SILK_ROAD_SHA256 = "ed2c251bec3d86aefbf77493349f75f3360e3d4f36e6a9455b5102cd8ec84143"
 EXTENDED_SHA256 = "054e3d845826ece608c0c538663f975b49336702f1dd64c202d8992fd6043269"
 EXTRACT_SHA256 = "677b2731a5f5a5da49dc2b83ff17d5a08c950b992d084b918fdbe8222320339f"
+SEX_MAP = {"U": "?", "F": "F", "M": "M"}
+
+
+def active_networks(container):
+    if hasattr(container, "__truediv__"):
+        if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
+            return SILK_ROAD_NETWORKS
+        return NETWORKS
+    if any(k in container for k in ("dulan", "xinjiang", "dulan.jsonl", "xinjiang.jsonl",
+                                     "context/dulan/lineages.jsonl", "context/xinjiang/lineages.jsonl")):
+        return SILK_ROAD_NETWORKS
+    return NETWORKS
 # Zero-based columns in this specific public archive, independent of genotype row order.
 COLUMNS = {"genetic_id": 0, "master_id": 2, "assay": 21, "sex": 30, "y": 34,
            "y_isogg": 35, "y_manual": 36, "mt": 38, "assessment": 47, "warnings": 48}
@@ -45,14 +59,15 @@ def jsonl(panel, rows):
 
 def observations(person, row):
     """Preserve archive resolution and uncertainty, with one record per system."""
-    require(row["sex"] in ("M", "F", "U") and row["assessment"] in ("Pass", "PROVISIONAL_PASS"),
+    require(row["sex"] in ("M", "F", "U") and row["assessment"] in ("Pass", "MERGE_PASS", "PROVISIONAL_PASS"),
             "Review archive status for " + person)
     require(row["sex"] != "F" or row["y"] in ("n/a (female)", ".."), "Review Y record " + person)
     for system in ("mt", "Y"):
         if system == "Y" and row["sex"] != "M":
             continue
         value = row[system.lower()]
-        branch = None if value in ("..", "n/a (<2x)") else value
+        sex_y_anomaly = system == "Y" and value == "n/a (female)"
+        branch = None if (sex_y_anomaly or value in ("..", "n/a (<2x)")) else value
         require(branch is None or (branch.isprintable() and branch[:1].isupper()),
                 "Unknown archive code for " + person)
         flags = []
@@ -62,6 +77,8 @@ def observations(person, row):
             flags.append(row["warnings"])
         if system == "Y" and row["y_manual"] != "..":
             flags.append("Review manual Y annotation " + row["y_manual"])
+        if sex_y_anomaly:
+            flags.append("Archive Y column reports n/a (female) for M")
         yield dict(kind="observation", person=person, system=system, assay=row["assay"],
                    source=ACCESSION + " " + ANNOTATION, source_sha256=SHA256,
                    id=f"{person}/{system}", method="archive", branch=branch,
@@ -82,7 +99,7 @@ def validate(name, roster, members, archive, records):
                     "Pacific assay or review " + person)
         else:
             fields.update(mt="mt", y="y", assay="assay", warnings="warnings")
-        require(births[person] == row["sex"] and all(row[k] == source[v] for k, v in fields.items()),
+        require(births[person] == SEX_MAP.get(row["sex"], row["sex"]) and all(row[k] == source[v] for k, v in fields.items()),
                 "Archive lineage mismatch " + person)
 
 
@@ -101,13 +118,19 @@ def coverage(name, people, calls, holds):
 def build(files, main, rosters, merged, table, tsv):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
-    pin = EXTENDED_SHA256 if "archive/lake-sevan-original.jsonl" in files else EXTRACT_SHA256
+    nets = active_networks(main)
+    if nets == SILK_ROAD_NETWORKS:
+        pin = SILK_ROAD_SHA256
+    elif "archive/lake-sevan-original.jsonl" in files:
+        pin = EXTENDED_SHA256
+    else:
+        pin = EXTRACT_SHA256
     require(sha256(raw).hexdigest() == pin, "Changed regional annotation extract")
     rows = table(raw)
     archive = {r["genetic_id"]: r for r in rows}
     seen, mappings, summaries = set(), [], []
     membership_hash = sha256(files["membership.tsv"]).hexdigest()
-    for name in NETWORKS:
+    for name in nets:
         inputs = table(files[f"context/{name}/inputs.tsv"])
         refs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == ANNOTATION]
         require(refs == [(ACCESSION, SHA256)], name + " annotation provenance")

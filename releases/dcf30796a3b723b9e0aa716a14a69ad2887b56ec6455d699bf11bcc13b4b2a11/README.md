@@ -1,0 +1,74 @@
+# Portable genetic networks
+
+Open [the combined graph](merged.jsonl) for supported historical links and the original modern starting observations. Use the separate panels for proposals and measurement requests. A shared profile alone creates no connection.
+
+| Panel | Use | Historical people | Linked pairs | Segments | Proposals |
+|---|---|---:|---:|---:|---:|
+| [jewish](jewish.jsonl) | main | 379 | 70 | 139 | 912 |
+| [pacific](pacific.jsonl) | main | 120 | 109 | 2335 | 0 |
+| [mediterranean](mediterranean.jsonl) | main | 85 | 5 | 21 | 0 |
+| [lake_sevan](lake_sevan.jsonl) | main | 121 | 12 | 270 | 0 |
+| [middle_east](middle_east.jsonl) | main | 137 | 16 | 16 | 0 |
+| [dulan](dulan.jsonl) | main | 10 | 1 | 1 | 0 |
+| [xinjiang](xinjiang.jsonl) | main | 153 | 13 | 13 | 0 |
+| [mediterranean-original](archive/mediterranean-original.jsonl) | archive | 12 | 1 | 17 | 0 |
+| [jewish-exploratory](alternatives/jewish-exploratory.jsonl) | alternative | 379 | 74 | 144 | 912 |
+| [jewish-original](archive/jewish-original.jsonl) | archive | 365 | 69 | 122 | 921 |
+| [jewish-replay](archive/jewish-replay.jsonl) | replay | 26 | 0 | 0 | 325 |
+| [lake-sevan-original](archive/lake-sevan-original.jsonl) | archive | 52 | 7 | 146 | 0 |
+| [mediterranean-bronze](archive/mediterranean-bronze.jsonl) | archive | 80 | 5 | 21 | 0 |
+| [merged](merged.jsonl) | union | 1000 | 226 | 2795 | 0 |
+
+The union includes only the main panels. Each link retains the source method and interval through its panel name and reference. The sources use different evidence rules and genetic maps. The union keeps their original coordinates and blocks unreviewed connections across maps. Historical profile counts include people without links.
+
+[Full counts](counts.tsv) · [Membership](membership.tsv) · [Reviewed identities](identities.tsv) · [Sources](manifest.tsv) · [File checksums](checksums.tsv)
+
+[Pacific map offsets](context/pacific/map.tsv) · [Mediterranean leads at the handoff](context/mediterranean/pending.tsv) · [Mediterranean family evidence](context/mediterranean/segments.tsv)
+
+## Family searches
+
+Choose the file for the panel you search. [Jewish](context/jewish/pedigrees.jsonl) · [Jewish exploratory](context/jewish/exploratory.jsonl) · [Pacific](context/pacific/pedigrees.jsonl) · [Merged](context/merged/pedigrees.jsonl)
+
+Recorded roles and screened contacts can suggest whom to check. Only measured intervals support placement. The merged file carries records from all seven panels. The original Mediterranean panel is archived.
+
+[Jewish evidence by pair](context/jewish/relationships.tsv) · [Eastern reviews](context/jewish/reviews.tsv) · [Shared chromosome 3 test](context/jewish/intersection.tsv) · [Study inputs](context/jewish/inputs.tsv)
+
+## Regional records
+
+[Mediterranean families](context/mediterranean/pedigrees.jsonl) · [Armenian families](context/lake_sevan/pedigrees.jsonl) · [Middle East families](context/middle_east/pedigrees.jsonl)
+
+[Lake Sevan map offsets](context/lake_sevan/map.tsv) · [Regional comparison](context/middle_east/mediterranean_summary.tsv) · [Hajji Firuz follow-up](context/middle_east/hajji_firuz.tsv)
+
+The Mediterranean and Middle East study rosters include reference samples. Use membership.tsv for the people in the union. A shared person retains each source membership. Each family record comes from one source.
+
+The regional comparison and lower-coverage Hajji Firuz tables give study results for review. Neither table adds links to the network.
+
+## Regional Y and mitochondrial searches
+
+[Pacific](context/pacific/lineages.jsonl) · [Mediterranean](context/mediterranean/lineages.jsonl) · [Armenia](context/lake_sevan/lineages.jsonl) · [Middle East](context/middle_east/lineages.jsonl)
+
+Use each file with its own panel in Discovery 0.8.0. For a combined search, supply all six regional sources and the [regional mapping](context/merged/regional_lineages.jsonl) with merged.jsonl. People present only in the Jewish panel and modern participants are outside the six-source regional mapping.
+
+[Coverage](context/lineage_counts.tsv) distinguishes reported and unflagged labels. The [public archive extract](regional_annotations.tsv) preserves warnings and manual Y annotations. The default search requires unflagged, identical labels. A match alone cannot establish a family relationship or a shared autosomal segment.
+
+## Seven-panel lineage searches
+
+Use the [Jewish main file](context/jewish/lineages.jsonl) with jewish.jsonl or its [exploratory counterpart](context/jewish/exploratory_lineages.jsonl) with the alternative panel. For all historical people supply the six regional sources and the Jewish main source with the [seven-source mapping](context/merged/lineages.jsonl). Repeated exports of one observation retain both origins and count once. Modern participants have no lineage records.
+
+[Combined coverage](context/merged/lineage_counts.tsv) · [Source records](context/jewish/lineage_inputs.tsv) · [Family comparisons](context/jewish/lineage_connections.tsv) · [Erfurt archive and publication labels](context/jewish/erfurt_labels.tsv) · [Reviewed intervals](context/jewish/erfurt_reviews.tsv) · [Chromosome 5 overlap](context/jewish/erfurt_overlap.tsv)
+
+## Armenia and the Iron Age Levant
+
+The lake_sevan file now contains all 121 Armenian profiles. The earlier [Lake Sevan](archive/lake-sevan-original.jsonl) and [Bronze Age](archive/mediterranean-bronze.jsonl) releases overlap the primary panels. Keep them separate. Both Noratus–Beniamin comparisons remain on hold for date review.
+
+[Armenian decisions](context/lake_sevan/review.tsv) · [Additional Levantine people](context/mediterranean/additions.tsv) · [Provisional Iranian labels](context/middle_east/iran_lineages.tsv)
+
+The Iranian labels, [Hazor marker checks](context/merged/hazor_placements.tsv), [Armenian Y observations](context/lake_sevan/y_matrix.tsv), [Ashkelon and Noratus reads](context/mediterranean/mt_sites.tsv) and [external Chinese queries](context/merged/external_runs.tsv) are review material. They contribute no additional automatic calls or measured links.
+
+For branch-aware searches supply the [reviewed tree projection](context/merged/projection.jsonl) with the seven-source mapping. This optional comparison includes nested branches. The exact search remains available without the projection.
+
+## Silk Road additions (Dulan and Xinjiang)
+
+Two public Silk Road panels from Study 28 extend the merged collection to 1,000 distinct historical profiles: [Dulan](dulan.jsonl) (10 Tubo-period Qinghai burials, 1 reproducible-segment pair) and [Xinjiang](xinjiang.jsonl) (153 Bronze Age through Historical burials across 38 sites, 13 reproducible-segment pairs and 14 reviewed family records). Neither panel overlaps earlier sources.
+
+[Dulan families](context/dulan/pedigrees.jsonl) · [Dulan lineages](context/dulan/lineages.jsonl) · [Xinjiang families](context/xinjiang/pedigrees.jsonl) · [Xinjiang lineages](context/xinjiang/lineages.jsonl) · [Xinjiang era/edge audit](context/xinjiang/targeted_audit.tsv)
