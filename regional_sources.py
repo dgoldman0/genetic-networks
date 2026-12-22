@@ -5,16 +5,21 @@ from schema_v1 import Panel, decode, require
 
 REGIONS = ("mediterranean", "lake_sevan", "middle_east")
 SILK_ROAD = ("dulan", "xinjiang")
-ALL_REGIONS = (*REGIONS, *SILK_ROAD)
+STEPPE = ("xiongnu_mongolia", "iron_age_kazakhstan")
+SILK_ROAD_REGIONS = (*REGIONS, *SILK_ROAD)
+ALL_REGIONS = (*SILK_ROAD_REGIONS, *STEPPE)
 REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in REGIONS}
 ALL_REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in ALL_REGIONS}
 SEVAN_ROOTS = {"I15731", "I18166", "I18276", "I18483", "I19326"}
 TWINS = ("IRN23", "IRN25")
+STEPPE_MT_UNKNOWN = {"SBL001", "SGZ001", "SGZ002"}
 
 
 def active_regions(mapping):
-    if any(n in mapping for n in SILK_ROAD) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in SILK_ROAD):
+    if any(n in mapping for n in STEPPE) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in STEPPE):
         return ALL_REGIONS
+    if any(n in mapping for n in SILK_ROAD) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in SILK_ROAD):
+        return SILK_ROAD_REGIONS
     return REGIONS
 
 
@@ -23,7 +28,7 @@ def primary(name, r):
         return r["region"] == "Bronze" or r["panel"] == "1"
     if name == "lake_sevan" and "group" in r:
         return r["group"] in ("sevan", "outside")
-    if name == "dulan":
+    if name == "dulan" or name in STEPPE:
         return r["group"] == "focal"
     if name == "xinjiang":
         return True
@@ -34,6 +39,17 @@ def silk_road_flags(r):
     items = [] if r["assessment"] == "Pass" else [r["assessment"]]
     if r["warnings"] not in ("", ".."):
         items.append("archive warning")
+    return ", ".join(items) or "none"
+
+
+def steppe_flags(name, r, held_people):
+    items = [] if r["assessment"] == "Pass" else [r["assessment"]]
+    if r["warnings"] not in ("", ".."):
+        items.append("archive warning")
+    if r["master_id"] in held_people:
+        items.append("identity hold on pairwise check")
+    if name == "iron_age_kazakhstan" and r["master_id"] in STEPPE_MT_UNKNOWN:
+        items.append("mt_unknown")
     return ", ".join(items) or "none"
 
 
@@ -82,6 +98,15 @@ def regional_rosters(files, main, approved, table):
                 require(p["archive_assessment"]==r["assessment"] and p["review"]==silk_road_flags(r),
                         f"{name} review {who}")
                 root = True
+            elif name in STEPPE:
+                held_people = {
+                    u for hr in table(files[f"context/{name}/identity.tsv"])
+                    if hr["status"] == "hold" and hr["group_a"] == "focal" and hr["group_b"] == "focal"
+                    for u in (hr["a"], hr["b"])
+                }
+                require(p["archive_assessment"]==r["assessment"] and p["review"]==steppe_flags(name, r, held_people),
+                        f"{name} review {who}")
+                root = True
             elif name == "lake_sevan":
                 root = key in SEVAN_ROOTS or r.get("group") == "outside"
             else:
@@ -127,6 +152,29 @@ def check_family(name, files, bound, roster, table):
                     and Decimal(w["all_observed"]) < Decimal(w["all_expected"])
                     and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])):
                 expected.setdefault(key, "screen_segment")
+    elif name in STEPPE:
+        held = {tuple(sorted((r["a"], r["b"]))) for r in table(files[f"context/{name}/identity.tsv"])
+                if r["status"] == "hold" and r["group_a"] == "focal" and r["group_b"] == "focal"}
+        expected = {tuple(sorted((r["a"], r["b"]))): "unknown"
+                    for r in table(files[f"context/{name}/relationships.tsv"])
+                    if r["group_a"] == "focal" and r["group_b"] == "focal"}
+        wins = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[f"context/{name}/main_windows.tsv"])
+                if r["pair_role"] == "focal"}
+        for r in table(files[f"context/{name}/main_leads.tsv"]):
+            if r["pair_role"] != "focal":
+                continue
+            key = tuple(sorted((r["a"], r["b"])))
+            if key in held:
+                continue
+            w = wins.get(key)
+            if (w and r["trigger"] == "1" and r["joint"] == "1"
+                    and r["priority_votes_fwd"] != "NA" and int(r["priority_votes_fwd"]) >= 11
+                    and r["date_gap_yr"] == "0" and w["both_alleles_excess"] == "1"
+                    and Decimal(w["all_observed"]) < Decimal(w["all_expected"])
+                    and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])):
+                expected.setdefault(key, "screen_segment")
+        for key in held:
+            expected[key] = "hold"
     else:
         rows = table(files[f"context/{name}/relationships.tsv"])
         expected = {(r["a"],r["b"]):r["parent"] for r in rows if r.get("group","core")=="core"}
@@ -193,6 +241,22 @@ def check_intervals(files, main, rosters, table):
                 if Decimal(x) < 0 or any(Decimal(r[m+"_observed"]) >= Decimal(r[m+"_expected"]) for m in ("all", "tv")):
                     continue
                 require(Decimal(y) - Decimal(x) == 12, "Xinjiang window changed")
+                expect[f"main_windows.tsv/{a}/{b}"] = (ids[a], ids[b], [int(c), int(r["start_bp"]), int(r["end_bp"]), x, y])
+        elif name in STEPPE:
+            held = {tuple(sorted((r["a"], r["b"]))) for r in rows("identity")
+                    if r["status"] == "hold" and r["group_a"] == "focal" and r["group_b"] == "focal"}
+            qual = {tuple(sorted((r["a"], r["b"]))) for r in rows("main_leads")
+                    if r["pair_role"] == "focal" and r["trigger"] == "1" and r["joint"] == "1"
+                    and r["priority_votes_fwd"] != "NA" and int(r["priority_votes_fwd"]) >= 11
+                    and r["date_gap_yr"] == "0"} - held
+            for r in rows("main_windows"):
+                a, b = r["a"], r["b"]
+                if r["pair_role"] != "focal" or tuple(sorted((a, b))) not in qual or r["both_alleles_excess"] != "1":
+                    continue
+                c, x, y = r["window"].split(":")
+                if Decimal(x) < 0 or any(Decimal(r[m+"_observed"]) >= Decimal(r[m+"_expected"]) for m in ("all", "tv")):
+                    continue
+                require(Decimal(y) - Decimal(x) == 12, f"{name} window changed")
                 expect[f"main_windows.tsv/{a}/{b}"] = (ids[a], ids[b], [int(c), int(r["start_bp"]), int(r["end_bp"]), x, y])
         elif name=="lake_sevan":
             shifts = {int(r["chrom"]):Decimal(r["offset_cm"]) for r in rows("map")}

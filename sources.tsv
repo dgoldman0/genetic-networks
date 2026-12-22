@@ -6,6 +6,8 @@ lake_sevan	main	adna-cross-site-kinship	14_south_caucasus/armenia/outputs/panel.
 middle_east	main	adna-cross-site-kinship	20_middle_east/outputs/panel.jsonl	middle_east.jsonl
 dulan	main	adna-cross-site-kinship	28_silk_road/dulan/outputs/panel.jsonl	dulan.jsonl
 xinjiang	main	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/panel.jsonl	xinjiang.jsonl
+xiongnu_mongolia	main	adna-cross-site-kinship	15_eurasian_steppe/xiongnu_mongolia/outputs/panel.jsonl	xiongnu_mongolia.jsonl
+iron_age_kazakhstan	main	adna-cross-site-kinship	15_eurasian_steppe/iron_age_kazakhstan/outputs/panel.jsonl	iron_age_kazakhstan.jsonl
 mediterranean-original	archive	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/panel.jsonl	archive/mediterranean-original.jsonl
 jewish-exploratory	alternative	genetic-network-discovery	applications/jewish/update/outputs/exploratory.jsonl	alternatives/jewish-exploratory.jsonl
 jewish-original	archive	genetic-network-discovery	applications/jewish/outputs/panel.jsonl	archive/jewish-original.jsonl
@@ -73,7 +75,7 @@ mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/ir
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/publication.tsv	context/mediterranean/publication.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/mt_sites.tsv	context/mediterranean/mt_sites.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/summary.tsv	context/mediterranean/iron_summary.tsv
-merged	context	adna-cross-site-kinship	28_silk_road/outputs/trees.tsv	context/merged/trees.tsv
+merged	context	adna-cross-site-kinship	15_eurasian_steppe/outputs/trees.tsv	context/merged/trees.tsv
 merged	context	adna-cross-site-kinship	27_registry_update/handoff/inputs.tsv	context/merged/review_inputs.tsv
 middle_east	context	adna-cross-site-kinship	27_registry_update/handoff/iran.tsv	context/middle_east/iran_lineages.tsv
 merged	context	adna-cross-site-kinship	23_levant_sevan/hazor/outputs/placements.tsv	context/merged/hazor_placements.tsv
@@ -100,3 +102,18 @@ xinjiang	context	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/main_lead
 xinjiang	context	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/main_windows.tsv	context/xinjiang/main_windows.tsv
 xinjiang	context	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/targeted_audit.tsv	context/xinjiang/targeted_audit.tsv
 xinjiang	context	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/evidence.jsonl	context/xinjiang/pedigrees.jsonl
+xiongnu_mongolia	context	adna-cross-site-kinship	15_eurasian_steppe/xiongnu_mongolia/outputs/people.tsv	context/xiongnu_mongolia/people.tsv
+xiongnu_mongolia	context	adna-cross-site-kinship	15_eurasian_steppe/xiongnu_mongolia/outputs/inputs.tsv	context/xiongnu_mongolia/inputs.tsv
+xiongnu_mongolia	context	adna-cross-site-kinship	15_eurasian_steppe/xiongnu_mongolia/outputs/relationships.tsv	context/xiongnu_mongolia/relationships.tsv
+xiongnu_mongolia	context	adna-cross-site-kinship	15_eurasian_steppe/xiongnu_mongolia/outputs/identity.tsv	context/xiongnu_mongolia/identity.tsv
+xiongnu_mongolia	context	adna-cross-site-kinship	15_eurasian_steppe/xiongnu_mongolia/outputs/main_leads.tsv	context/xiongnu_mongolia/main_leads.tsv
+xiongnu_mongolia	context	adna-cross-site-kinship	15_eurasian_steppe/xiongnu_mongolia/outputs/main_windows.tsv	context/xiongnu_mongolia/main_windows.tsv
+xiongnu_mongolia	context	adna-cross-site-kinship	15_eurasian_steppe/xiongnu_mongolia/outputs/evidence.jsonl	context/xiongnu_mongolia/pedigrees.jsonl
+iron_age_kazakhstan	context	adna-cross-site-kinship	15_eurasian_steppe/iron_age_kazakhstan/outputs/people.tsv	context/iron_age_kazakhstan/people.tsv
+iron_age_kazakhstan	context	adna-cross-site-kinship	15_eurasian_steppe/iron_age_kazakhstan/outputs/inputs.tsv	context/iron_age_kazakhstan/inputs.tsv
+iron_age_kazakhstan	context	adna-cross-site-kinship	15_eurasian_steppe/iron_age_kazakhstan/outputs/relationships.tsv	context/iron_age_kazakhstan/relationships.tsv
+iron_age_kazakhstan	context	adna-cross-site-kinship	15_eurasian_steppe/iron_age_kazakhstan/outputs/identity.tsv	context/iron_age_kazakhstan/identity.tsv
+iron_age_kazakhstan	context	adna-cross-site-kinship	15_eurasian_steppe/iron_age_kazakhstan/outputs/main_leads.tsv	context/iron_age_kazakhstan/main_leads.tsv
+iron_age_kazakhstan	context	adna-cross-site-kinship	15_eurasian_steppe/iron_age_kazakhstan/outputs/main_windows.tsv	context/iron_age_kazakhstan/main_windows.tsv
+iron_age_kazakhstan	context	adna-cross-site-kinship	15_eurasian_steppe/iron_age_kazakhstan/outputs/evidence.jsonl	context/iron_age_kazakhstan/pedigrees.jsonl
+merged	context	adna-cross-site-kinship	15_eurasian_steppe/outputs/targeted_audits.tsv	context/merged/steppe_audits.tsv

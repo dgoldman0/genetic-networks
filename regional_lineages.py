@@ -7,6 +7,7 @@ from schema_v1 import decode, encode, require
 
 NETWORKS = ("pacific", "mediterranean", "lake_sevan", "middle_east")
 SILK_ROAD_NETWORKS = (*NETWORKS, "dulan", "xinjiang")
+STEPPE_NETWORKS = (*SILK_ROAD_NETWORKS, "xiongnu_mongolia", "iron_age_kazakhstan")
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -14,6 +15,7 @@ COUNTS = "context/lineage_counts.tsv"
 ANNOTATION = "v66.p1_1240K.aadr.PUB.anno"
 ACCESSION = "AADR v66.p1 doi:10.7910/DVN/FFIDCW"
 SHA256 = "4a8e15d0b8d5a8bd6c929ccab7ff83a17091dc91b5e0d8015d9896dd9a5f7f7a"
+STEPPE_SHA256 = "0defd71afde14a5326838183e15218528b7ef25d1688c673bd9fda7ed9c9098f"
 SILK_ROAD_SHA256 = "ed2c251bec3d86aefbf77493349f75f3360e3d4f36e6a9455b5102cd8ec84143"
 EXTENDED_SHA256 = "054e3d845826ece608c0c538663f975b49336702f1dd64c202d8992fd6043269"
 EXTRACT_SHA256 = "677b2731a5f5a5da49dc2b83ff17d5a08c950b992d084b918fdbe8222320339f"
@@ -22,9 +24,16 @@ SEX_MAP = {"U": "?", "F": "F", "M": "M"}
 
 def active_networks(container):
     if hasattr(container, "__truediv__"):
+        if (container / "xiongnu_mongolia.jsonl").exists() or (container / "iron_age_kazakhstan.jsonl").exists():
+            return STEPPE_NETWORKS
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for k in ("xiongnu_mongolia", "iron_age_kazakhstan",
+                                     "xiongnu_mongolia.jsonl", "iron_age_kazakhstan.jsonl",
+                                     "context/xiongnu_mongolia/lineages.jsonl",
+                                     "context/iron_age_kazakhstan/lineages.jsonl")):
+        return STEPPE_NETWORKS
     if any(k in container for k in ("dulan", "xinjiang", "dulan.jsonl", "xinjiang.jsonl",
                                      "context/dulan/lineages.jsonl", "context/xinjiang/lineages.jsonl")):
         return SILK_ROAD_NETWORKS
@@ -119,7 +128,9 @@ def build(files, main, rosters, merged, table, tsv):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets == SILK_ROAD_NETWORKS:
+    if nets == STEPPE_NETWORKS:
+        pin = STEPPE_SHA256
+    elif nets == SILK_ROAD_NETWORKS:
         pin = SILK_ROAD_SHA256
     elif "archive/lake-sevan-original.jsonl" in files:
         pin = EXTENDED_SHA256

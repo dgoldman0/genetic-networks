@@ -16,7 +16,7 @@ import regional_lineages as lineages
 import combined_lineages as combined
 from schema_v1 import Panel, decode, encode, number, require
 from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, REGIONS, REGIONAL_ROLES, SILK_ROAD,
-                              active_regions, regional_rosters, check_family, check_intervals)
+                              STEPPE, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
 SCHEMA_DIGEST = "0680c270b959ffd3d4cb77ac1096dd1285f406315de160e00c09784136123f96"
@@ -58,7 +58,7 @@ def rebind(data, source, merged, network="pacific", roster=None):
         # The Jewish file stays restricted to its own unshared profiles.
         return (who in source.people and who not in source.reserved and who not in merged.reserved
                 and (merged.people[who]["networks"] == [network] or
-                     (regional and merged.people[who]["networks"] == ["jewish", network]
+                     (regional and merged.people[who]["networks"] == sorted(["jewish", network])
                       and who in roster))
                 and merged.people[who]["assay"] == source.people[who]["assay"])
 
@@ -285,8 +285,9 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            if "middle_east" in group:
-                person["archive_assessment"] = group["middle_east"]["archive_assessment"]
+            for rname in ("middle_east", "iron_age_kazakhstan"):
+                if rname in group:
+                    person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
             person["master_id"] = approved[who]["master_id"]
         people.append(person)
@@ -327,6 +328,9 @@ def assemble(files):
     silk_road = bool(set(SILK_ROAD) & main.keys())
     if silk_road:
         require(set(SILK_ROAD) <= main.keys(), "Incomplete Silk Road panel set")
+    steppe = bool(set(STEPPE) & main.keys())
+    if steppe:
+        require(set(STEPPE) <= main.keys() and silk_road, "Incomplete Eurasian Steppe panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -501,6 +505,27 @@ def assemble(files):
             "[Xinjiang families](context/xinjiang/pedigrees.jsonl) · "
             "[Xinjiang lineages](context/xinjiang/lineages.jsonl) · "
             "[Xinjiang era/edge audit](context/xinjiang/targeted_audit.tsv)", ""])
+    if steppe:
+        index = [line.replace("records from all seven panels.", "records from all nine panels.")
+                     .replace("all six regional sources", "all eight regional sources")
+                     .replace("six-source regional mapping", "eight-source regional mapping")
+                     .replace("## Seven-panel lineage searches", "## Nine-panel lineage searches")
+                     .replace("the six regional sources", "the eight regional sources")
+                     .replace("seven-source mapping", "nine-source mapping") for line in index]
+        index.extend(["## Eurasian Steppe additions (Xiongnu Mongolia and Iron Age Kazakhstan)", "",
+            "Two public Eurasian Steppe panels from Study 15 extend the merged collection to 1,160 "
+            "distinct historical profiles: [Xiongnu-period Mongolia](xiongnu_mongolia.jsonl) (77 "
+            "burials across 38 sites, 11 reproducible-segment pairs and 12 reviewed family records) "
+            "and [Iron Age Kazakhstan](iron_age_kazakhstan.jsonl) (86 burials across 45 sites, 11 "
+            "reproducible-segment pairs, 14 recorded pairs and 1 cross-study duplicate-skeleton "
+            "identity hold on MJ-51.SG × TAL003.AG). Three Iron Age Kazakhstan Sarmatian profiles "
+            "(SBL001.AG, SGZ001.AG, SGZ002.AG) overlap the Jewish comparison set and carry zero "
+            "active intervals in either panel.", "",
+            "[Xiongnu Mongolia families](context/xiongnu_mongolia/pedigrees.jsonl) · "
+            "[Xiongnu Mongolia lineages](context/xiongnu_mongolia/lineages.jsonl) · "
+            "[Iron Age Kazakhstan families](context/iron_age_kazakhstan/pedigrees.jsonl) · "
+            "[Iron Age Kazakhstan lineages](context/iron_age_kazakhstan/lineages.jsonl) · "
+            "[Nearest-ancestry audits](context/merged/steppe_audits.tsv)", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])
