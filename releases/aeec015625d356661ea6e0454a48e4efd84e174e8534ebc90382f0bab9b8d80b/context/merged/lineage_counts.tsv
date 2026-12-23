@@ -1,0 +1,4 @@
+panel	people	any_reported	y_reported	mt_reported	any_unflagged	y_unflagged	mt_unflagged	missing_calls	held_pairs	distinct_records	exports
+regional	3544	3207	1729	2989	2773	1486	2601	575	9	5293	5293
+jewish	381	349	198	318	302	174	273	65	0	581	581
+combined	3723	3366	1817	3134	2911	1563	2726	611	9	5562	5874

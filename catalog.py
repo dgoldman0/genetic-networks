@@ -200,17 +200,22 @@ def collect(parent):
             name = repo + "/" + path.removesuffix("/outputs/panel.jsonl")
             specs.append(dict(name=name, role="additional", repository=repo, path=path,
                               file="additional/" + name + ".jsonl"))
-        paths = [r["path"] for r in specs if r["repository"] == repo]
-        if not paths:
-            continue
-        # Read one committed tree per repository even if a writer commits during collection.
-        rev = git(root, "log", "-1", "--format=%H", ref, "--", *paths).decode().strip()
-        require(rev, repo)
-        pins[repo] = rev
+        reg_paths = [r["path"] for r in specs if r["repository"] == repo and r["role"] != "additional"]
+        add_paths = [r["path"] for r in specs if r["repository"] == repo and r["role"] == "additional"]
+        # Read one committed tree per repository even if a writer commits during collection,
+        # and keep quarantined additional/ panels from shifting registered source revisions.
+        if reg_paths:
+            rev = git(root, "log", "-1", "--format=%H", ref, "--", *reg_paths).decode().strip()
+            require(rev, repo)
+            pins[(repo, False)] = rev
+        if add_paths:
+            rev = git(root, "log", "-1", "--format=%H", ref, "--", *add_paths).decode().strip()
+            require(rev, repo)
+            pins[(repo, True)] = rev
     files = {}
     for row in specs:
         repo = row["repository"]
-        rev = pins[repo]
+        rev = pins[(repo, row["role"] == "additional")]
         dest = row["file"]
         data = git(parent / repo, "show", rev + ":" + row["path"])
         require(data, dest)
@@ -365,6 +370,24 @@ def assemble(files):
     require(extended == ("archive/mediterranean-bronze.jsonl" in files) ==
             (extensions.TREES in files) == ("baseline" in main.get("lake_sevan", (None, [{}]))[1][0]),
             "Incomplete extended panel set")
+    norwich_jewish = "archive/jewish-erfurt-tarrega.jsonl" in files
+    require(norwich_jewish == ("archive/jewish-exploratory-erfurt-tarrega.jsonl" in files) ==
+            ("context/jewish/norwich_leads.tsv" in files),
+            "Incomplete Norwich Jewish release archive or leads context")
+    if norwich_jewish:
+        old_j = Panel([decode(line) for line in files["archive/jewish-erfurt-tarrega.jsonl"].decode().splitlines()])
+        old_je = Panel([decode(line) for line in files["archive/jewish-exploratory-erfurt-tarrega.jsonl"].decode().splitlines()])
+        j_recs, j_panel = main["jewish"][1], main["jewish"][2]
+        require(j_recs[0].get("previous") == old_j.digest and len(old_j.people) == 379 and len(old_j.links) == 139 and
+                all(j_panel.people.get(k) == v for k, v in old_j.people.items()) and
+                all(lk in j_panel.links for lk in old_j.links), "Jewish pre-Norwich primary baseline")
+        require(alternative is not None and len(old_je.people) == 379 and len(old_je.links) == 144 and
+                all(lk in alternative.links for lk in old_je.links), "Jewish pre-Norwich exploratory baseline")
+        leads = {r["genetic_id"]: r["disposition"] for r in table(files["context/jewish/norwich_leads.tsv"])}
+        require(leads == {"SB605.SG": "admitted", "SB676.SG": "admitted",
+                          "SB696.SG": "retained_research_lead", "SB604.SG": "outstanding_recovery",
+                          "SB606.SG": "excluded_archived_duplicate", "SB671.SG": "excluded_archived_duplicate"},
+                "Review Norwich cohort leads")
     if extended:
         extensions.extend(files, main, table, tsv)
     rosters = None
@@ -678,6 +701,25 @@ def assemble(files):
             "[Carpathian migration lineages](context/carpathian_migration/lineages.jsonl) · "
             "[Stage 3 raw-BAM diploid validation](context/carpathian_migration/stage3_validation_summary.tsv) · "
             "[Distant kinship review](context/carpathian_migration/distant_leads.tsv)", ""])
+    if norwich_jewish:
+        index.extend(["## Medieval Norwich Jewish network update", "",
+            "Study 14 and network_registry/norwich_release promote the Norwich-inclusive 12 cM panel "
+            "([jewish.jsonl](jewish.jsonl): 381 profiles, 30 medieval roots, 164 measured links across "
+            "84 pairs) to the primary Jewish panel and the expanded Norwich-inclusive 8 cM panel "
+            "([alternatives/jewish-exploratory.jsonl](alternatives/jewish-exploratory.jsonl): 318 measured "
+            "links across 149 pairs, combining Study 13's 110 calibrated 8-12 cM Erfurt/Tàrrega links "
+            "with 64 Norwich links) to its exploratory counterpart, bringing the fifteen-panel union to "
+            "3,723 distinct historical profiles, 3,330 historical starts, 1,893 linked pairs and 4,473 "
+            "measured intervals. The pre-Norwich 379-profile primary "
+            "([archive/jewish-erfurt-tarrega.jsonl](archive/jewish-erfurt-tarrega.jsonl)) and exploratory "
+            "([archive/jewish-exploratory-erfurt-tarrega.jsonl](archive/jewish-exploratory-erfurt-tarrega.jsonl)) "
+            "panels remain archived alongside earlier releases. In the Norwich cohort table, SB696.SG "
+            "(Questionable AADR assessment) is retained as a documented research lead pending separate "
+            "investigation, SB604.SG remains outstanding for recovery, and SB606.SG/SB671.SG remain "
+            "excluded following Study 05's archived-genome duplication finding against SB605.SG.", "",
+            "[Norwich cohort leads](context/jewish/norwich_leads.tsv) · "
+            "[Archived pre-Norwich primary](archive/jewish-erfurt-tarrega.jsonl) · "
+            "[Archived pre-Norwich exploratory](archive/jewish-exploratory-erfurt-tarrega.jsonl)", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])

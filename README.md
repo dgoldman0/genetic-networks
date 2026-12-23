@@ -1,11 +1,11 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The fifteen panels in this collection cover **3,721 historical people**.
-Researchers reported 4,448 chromosome intervals linking 1,879 pairs.
+The fifteen panels in this collection cover **3,723 historical people**.
+Researchers reported 4,473 chromosome intervals linking 1,893 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the fifteen-panel release](releases/da650205be64876c2617607b723ded141bec20ee7fe5d45eb8b24d343116dc5f/README.md)
+[Browse the fifteen-panel release](releases/aeec015625d356661ea6e0454a48e4efd84e174e8534ebc90382f0bab9b8d80b/README.md)
 for the individual files, counts and sources. The release includes
 Early Medieval Carpathian Basin/Danube/Volga-Ural migration horizons,
 Phoenician/Punic/Greek/Etruscan Mediterranean, Roman and Byzantine
@@ -38,7 +38,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/da650205be64876c2617607b723ded141bec20ee7fe5d45eb8b24d343116dc5f"
+export COLLECTION="$PWD/releases/aeec015625d356661ea6e0454a48e4efd84e174e8534ebc90382f0bab9b8d80b"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

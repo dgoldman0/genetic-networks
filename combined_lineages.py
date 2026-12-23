@@ -17,6 +17,8 @@ SUPP = "pallares_2026_s1_zip"
 SUPP_SOURCE = "PRJEB107193 doi:10.3390/genes17030358 supplement"
 SUPP_HASH = "49cfcf5abde6aedeea2e628beef3883190995ae172f4ccea3438b3b11a8b3ff9"
 EXTRACT = "6c82350ff253145fb790179aa76080df71665d3d4663898d61d34e9a10992298"
+NORWICH_EXTRACT = "8233f1153de6845b0c4d6a64b023e9dc5af32e9863d1cc4fa9ea6648326251ac"
+NORWICH_IDS = frozenset({"SB605.SG", "SB676.SG"})
 
 
 def digest(data):
@@ -24,8 +26,9 @@ def digest(data):
 
 
 def source_calls(files, roster, table):
+    norwich = NORWICH_IDS <= roster.keys()
     annotations = files[BASE + "lineage_annotations.tsv"]
-    require(digest(annotations) == EXTRACT, "Changed Jewish lineage extract")
+    require(digest(annotations) == (NORWICH_EXTRACT if norwich else EXTRACT), "Changed Jewish lineage extract")
     rows = table(annotations)
     archive = {r["genetic_id"]: r for r in rows}
     require(len(rows) == len(archive) and archive.keys() == roster.keys(), "Jewish lineage roster")
@@ -36,8 +39,9 @@ def source_calls(files, roster, table):
                                   (SUPP, SUPP_SOURCE, SUPP_HASH)]:
         require(inputs[key]["public_source_accession"] == source and inputs[key]["sha256"] == checksum,
                 "Jewish lineage provenance")
+    fam_prefix = "network_registry/norwich_release/outputs/family/" if norwich else "modern_placement/13_family_evidence/outputs/"
     for name in ("people.tsv", "relationships.tsv", "pedigrees.jsonl", "exploratory.jsonl", "inputs.tsv"):
-        ref = inputs["modern_placement/13_family_evidence/outputs/" + name]
+        ref = inputs[fam_prefix + name]
         require(ref["sha256"] == digest(files[BASE + name]), "Outdated Jewish lineage input " + name)
     expected = []
     for who, row in sorted(archive.items()):
@@ -92,7 +96,8 @@ def check_context(files, table, calls, roster):
             contact = r["evidence"] not in ("measured_only", "time_review") or int(r[mode+"_segments"]) > 0
             require(pair[mode+"_contact"] == str(int(contact)), "Changed Jewish contact")
     labels = table(files[BASE + "erfurt_labels.tsv"])
-    erfurt = {who for who, r in roster.items() if r["root"] == "1" and r["source"] != "PRJEB107193"}
+    erfurt = {who for who, r in roster.items()
+              if r["root"] == "1" and r["source"] != "PRJEB107193" and who not in NORWICH_IDS}
     require(len(labels) == len(erfurt) and {r["person"] for r in labels} == erfurt,
             "Erfurt publication inventory")
     archive = {r["genetic_id"]: r for r in table(files[BASE + "lineage_annotations.tsv"])}
@@ -155,8 +160,11 @@ def build(files, panel, alt, merged, roster, approved, table, tsv):
         summaries.append(dict(row, distinct_records=len(group), exports=exports))
         if name == "jewish":
             groups = [row]
-            for part in ("erfurt", "tarrega", "comparison"):
+            norwich = NORWICH_IDS <= roster.keys()
+            parts = ("erfurt", "tarrega", "norwich", "comparison") if norwich else ("erfurt", "tarrega", "comparison")
+            for part in parts:
                 ids = {w for w, p in roster.items() if part == ("comparison" if p["root"] == "0" else
+                       "norwich" if w in NORWICH_IDS else
                        "tarrega" if p["source"] == "PRJEB107193" else "erfurt")}
                 groups.append(regional.coverage(part, ids, [r for r in calls if r["person"] in ids], []))
             require(tsv(groups) == files[BASE + "lineage_counts.tsv"], "Jewish lineage counts changed")
