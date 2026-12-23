@@ -1,18 +1,19 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The fifteen panels in this collection cover **3,723 historical people**.
-Researchers reported 4,473 chromosome intervals linking 1,893 pairs.
+The seventeen panels in this collection cover **5,058 historical people**.
+Researchers reported 4,639 chromosome intervals linking 2,059 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the fifteen-panel release](releases/aeec015625d356661ea6e0454a48e4efd84e174e8534ebc90382f0bab9b8d80b/README.md)
+[Browse the seventeen-panel release](releases/a12da9f71af1af11616c1c21410806f6240eab2b613e8077a56ba2de474f4525/README.md)
 for the individual files, counts and sources. The release includes
-Early Medieval Carpathian Basin/Danube/Volga-Ural migration horizons,
-Phoenician/Punic/Greek/Etruscan Mediterranean, Roman and Byzantine
-Anatolia/Levant/North Africa, Roman and Late Antique Balkans, Roman and
-Late Antique Italy, Roman and Visigothic Iberia, medieval Jewish
-communities, the Eastern Mediterranean, Armenia, the Middle East, the
-Eurasian Steppe, Xinjiang, Dulan and the Pacific.
+Iron Age and Roman-era Northwestern/Central Europe, Bronze Age
+Aegean/Anatolia/Eastern Mediterranean, Early Medieval Carpathian
+Basin/Danube/Volga-Ural migration horizons, Phoenician/Punic/Greek/Etruscan
+Mediterranean, Roman and Byzantine Anatolia/Levant/North Africa, Roman and
+Late Antique Balkans, Roman and Late Antique Italy, Roman and Visigothic
+Iberia, medieval Jewish communities, the Eastern Mediterranean, Armenia,
+the Middle East, the Eurasian Steppe, Xinjiang, Dulan and the Pacific.
 
 ## Choose a starting point
 
@@ -38,7 +39,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/aeec015625d356661ea6e0454a48e4efd84e174e8534ebc90382f0bab9b8d80b"
+export COLLECTION="$PWD/releases/a12da9f71af1af11616c1c21410806f6240eab2b613e8077a56ba2de474f4525"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

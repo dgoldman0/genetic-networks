@@ -15,7 +15,7 @@ import extensions
 import regional_lineages as lineages
 import combined_lineages as combined
 from schema_v1 import Panel, decode, encode, number, require
-from regional_sources import (ALL_REGIONS, ALL_REGIONAL_ROLES, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, ITALY, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SILK_ROAD,
+from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SILK_ROAD,
                               STEPPE, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
@@ -300,7 +300,7 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -364,6 +364,12 @@ def assemble(files):
     carpathian = bool(set(CARPATHIAN) & main.keys())
     if carpathian:
         require(set(CARPATHIAN) <= main.keys() and punic_greek, "Incomplete Carpathian Migration panel set")
+    aegean_ba = bool(set(AEGEAN_BA) & main.keys())
+    if aegean_ba:
+        require(set(AEGEAN_BA) <= main.keys() and carpathian, "Incomplete Aegean/Anatolia Bronze Age panel set")
+    iron_age_nw = bool(set(IRON_AGE_NW) & main.keys())
+    if iron_age_nw:
+        require(set(IRON_AGE_NW) <= main.keys() and aegean_ba, "Incomplete Iron Age NW/Central Europe panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -720,6 +726,45 @@ def assemble(files):
             "[Norwich cohort leads](context/jewish/norwich_leads.tsv) · "
             "[Archived pre-Norwich primary](archive/jewish-erfurt-tarrega.jsonl) · "
             "[Archived pre-Norwich exploratory](archive/jewish-exploratory-erfurt-tarrega.jsonl)", ""])
+    if aegean_ba:
+        index = [line.replace("records from all fifteen panels.", "records from all sixteen panels.")
+                     .replace("all fourteen regional sources", "all fifteen regional sources")
+                     .replace("fourteen-source regional mapping", "fifteen-source regional mapping")
+                     .replace("## Fifteen-panel lineage searches", "## Sixteen-panel lineage searches")
+                     .replace("the fourteen regional sources", "the fifteen regional sources")
+                     .replace("fifteen-source mapping", "sixteen-source mapping") for line in index]
+        index.extend(["## Bronze Age Aegean, Anatolia, and Eastern Mediterranean addition", "",
+            "Study 41 (41_aegean_anatolia_ba/) adds 203 disjoint Bronze Age Aegean, Anatolian, and "
+            "Eastern Mediterranean burials (3000–951 BCE, AADR v66.p1, across 12 publications) in "
+            "[aegean_anatolia_ba.jsonl](aegean_anatolia_ba.jsonl) (30 measured 12 cM links, 42 reviewed "
+            "family records including the Mycenaean Mygdalia bridge and a 15-person three-publication "
+            "Minoan kindred at Lasithi, and 0 identity holds), with zero profile overlap against existing "
+            "panels.", "",
+            "[Bronze Age Aegean/Anatolia families](context/aegean_anatolia_ba/pedigrees.jsonl) · "
+            "[Bronze Age Aegean/Anatolia lineages](context/aegean_anatolia_ba/lineages.jsonl) · "
+            "[Distant kinship review](context/aegean_anatolia_ba/distant_leads.tsv)", ""])
+    if iron_age_nw:
+        index = [line.replace("records from all sixteen panels.", "records from all seventeen panels.")
+                     .replace("all fifteen regional sources", "all sixteen regional sources")
+                     .replace("fifteen-source regional mapping", "sixteen-source regional mapping")
+                     .replace("## Sixteen-panel lineage searches", "## Seventeen-panel lineage searches")
+                     .replace("the fifteen regional sources", "the sixteen regional sources")
+                     .replace("sixteen-source mapping", "seventeen-source mapping") for line in index]
+        index.extend(["## Iron Age and Roman-era Northwestern and Central Europe addition", "",
+            "Study 42 (42_iron_age_nw_europe/) adds 1,188 Iron Age and Roman-era Northwestern and "
+            "Central European burials (950 BCE–450 CE, AADR v66.p1, across 22 countries) in "
+            "[iron_age_nw_europe.jsonl](iron_age_nw_europe.jsonl) (136 measured 12 cM links, 158 reviewed "
+            "family records including nine unannotated duplicate/identical-twin identity holds across "
+            "Radovesice, Alken Enge, Valkenburg Marktveld, and Bilsk Hillfort plus two Stage 3 raw-BAM/"
+            "GLIMPSE2 diploid-validated southern-Scandinavian cross-site leads CGG_2_105934.SG × "
+            "CGG_2_106749.SG and CGG_2_106718.SG × CGG_2_107501.SG), bringing the seventeen-panel union "
+            "to 5,058 distinct historical profiles, 4,721 historical starts, 2,059 linked pairs and 4,639 "
+            "measured intervals. Fifty-six arm-free AADR profiles overlap the Jewish comparison set with "
+            "zero active intervals in the Jewish panel.", "",
+            "[Iron Age NW/Central Europe families](context/iron_age_nw_europe/pedigrees.jsonl) · "
+            "[Iron Age NW/Central Europe lineages](context/iron_age_nw_europe/lineages.jsonl) · "
+            "[Stage 3 raw-BAM diploid validation](context/iron_age_nw_europe/stage3_validation_summary.tsv) · "
+            "[Distant kinship review](context/iron_age_nw_europe/distant_leads.tsv)", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])

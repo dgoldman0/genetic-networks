@@ -14,6 +14,8 @@ BALKANS_NETWORKS = (*ITALY_NETWORKS, "roman_balkans")
 ANATOLIA_NETWORKS = (*BALKANS_NETWORKS, "roman_anatolia")
 PUNIC_GREEK_NETWORKS = (*ANATOLIA_NETWORKS, "punic_greek_med")
 CARPATHIAN_NETWORKS = (*PUNIC_GREEK_NETWORKS, "carpathian_migration")
+AEGEAN_BA_NETWORKS = (*CARPATHIAN_NETWORKS, "aegean_anatolia_ba")
+IRON_AGE_NW_NETWORKS = (*AEGEAN_BA_NETWORKS, "iron_age_nw_europe")
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -24,6 +26,7 @@ SHA256 = "4a8e15d0b8d5a8bd6c929ccab7ff83a17091dc91b5e0d8015d9896dd9a5f7f7a"
 CARRION_FILE = "mmc3.xlsx"
 CARRION_ACCESSION = "Carrión et al. Cell 2026 doi:10.1016/j.cell.2026.09.052"
 CARRION_SHA256 = "b5e72b0450c1369665f8e90a4dcc806e32e27d2c2820fa0161d735e24f723511"
+IRON_AGE_NW_SHA256 = "fdfe12b043072aaba3ab63752f9664f0a5c1397bcc3adea5236b16cc07082536"
 CARPATHIAN_SHA256 = "27ccd18c5a4386771b4eb2eae99d0114ead0c58775d4087460f7ca798c649052"
 PUNIC_GREEK_SHA256 = "a36c10f261e462eb55a2084160e3e917b50c4664c61f997c0ff5571d36363124"
 ANATOLIA_SHA256 = "e77c2ba558b99a1916916cc814837469689be5b3e5393bb94fbebd7c45ffdea6"
@@ -34,11 +37,15 @@ STEPPE_SHA256 = "0defd71afde14a5326838183e15218528b7ef25d1688c673bd9fda7ed9c9098
 SILK_ROAD_SHA256 = "ed2c251bec3d86aefbf77493349f75f3360e3d4f36e6a9455b5102cd8ec84143"
 EXTENDED_SHA256 = "054e3d845826ece608c0c538663f975b49336702f1dd64c202d8992fd6043269"
 EXTRACT_SHA256 = "677b2731a5f5a5da49dc2b83ff17d5a08c950b992d084b918fdbe8222320339f"
-SEX_MAP = {"U": "?", "F": "F", "M": "M"}
+SEX_MAP = {"U": "?", "F": "F", "M": "M", "U (XXY)": "?", "M (XYY)": "?"}
 
 
 def active_networks(container):
     if hasattr(container, "__truediv__"):
+        if (container / "iron_age_nw_europe.jsonl").exists():
+            return IRON_AGE_NW_NETWORKS
+        if (container / "aegean_anatolia_ba.jsonl").exists():
+            return AEGEAN_BA_NETWORKS
         if (container / "carpathian_migration.jsonl").exists():
             return CARPATHIAN_NETWORKS
         if (container / "punic_greek_med.jsonl").exists():
@@ -56,6 +63,10 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for k in ("iron_age_nw_europe", "iron_age_nw_europe.jsonl", "context/iron_age_nw_europe/lineages.jsonl")):
+        return IRON_AGE_NW_NETWORKS
+    if any(k in container for k in ("aegean_anatolia_ba", "aegean_anatolia_ba.jsonl", "context/aegean_anatolia_ba/lineages.jsonl")):
+        return AEGEAN_BA_NETWORKS
     if any(k in container for k in ("carpathian_migration", "carpathian_migration.jsonl", "context/carpathian_migration/lineages.jsonl")):
         return CARPATHIAN_NETWORKS
     if any(k in container for k in ("punic_greek_med", "punic_greek_med.jsonl", "context/punic_greek_med/lineages.jsonl")):
@@ -107,7 +118,7 @@ def jsonl(panel, rows):
 
 def observations(person, row):
     """Preserve archive resolution and uncertainty, with one record per system."""
-    require(row["sex"] in ("M", "F", "U") and row["assessment"] in ("Pass", "MERGE_PASS", "PROVISIONAL_PASS"),
+    require(row["sex"] in SEX_MAP and row["assessment"] in ("Pass", "MERGE_PASS", "PROVISIONAL_PASS"),
             "Review archive status for " + person)
     require(row["sex"] != "F" or row["y"] in ("n/a (female)", ".."), "Review Y record " + person)
     for system in ("mt", "Y"):
@@ -115,7 +126,8 @@ def observations(person, row):
             continue
         value = row[system.lower()]
         sex_y_anomaly = system == "Y" and value == "n/a (female)"
-        branch = None if (sex_y_anomaly or value in ("..", "NA", "n/a (<2x)")) else value
+        rcrs_mt = system == "mt" and value == "rCRS"
+        branch = None if (sex_y_anomaly or rcrs_mt or value in ("..", "NA", "n/a (<2x)")) else value
         require(branch is None or (branch.isprintable() and branch[:1].isupper()),
                 "Unknown archive code for " + person)
         flags = []
@@ -123,10 +135,14 @@ def observations(person, row):
             flags.append(row["assessment"])
         if row["warnings"] != "..":
             flags.append(row["warnings"])
+        if row["sex"] not in ("M", "F", "U"):
+            flags.append("Archive sex annotation " + row["sex"])
         if system == "Y" and row["y_manual"] != "..":
             flags.append("Review manual Y annotation " + row["y_manual"])
         if sex_y_anomaly:
             flags.append("Archive Y column reports n/a (female) for M")
+        if rcrs_mt:
+            flags.append("Archive mtDNA label rCRS")
         yield dict(kind="observation", person=person, system=system, assay=row["assay"],
                    source=ACCESSION + " " + ANNOTATION, source_sha256=SHA256,
                    id=f"{person}/{system}", method="archive", branch=branch,
@@ -197,7 +213,9 @@ def build(files, main, rosters, merged, table, tsv):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets == CARPATHIAN_NETWORKS:
+    if nets == IRON_AGE_NW_NETWORKS:
+        pin = IRON_AGE_NW_SHA256
+    elif nets == CARPATHIAN_NETWORKS:
         pin = CARPATHIAN_SHA256
     elif nets == PUNIC_GREEK_NETWORKS:
         pin = PUNIC_GREEK_SHA256
