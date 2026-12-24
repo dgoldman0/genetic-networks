@@ -4,6 +4,7 @@ from hashlib import sha256
 import io
 
 from schema_v1 import decode, encode, require
+import supplemental_lineages as supplemental
 
 NETWORKS = ("pacific", "mediterranean", "lake_sevan", "middle_east")
 SILK_ROAD_NETWORKS = (*NETWORKS, "dulan", "xinjiang")
@@ -200,13 +201,15 @@ def validate(name, roster, members, archive, records, carrion_people=()):
 def coverage(name, people, calls, holds):
     reported = [r for r in calls if r["branch"]]
     clear = [r for r in reported if not r["flags"]]
+    systems_present = {(r["person"], r["system"]) for r in calls}
+    systems_reported = {(r["person"], r["system"]) for r in reported}
     return dict(panel=name, people=len(people), any_reported=len({r["person"] for r in reported}),
-                y_reported=sum(r["system"] == "Y" for r in reported),
-                mt_reported=sum(r["system"] == "mt" for r in reported),
+                y_reported=len({r["person"] for r in reported if r["system"] == "Y"}),
+                mt_reported=len({r["person"] for r in reported if r["system"] == "mt"}),
                 any_unflagged=len({r["person"] for r in clear}),
-                y_unflagged=sum(r["system"] == "Y" for r in clear),
-                mt_unflagged=sum(r["system"] == "mt" for r in clear),
-                missing_calls=len(calls)-len(reported), held_pairs=len(holds))
+                y_unflagged=len({r["person"] for r in clear if r["system"] == "Y"}),
+                mt_unflagged=len({r["person"] for r in clear if r["system"] == "mt"}),
+                missing_calls=len(systems_present - systems_reported), held_pairs=len(holds))
 
 
 def build(files, main, rosters, merged, table, tsv):
@@ -240,6 +243,7 @@ def build(files, main, rosters, merged, table, tsv):
     archive = {r["genetic_id"]: r for r in rows}
     seen, seen_aadr, mappings, summaries = set(), set(), [], []
     membership_hash = sha256(files["membership.tsv"]).hexdigest()
+    supp_by_panel, _ = supplemental.load(files, {n: main[n][2] for n in nets}, table)
     for name in nets:
         inputs = table(files[f"context/{name}/inputs.tsv"])
         refs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == ANNOTATION]
@@ -259,11 +263,16 @@ def build(files, main, rosters, merged, table, tsv):
         seen_aadr.update(aadr_people)
         records = [decode(line) for line in files[f"context/{name}/pedigrees.jsonl"].decode().splitlines()]
         validate(name, rosters[name], people, archive, records, carrion_people)
+        births = {r["person"]: r["sex"] for r in records if r["kind"] == "birth"}
         calls = [
             r for who in sorted(people)
             for r in (carrion_observations(who, rosters[name][who]) if who in carrion_people
                       else observations(who, archive[who]))
         ]
+        for obs in supp_by_panel.get(name, ()):
+            require(obs["system"] != "Y" or births[obs["person"]] != "F",
+                    "Supplemental Y call on female profile " + obs["person"])
+            calls.append(obs)
         holds = [dict(kind="hold", a=r["a"], b=r["b"], source=r["source"])
                  for r in records if r.get("evidence") == "hold"]
         files[path(name)] = jsonl(panel, calls + holds)

@@ -2,6 +2,7 @@
 from hashlib import sha256
 
 from schema_v1 import Panel, decode, encode, require
+import supplemental_lineages as supplemental
 
 TREES = "context/merged/trees.tsv"
 PROJECTION = "context/merged/projection.jsonl"
@@ -22,12 +23,15 @@ PUNIC_GREEK_TREES_PIN = "e5a5fcc35dcda38f67528ea36d3bb78ad3d9103723c6f9b061e3cb3
 CARPATHIAN_TREES_PIN = "776b399e7534fdeb833ffbbac69ce0a629ad91c7b4323b4c2bf8ce7b28f50a32"
 NORWICH_TREES_PIN = "9bf2a14aef4806808bb24462e9271523e97ebeece5cd6a50ed59ec0a6bec3eb4"
 IRON_AGE_NW_TREES_PIN = "3c8e85722440686f15b442d888d55103c937dd1efd4f1952d37d990f96177390"
+STUDY43_MT_TREES_PIN = "a2f99e557c3a51fd51062c88ebaa9c25b5f5ae4474b90b14f3fa392363f66f4c"
 
 
 def extend(files, main, table, tsv):
     med = main["mediterranean"][2]
     _, records, arm = main["lake_sevan"]
-    if "iron_age_nw_europe" in main:
+    if supplemental.tables(files):
+        pins = dict(PINS, **{TREES: STUDY43_MT_TREES_PIN})
+    elif "iron_age_nw_europe" in main:
         pins = dict(PINS, **{TREES: IRON_AGE_NW_TREES_PIN})
     elif "archive/jewish-erfurt-tarrega.jsonl" in files:
         pins = dict(PINS, **{TREES: NORWICH_TREES_PIN})
@@ -118,17 +122,25 @@ def projection(files, merged, calls, table):
     result = [dict(kind="projection", schema=1, release=merged.digest,
                    observations_sha256=digest(observations))]
     sources = {r["input_id"]: r for r in table(files[INPUTS])}
+    has_supp = bool(supplemental.tables(files))
     for system, ref, tree, version, original in [
             ("Y", "y.json", "Yleaf YFull", "14", ("YFull", "12.03")),
             ("mt", "mt.xml", "PhyloTree RSRS", "17.2", (None, None))]:
         parents = {r["branch"]: r["parent"] or None for r in table(files[TREES]) if r["system"] == system}
-        mapped, used = {}, {}
+        mapped, used, used_origins = {}, {}, set()
         for key, obs in sorted(observations.items()):
             branch = obs["branch"]
-            if (obs["system"] != system or obs["method"] != "archive" or obs["support"] != "reported"
-                    or obs["flags"] or (obs["tree"], obs["version"]) != original or branch not in parents):
+            if obs["system"] != system or obs["flags"] or branch not in parents:
+                continue
+            is_archive = (obs["method"] == "archive" and obs["support"] == "reported"
+                          and (obs["tree"], obs["version"]) == original)
+            is_supp_marker = (has_supp and obs["method"] == "markers"
+                              and obs["support"] in ("reported", "supported")
+                              and (obs["tree"], obs["version"]) != (tree, version))
+            if not (is_archive or is_supp_marker):
                 continue
             mapped[key] = branch
+            used_origins.add((obs["method"], obs["support"], obs["tree"], obs["version"]))
             while branch is not None and branch not in used:
                 used[branch] = parents[branch]
                 branch = parents[branch]
@@ -136,5 +148,11 @@ def projection(files, merged, calls, table):
         result.append(dict(kind="tree", system=system, tree=tree, version=version, aliases={},
                            source=source["public_source_accession"], source_sha256=source["sha256"],
                            parents=used))
-        result.append(dict(kind="project", system=system, tree=tree, version=version, observations=mapped))
+        project_row = dict(kind="project", system=system, tree=tree, version=version, observations=mapped)
+        if used_origins != {("archive", "reported", original[0], original[1])}:
+            project_row["origins"] = [
+                dict(method=m, support=s, tree=t, version=v)
+                for m, s, t, v in sorted(used_origins, key=lambda x: (x[0], x[1], x[2] or "", x[3] or ""))
+            ]
+        result.append(project_row)
     files[PROJECTION] = "".join(encode(r) + "\n" for r in result).encode()

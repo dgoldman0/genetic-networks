@@ -14,6 +14,7 @@ import uuid
 import extensions
 import regional_lineages as lineages
 import combined_lineages as combined
+import supplemental_lineages as supplemental
 from schema_v1 import Panel, decode, encode, number, require
 from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SILK_ROAD,
                               STEPPE, active_regions, regional_rosters, check_family, check_intervals)
@@ -765,6 +766,18 @@ def assemble(files):
             "[Iron Age NW/Central Europe lineages](context/iron_age_nw_europe/lineages.jsonl) · "
             "[Stage 3 raw-BAM diploid validation](context/iron_age_nw_europe/stage3_validation_summary.tsv) · "
             "[Distant kinship review](context/iron_age_nw_europe/distant_leads.tsv)", ""])
+    supp_files = supplemental.tables(files)
+    if supp_files:
+        links = " · ".join(f"[{Path(p).stem}]({p})" for p in supp_files)
+        index.extend(["## Supplemental BAM-recovered lineage standard", "",
+            "Canonical supplemental lineage tables under `context/supplemental/*.tsv` attach "
+            "BAM-derived `method=markers` assignments alongside untouched archive records, with "
+            "SHA-256 provenance, marker call locators, and calibrated support tiers (`supported` "
+            "for high-QC calls, `reported` for moderate-QC calls, and flagged `uncertain` for "
+            "low-QC calls). In the optional tree projection (`context/merged/projection.jsonl`), "
+            "multi-origin systems declare explicit `origins` so archive and BAM-recovered calls "
+            "compare on a single reference tree without altering source provenance.", "",
+            "Supplemental lineage tables in this release: " + links, ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])

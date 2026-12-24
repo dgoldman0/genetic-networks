@@ -5,7 +5,7 @@ The seventeen panels in this collection cover **5,058 historical people**.
 Researchers reported 4,639 chromosome intervals linking 2,059 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the seventeen-panel release](releases/a12da9f71af1af11616c1c21410806f6240eab2b613e8077a56ba2de474f4525/README.md)
+[Browse the seventeen-panel release](releases/073ec56aba7e41b30f4d0c8e9205b6fba10ceae189a7aa36d4cde8ab5125864b/README.md)
 for the individual files, counts and sources. The release includes
 Iron Age and Roman-era Northwestern/Central Europe, Bronze Age
 Aegean/Anatolia/Eastern Mediterranean, Early Medieval Carpathian
@@ -13,7 +13,10 @@ Basin/Danube/Volga-Ural migration horizons, Phoenician/Punic/Greek/Etruscan
 Mediterranean, Roman and Byzantine Anatolia/Levant/North Africa, Roman and
 Late Antique Balkans, Roman and Late Antique Italy, Roman and Visigothic
 Iberia, medieval Jewish communities, the Eastern Mediterranean, Armenia,
-the Middle East, the Eurasian Steppe, Xinjiang, Dulan and the Pacific.
+the Middle East, the Eurasian Steppe, Xinjiang, Dulan and the Pacific,
+alongside the portable supplemental BAM-recovered lineage standard
+(`context/supplemental/*.tsv`, opening with 106 recovered `PRJEB53564`
+mitochondrial calls across seven regional panels).
 
 ## Choose a starting point
 
@@ -21,7 +24,7 @@ the Middle East, the Eurasian Steppe, Xinjiang, Dulan and the Pacific.
 |---|---|
 | Who shares a measured chromosome segment? | `merged.jsonl` |
 | What family relationships or unresolved leads were recorded? | `context/merged/pedigrees.jsonl` |
-| Which Y or mitochondrial branches were reported? | `context/merged/lineages.jsonl` and the source files it identifies |
+| Which Y or mitochondrial branches were reported or recovered? | `context/merged/lineages.jsonl`, `context/supplemental/*.tsv` and the source files they identify |
 | Which studies included a person, and where did the evidence come from? | `membership.tsv` and `manifest.tsv` |
 
 Each person has one record in the merged graph, even when several
@@ -39,7 +42,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/a12da9f71af1af11616c1c21410806f6240eab2b613e8077a56ba2de474f4525"
+export COLLECTION="$PWD/releases/073ec56aba7e41b30f4d0c8e9205b6fba10ceae189a7aa36d4cde8ab5125864b"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

@@ -141,15 +141,26 @@ def build(files, panel, alt, merged, roster, approved, table, tsv):
     for name in regional.active_networks(files):
         for r in map(decode, files[regional.path(name)].decode().splitlines()[1:]):
             (holds if r["kind"] == "hold" else prior).append(r)
-    def index(rows):
-        result = {(r["person"], r["system"]): r for r in rows}
-        require(len(result) == len(rows), "Repeated source person and system")
-        return result
-    first, second = index(prior), index(calls)
-    repeats = first.keys() & second.keys()
+    def index_records(rows):
+        by_key, archive = {}, {}
+        for r in rows:
+            key = (r["source_sha256"], r["id"])
+            require(key not in by_key, "Repeated lineage observation key")
+            by_key[key] = r
+            if r["method"] == "archive":
+                ps = (r["person"], r["system"])
+                require(ps not in archive, "Repeated source person and system")
+                archive[ps] = r
+        return by_key, archive
+
+    first_all, first_arch = index_records(prior)
+    second_all, second_arch = index_records(calls)
+    repeats = first_arch.keys() & second_arch.keys()
     require({who for who, _ in repeats} == approved.keys() and
-            all(first[k] == second[k] for k in repeats), "Conflicting shared lineage observation")
-    combined = list((first | second).values())
+            all(first_arch[k] == second_arch[k] for k in repeats), "Conflicting shared lineage observation")
+    require(all(first_all[k] == second_all[k] for k in first_all.keys() & second_all.keys()),
+            "Conflicting shared lineage observation")
+    combined = list((first_all | second_all).values())
     require(len({(r["source_sha256"], r["id"]) for r in combined}) == len(combined) and
             {r["person"] for r in combined} == merged.people.keys(), "Ambiguous lineage identity")
     summaries = []

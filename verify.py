@@ -37,7 +37,8 @@ def check_lineages(folder, merged, annotation, exhaustive):
     people = set(owners)
     require(combined.observations == expected and combined.holds == holds and
             {who for who, _ in combined.calls} == people and
-            all(len(keys) == 1 for keys in combined.calls.values()), "Changed regional lineage evidence")
+            all(sum(expected[k]["method"] == "archive" for k in keys) == 1
+                for keys in combined.calls.values()), "Changed regional lineage evidence")
     if annotation is not None:
         aadr_people = {r["person"] for r in expected.values() if r["source_sha256"] == lineages.SHA256}
         raw = tsv(lineages.extract(annotation, aadr_people))
@@ -70,11 +71,22 @@ def check_lineages(folder, merged, annotation, exhaustive):
                 all((len(origins) == (2 if k in duplicates else 1)) for k, origins in union.origins.items())
                 and union.observations == (expected | main.observations) and
                 {w for w, _ in union.calls} == merged.people.keys()
-                and all(len(v) == 1 for v in union.calls.values()) and union.holds == holds,
+                and all(sum(union.observations[k]["method"] == "archive" for k in v) == 1
+                        for v in union.calls.values()) and union.holds == holds,
                 "Merged lineage records, origins or holds changed")
         if (folder / "context/merged/projection.jsonl").exists():
-            project(merged, union, read(folder / "context/merged/projection.jsonl"))
+            proj_rows = read(folder / "context/merged/projection.jsonl")
+            project(merged, union, proj_rows)
             print(f"Validated {len(union.projected)} exact reference placements.")
+            if (folder / "context/supplemental").exists():
+                from genetic_network.lineages import report
+                # Live projected search on a BAM-recovered mtDNA profile (R9919.SG U4a2 -> ROQ2)
+                probe = report(merged, mappings, sources=sources, start="R9919.SG",
+                               system="mt", records=families, projection=proj_rows)
+                matched = {r["b"] for r in probe["comparisons"][0]
+                           if r["finding"] in ("compatible", "label_only")}
+                require("ROQ2" in matched, "Expected projected BAM-recovered mt match R9919.SG -> ROQ2")
+                print(f"Verified live projected search on BAM-recovered mtDNA (R9919.SG: {len(matched)} compatible profiles incl. ROQ2).")
         replay_labels("combined", merged, mappings, sources, families, union, shared, exhaustive)
         print(f"Verified {len(union.observations)} distinct observations and "
               f"{len(duplicates)} duplicate exports for {len(shared)} reviewed people.")
@@ -84,6 +96,7 @@ def check_lineages(folder, merged, annotation, exhaustive):
 
 def replay_labels(name, merged, mappings, sources, families, evidence, examples, exhaustive, owners=None):
     from genetic_network.lineages import report
+    from genetic_network.lineages.evidence import blank_archive
 
     expected, holds = evidence.observations, evidence.holds
     people = {r["person"] for r in expected.values()}
@@ -104,7 +117,9 @@ def replay_labels(name, merged, mappings, sources, families, evidence, examples,
                    r["person"] != person and tuple(sorted((person, r["person"]))) not in holds}
         actual = {(r["b"], r["system"]) for r in result["comparisons"][0] if r["finding"] == "label_only"}
         grouped = {(other, r["system"]) for r in result["groups"][0] for other in json.loads(r["members"])}
-        require(grouped == actual == matches and not result["replicates"][0],
+        bad_reps = [r for r in result["replicates"][0]
+                    if blank_archive(expected[r["left"]]) == blank_archive(expected[r["right"]])]
+        require(grouped == actual == matches and not bad_reps,
                 "Changed lineage search for " + person)
         if exhaustive and owners:
             for other, system in actual:

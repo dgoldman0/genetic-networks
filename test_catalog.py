@@ -7,6 +7,7 @@ import unittest
 
 import combined_lineages as full
 import regional_lineages as lineages
+import supplemental_lineages as supplemental
 from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, MERGED_ROLES, PACIFIC_ROLES,
                      assemble, collect, digest, parsed, publish, table, tsv, verify)
 
@@ -245,16 +246,21 @@ class Collection(unittest.TestCase):
             self.assertTrue(seen.isdisjoint(panel.people))
             seen.update(panel.people)
             allowed_sha = {lineages.SHA256, lineages.CARRION_SHA256} if name == "roman_iberia" else {lineages.SHA256}
+            supp_shas = {digest(result[p]) for p in supplemental.tables(result)}
             for r in rows:
                 if r["kind"] == "hold":
                     blocked.add((r["a"], r["b"]))
                     continue
                 self.assertIn(r["person"], panel.people)
-                self.assertIn(r["source_sha256"], allowed_sha)
-                self.assertEqual(r["method"], "archive")
-                self.assertEqual(r["support"], "reported" if r["branch"] else "uncertain")
-                self.assertNotIn(r["id"], keys)
-                keys.add(r["id"])
+                if r["method"] == "archive":
+                    self.assertIn(r["source_sha256"], allowed_sha)
+                    self.assertEqual(r["support"], "reported" if r["branch"] else "uncertain")
+                else:
+                    self.assertEqual(r["method"], "markers")
+                    self.assertIn(r["source_sha256"], supp_shas)
+                    self.assertIn(r["support"], ("supported", "reported", "uncertain"))
+                self.assertNotIn((r["source_sha256"], r["id"]), keys)
+                keys.add((r["source_sha256"], r["id"]))
         self.assertEqual(blocked, {("IRN23.TW", "IRN25.TW"),
                                    ("I18467.AG", "R11536.SG"), ("I18470.AG", "R11675.SG"),
                                    ("MJ-51.SG", "TAL003.AG"),
@@ -271,7 +277,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(seen, {k for k, v in merged.people.items() if v["networks"] != ["jewish"]})
         self.assertTrue(seen.isdisjoint(merged.modern))
         self.assertEqual(len(seen), 4935)
-        self.assertEqual(len(keys), 7409)
+        self.assertEqual(len(keys), 7515)
         self.assertEqual({who for who in seen if "jewish" in merged.people[who]["networks"]},
                          {r["id"] for r in table(result["identities.tsv"])})
 
@@ -281,10 +287,10 @@ class Collection(unittest.TestCase):
         totals = [sum(int(r[k]) for r in counts) for k in
                   ("people","any_reported","y_reported","mt_reported","any_unflagged",
                    "y_unflagged","mt_unflagged","missing_calls","held_pairs")]
-        self.assertEqual(totals, [4935,4378,2435,3893,3549,1855,3335,1081,18])
+        self.assertEqual(totals, [4935,4429,2435,3999,3599,1855,3439,975,18])
         calls = {(r["person"],r["system"]): r for name in lineages.IRON_AGE_NW_NETWORKS
                  for r in map(json.loads, result[lineages.path(name)].splitlines())
-                 if r["kind"] == "observation"}
+                 if r["kind"] == "observation" and r["method"] == "archive"}
         self.assertNotIn(("QED-7.SG","Y"), calls)
         self.assertIsNone(calls["IRN23.TW","mt"]["branch"])
         self.assertEqual(calls["IRN23.TW","Y"]["support"], "uncertain")
@@ -356,7 +362,7 @@ class Collection(unittest.TestCase):
         reports = table(result[full.COUNTS])
         self.assertEqual([int(reports[-1][k]) for k in
             ("people","any_reported","any_unflagged","distinct_records","exports","held_pairs")],
-            [5058,4489,3647,7599,7990,18])
+            [5058,4540,3697,7705,8096,18])
 
     def test_jewish_companions(self):
         result = assemble(self.files)
@@ -433,6 +439,8 @@ class Collection(unittest.TestCase):
         self.assertEqual(verify(prev15), prev15.name)
         prev15_norwich = HERE / "releases" / "aeec015625d356661ea6e0454a48e4efd84e174e8534ebc90382f0bab9b8d80b"
         self.assertEqual(verify(prev15_norwich), prev15_norwich.name)
+        prev17 = HERE / "releases" / "a12da9f71af1af11616c1c21410806f6240eab2b613e8077a56ba2de474f4525"
+        self.assertEqual(verify(prev17), prev17.name)
         result = assemble(self.files)
         merged = parsed(result["merged.jsonl"])[1]
         before = parsed((prev15_norwich / "merged.jsonl").read_bytes())[1]
@@ -441,7 +449,7 @@ class Collection(unittest.TestCase):
         self.assertTrue(set(before.links) <= set(merged.links))
         header, *records = map(json.loads, result["context/merged/projection.jsonl"].splitlines())
         self.assertEqual(header["release"], merged.digest)
-        self.assertEqual(sum(len(r.get("observations", {})) for r in records), 4921)
+        self.assertEqual(sum(len(r.get("observations", {})) for r in records), 5017)
         # Verify preserved pre-Norwich archives and Norwich cohort leads
         old_main = parsed(result["archive/jewish-erfurt-tarrega.jsonl"])[1]
         old_exp = parsed(result["archive/jewish-exploratory-erfurt-tarrega.jsonl"])[1]
@@ -539,6 +547,62 @@ class Collection(unittest.TestCase):
                           lambda rows: next(r for r in rows if r["a"] == "CGG_2_021839" and r["b"] == "I17145").update(window="1:10.00:20.00"))
         with self.assertRaisesRegex(ValueError, "iron_age_nw_europe window"):
             assemble(self.files)
+
+    def test_supplemental_lineage_standard_and_safeguards(self):
+        result = assemble(self.files)
+        supp_path = "context/supplemental/prjeb53564_mt.tsv"
+        supp_sha = digest(result[supp_path])
+        all_obs = [
+            r for name in lineages.IRON_AGE_NW_NETWORKS
+            for r in map(json.loads, result[lineages.path(name)].splitlines())
+            if r["kind"] == "observation"
+        ]
+        supp_obs = {r["person"]: r for r in all_obs if r["method"] == "markers"}
+        arch_obs = {(r["person"], r["system"]): r for r in all_obs if r["method"] == "archive"}
+        # 106 PRJEB53564 recoveries attached across 7 regional panels (94 HIGH, 10 MODERATE, 2 LOW_QC)
+        self.assertEqual(len(supp_obs), 106)
+        self.assertEqual(sum(r["support"] == "supported" and not r["flags"] for r in supp_obs.values()), 94)
+        self.assertEqual(sum(r["support"] == "reported" and not r["flags"] for r in supp_obs.values()), 10)
+        self.assertEqual(sum(r["support"] == "uncertain" and r["flags"] == ["LOW_QC"] for r in supp_obs.values()), 2)
+        # Raw blank AADR archive records remain untouched alongside supplemental marker records
+        for who, expected_branch, expected_support, expected_flags in (
+            ("R11109.SG", "X2m'n", "supported", []),
+            ("R9919.SG", "U4a2", "supported", []),
+            ("R10668.SG", "H20", "reported", []),
+            ("R10474.SG", "H3ak", "uncertain", ["LOW_QC"]),
+        ):
+            self.assertIsNone(arch_obs[who, "mt"]["branch"])
+            self.assertEqual(arch_obs[who, "mt"]["support"], "uncertain")
+            rec = supp_obs[who]
+            self.assertEqual((rec["branch"], rec["support"], rec["flags"]),
+                             (expected_branch, expected_support, expected_flags))
+            self.assertEqual((rec["source_sha256"], rec["tree"], rec["version"]),
+                             (supp_sha, "PhyloTree", "17.3"))
+            self.assertEqual(rec["markers"]["build"], "rCRS")
+        # Multi-origin mt projection declares explicit origins; Y projection remains single-origin
+        proj_rows = [json.loads(l) for l in result["context/merged/projection.jsonl"].splitlines()[1:]
+                     if json.loads(l)["kind"] == "project"]
+        by_sys = {r["system"]: r for r in proj_rows}
+        self.assertEqual(len(by_sys["Y"]["observations"]), 1820)
+        self.assertNotIn("origins", by_sys["Y"])
+        self.assertEqual(len(by_sys["mt"]["observations"]), 3197)
+        self.assertEqual(len(by_sys["mt"]["origins"]), 3)
+        # Tampering with supplemental identity, assay, digest, or marker provenance fails verification
+        for mutate, pattern in (
+            (lambda rows: next(r for r in rows if r["genetic_id"] == "R11109.SG").update(master_id="WRONG"),
+             "Supplemental identity or assay mismatch"),
+            (lambda rows: next(r for r in rows if r["genetic_id"] == "R11109.SG").update(assay="1240k"),
+             "Supplemental identity or assay mismatch"),
+            (lambda rows: next(r for r in rows if r["genetic_id"] == "R11109.SG").update(source_sha256="bad"),
+             "Invalid supplemental source_sha256"),
+            (lambda rows: next(r for r in rows if r["genetic_id"] == "R11109.SG").update(callable_ref=".."),
+             "Missing supplemental marker provenance"),
+        ):
+            saved = dict(self.files)
+            self.change_table(supp_path, mutate)
+            with self.assertRaisesRegex(ValueError, pattern):
+                assemble(self.files)
+            self.files = saved
 
     def test_punic_greek_med_panel_and_safeguards(self):
         result = assemble(self.files)
