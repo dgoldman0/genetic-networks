@@ -1,11 +1,11 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The twenty-two panels in this collection cover **6,463 historical people**.
+The twenty-two panels in this collection cover **6,464 historical people**.
 Researchers reported 4,755 chromosome intervals linking 2,152 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the twenty-two-panel release](releases/d9ddd37cd2a9c5d9e5466706c9f0d8bbc1c789629c45fbaa80bf65ef146f8d9c/README.md)
+[Browse the twenty-two-panel release](releases/95803805d819495fb9b2b20cf2f14bcf6b26a6fd69c2927fcb917a8bf6d028f1/README.md)
 for the individual files, counts and sources. The release includes
 Iron Age and Early Migration Eurasian Steppe/Altai/Tian Shan, Medieval
 Christian Nubia (Kulubnarti), Maghreb and pre-Hispanic Canary Islands Amazigh,
@@ -15,12 +15,15 @@ Aegean/Anatolia/Eastern Mediterranean, Early Medieval Carpathian
 Basin/Danube/Volga-Ural migration horizons, Phoenician/Punic/Greek/Etruscan
 Mediterranean, Roman and Byzantine Anatolia/Levant/North Africa, Roman and
 Late Antique Balkans, Roman and Late Antique Italy, Roman and Visigothic
-Iberia, medieval Jewish communities (including recovered Norwich burial
-`SB604.SG`), the Eastern Mediterranean, Armenia, the Middle East, Xinjiang,
-Dulan and the Pacific, alongside the portable supplemental BAM-recovered
-lineage standard (`context/supplemental/*.tsv`, attaching 117 recovered
-`PRJEB53564` mitochondrial calls across nine regional panels and `SB604.SG`'s
-direct BAM `YFull` `J-ZS4306*` call).
+Iberia, medieval Jewish communities (including Norwich burials
+`SB604.SG`/`SB605.SG`/`SB676.SG`, Tàrrega burial `ROQ12` with the
+raw-BAM-validated `ROQ12 × ROQ2` kinship arm, and protocol-matched direct
+Norwich modern entries), the Eastern Mediterranean, Armenia, the Middle East,
+Xinjiang, Dulan and the Pacific, alongside the portable supplemental
+BAM-recovered lineage standard (`context/supplemental/*.tsv`, attaching 117
+recovered `PRJEB53564` mitochondrial calls across nine regional panels and
+direct BAM `YFull` calls for Norwich males `SB604.SG` `J-ZS4306*` and
+`SB676.SG` `E-FGC56002*`).
 
 ## Choose a starting point
 
@@ -46,7 +49,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/d9ddd37cd2a9c5d9e5466706c9f0d8bbc1c789629c45fbaa80bf65ef146f8d9c"
+export COLLECTION="$PWD/releases/95803805d819495fb9b2b20cf2f14bcf6b26a6fd69c2927fcb917a8bf6d028f1"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

@@ -407,6 +407,7 @@ def assemble(files):
                 all(lk in alternative.links for lk in old_je.links), "Jewish pre-Norwich exploratory baseline")
         leads = {r["genetic_id"]: r["disposition"] for r in table(files["context/jewish/norwich_leads.tsv"])}
         sb604_admitted = "SB604.SG" in j_panel.people
+        roq12_admitted = "ROQ12" in j_panel.people
         expected_sb604 = "admitted" if sb604_admitted else "outstanding_recovery"
         require(leads == {"SB605.SG": "admitted", "SB676.SG": "admitted",
                           "SB696.SG": "retained_research_lead", "SB604.SG": expected_sb604,
@@ -729,7 +730,35 @@ def assemble(files):
             "[Stage 3 raw-BAM diploid validation](context/carpathian_migration/stage3_validation_summary.tsv) · "
             "[Distant kinship review](context/carpathian_migration/distant_leads.tsv)", ""])
     if norwich_jewish:
-        if sb604_admitted:
+        if roq12_admitted:
+            index.extend(["## Medieval Norwich + ROQ12 Jewish network update", "",
+                "Studies 14, 17, and 18, medieval_jewish_kinship, and network_registry/norwich_release "
+                "promote the three-Norwich-root + ROQ12 12 cM panel with protocol-matched direct "
+                "Norwich modern entries ([jewish.jsonl](jewish.jsonl): 383 profiles, 32 medieval roots "
+                "including SB604.SG, SB605.SG, SB676.SG, and un-imputed ROQ12, 197 measured links "
+                "across 94 pairs, 1,918 modern starting entries [1,566 Erfurt/Tàrrega + 352 direct "
+                "Norwich]) to the primary Jewish panel and the expanded 8 cM panel "
+                "([alternatives/jewish-exploratory.jsonl](alternatives/jewish-exploratory.jsonl): 367 "
+                "measured links across 161 pairs) to its exploratory counterpart. ROQ12 (FS 164 UE 1213, "
+                "0.0072x) enters with 0 imputed segment links and 0 modern entries alongside the "
+                "raw-BAM-validated ROQ12 × ROQ2 screen_segment family arm and mtDNA K1a1b1a. Both "
+                "Norwich males carry direct BAM YFull 12.03 supplemental marker records in "
+                "[prjeb55223_norwich_y.tsv](context/supplemental/prjeb55223_norwich_y.tsv) (SB604.SG "
+                "basal J-ZS4306*, SB676.SG basal E-FGC56002*) paired with an audited AADR v66.p1-pinned "
+                "Libraries-token exemption clearing their pasted manual-Y library IDs so both auto-group "
+                "on Y in Discovery. Direct Norwich entries apply the exact single-allele screening rule "
+                "used on Erfurt/Tàrrega; in Study 15/18 3-way GP>=0.99 diploid audits, 175/320 Bray BB "
+                "entries and 0/32 Behar AA entries showed positive single-copy LLR_1vs, so downstream "
+                "diploid or dual-carrier verification remains required for cross-community inferences. "
+                "Earlier 379-profile Jewish baselines remain preserved under "
+                "[archive/jewish-erfurt-tarrega.jsonl](archive/jewish-erfurt-tarrega.jsonl) and "
+                "[archive/jewish-exploratory-erfurt-tarrega.jsonl](archive/jewish-exploratory-erfurt-tarrega.jsonl); "
+                "SB696.SG stays retained as a Questionable research lead and SB606.SG/SB671.SG remain "
+                "excluded as archived duplicates of SB605.SG.", "",
+                "[Norwich cohort leads](context/jewish/norwich_leads.tsv) · "
+                "[Archived pre-Norwich primary](archive/jewish-erfurt-tarrega.jsonl) · "
+                "[Archived pre-Norwich exploratory](archive/jewish-exploratory-erfurt-tarrega.jsonl)", ""])
+        elif sb604_admitted:
             index.extend(["## Medieval Norwich Jewish network update (including SB604.SG)", "",
                 "Studies 14 and 17 and network_registry/norwich_release promote the three-Norwich-root "
                 "12 cM panel ([jewish.jsonl](jewish.jsonl): 382 profiles, 31 medieval roots adding "

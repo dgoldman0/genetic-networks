@@ -61,6 +61,22 @@ def check_lineages(folder, merged, annotation, exhaustive):
             for r in lineages.extract(annotation, originals.keys()):
                 require(all(originals[r["genetic_id"]][k] == v for k,v in r.items()),
                         "Jewish archive disagreement")
+            if (folder / "context/supplemental/prjeb55223_norwich_y.tsv").exists():
+                import csv as _csv, io as _io
+                raw_anno = annotation.read_bytes().decode()
+                lib_map = {}
+                for arow in _csv.reader(_io.StringIO(raw_anno, newline=""), delimiter="\t", strict=True):
+                    if arow and arow[0].strip() in {gid for gid, _ in lineages.AADR_V66P1_LIBRARY_Y_MANUAL}:
+                        lib_map[arow[0].strip()] = (
+                            arow[34].strip(),
+                            arow[36].strip(),
+                            {t.strip() for t in arow[45].strip().strip('"').split(",") if t.strip()},
+                        )
+                for gid, ym in lineages.AADR_V66P1_LIBRARY_Y_MANUAL:
+                    y_auto, y_man, libs = lib_map[gid]
+                    require(y_auto == ".." and y_man == ym and ym in libs,
+                            f"Exempted y_manual {ym!r} failed verbatim Libraries check for {gid}")
+                print(f"Verified {len(lineages.AADR_V66P1_LIBRARY_Y_MANUAL)} audited AADR v66.p1 library-token Y exemptions verbatim against Libraries.")
             print(f"Reproduced {len(originals)} Jewish source rows from the public annotation file.")
         replay_labels("Jewish", panel, calls, None, read(folder / JEWISH_ROLES), main, shared, exhaustive)
         sources["jewish"] = panel, calls
@@ -87,7 +103,25 @@ def check_lineages(folder, merged, annotation, exhaustive):
                            if r["finding"] in ("compatible", "label_only")}
                 require("ROQ2" in matched, "Expected projected BAM-recovered mt match R9919.SG -> ROQ2")
                 print(f"Verified live projected search on BAM-recovered mtDNA (R9919.SG: {len(matched)} compatible profiles incl. ROQ2).")
-                if (folder / "context/supplemental/prjeb55223_sb604_y.tsv").exists():
+                if (folder / "context/supplemental/prjeb55223_norwich_y.tsv").exists():
+                    for gid, branch, expected_anc in (
+                        ("SB604.SG", "J-ZS4306", "R1549.SG"),
+                        ("SB676.SG", "E-FGC56002", "I14847.SG"),
+                    ):
+                        y_probe = report(merged, mappings, sources=sources, start=gid,
+                                         system="Y", records=families, projection=proj_rows)
+                        y_compat = {r["b"] for r in y_probe["comparisons"][0]
+                                    if r["branch_a"] == branch
+                                    and r["finding"] in ("compatible", "label_only")}
+                        require(len(y_compat) > 0 and len(y_probe["groups"][0]) > 0,
+                                f"Expected live Y auto-grouping for {gid} ({branch})")
+                        if gid == "SB604.SG":
+                            require("R1549.SG" in y_compat and "I22254.AG" in y_compat and "ALA035.AG" in y_compat,
+                                    "Expected projected Y auto-grouped matches for SB604.SG")
+                        print(f"Verified live Y auto-grouping on BAM-recovered Y-DNA "
+                              f"({gid} {branch}: {len(y_compat)} compatible profiles across "
+                              f"{len(y_probe['groups'][0])} groups).")
+                elif (folder / "context/supplemental/prjeb55223_sb604_y.tsv").exists():
                     y_probe = report(merged, mappings, sources=sources, start="SB604.SG",
                                      system="Y", records=families, projection=proj_rows)
                     y_tree_states = {r["b"] for r in y_probe["comparisons"][0]

@@ -19,6 +19,7 @@ SUPP_HASH = "49cfcf5abde6aedeea2e628beef3883190995ae172f4ccea3438b3b11a8b3ff9"
 EXTRACT = "6c82350ff253145fb790179aa76080df71665d3d4663898d61d34e9a10992298"
 NORWICH_EXTRACT = "8233f1153de6845b0c4d6a64b023e9dc5af32e9863d1cc4fa9ea6648326251ac"
 NORWICH_SB604_EXTRACT = "814fa683bef9b67b5e0cdf238856bf7199d9f67f2ffd3ff3ed6d625b7c43bc75"
+NORWICH_SB604_ROQ12_EXTRACT = "5e1032b7baebd79320975a5d8fdc614f85e9eb24b143b05288b75ca407b515dd"
 NORWICH_IDS = frozenset({"SB605.SG", "SB676.SG"})
 NORWICH_SB604_IDS = frozenset({"SB604.SG", "SB605.SG", "SB676.SG"})
 
@@ -29,9 +30,13 @@ def digest(data):
 
 def source_calls(files, roster, table):
     norwich_sb604 = NORWICH_SB604_IDS <= roster.keys()
+    norwich_roq12 = norwich_sb604 and "ROQ12" in roster
     norwich = NORWICH_IDS <= roster.keys()
     annotations = files[BASE + "lineage_annotations.tsv"]
-    expected_extract = NORWICH_SB604_EXTRACT if norwich_sb604 else (NORWICH_EXTRACT if norwich else EXTRACT)
+    expected_extract = (
+        NORWICH_SB604_ROQ12_EXTRACT if norwich_roq12 else
+        (NORWICH_SB604_EXTRACT if norwich_sb604 else (NORWICH_EXTRACT if norwich else EXTRACT))
+    )
     require(digest(annotations) == expected_extract, "Changed Jewish lineage extract")
     rows = table(annotations)
     archive = {r["genetic_id"]: r for r in rows}
@@ -57,7 +62,7 @@ def source_calls(files, roster, table):
                 and p["sex"] == {"U": "?", "F": "F", "M": "M"}.get(row["sex"])
                 and p["warning"] == row["warnings"], "Jewish assay or quality " + who)
         if not supplement:
-            expected.extend(regional.observations(who, row))
+            expected.extend(regional.observations(who, row, ignore_library_y_manual=norwich_roq12))
             continue
         for system in ("mt", "Y"):
             y = system == "Y"

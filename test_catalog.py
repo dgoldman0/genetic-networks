@@ -370,7 +370,7 @@ class Collection(unittest.TestCase):
         reports = table(result[full.COUNTS])
         self.assertEqual([int(reports[-1][k]) for k in
             ("people","any_reported","any_unflagged","distinct_records","exports","held_pairs")],
-            [6463,5377,4386,9674,10126,32])
+            [6464,5378,4387,9676,10128,32])
 
     def test_jewish_companions(self):
         result = assemble(self.files)
@@ -378,7 +378,7 @@ class Collection(unittest.TestCase):
         for panel, (_, path) in full.BINDINGS.items():
             header, *calls = map(json.loads, result[full.BASE + path].splitlines())
             self.assertEqual(header["release"], parsed(result[panel])[1].digest)
-            self.assertEqual(len(calls), 584)
+            self.assertEqual(len(calls), 586)
             records.append(calls)
         self.assertEqual(*records)
         people = {r["id"]: r for r in table(result[full.BASE + "people.tsv"])}
@@ -390,8 +390,13 @@ class Collection(unittest.TestCase):
         supp = {(r["person"], r["system"]): r for r in records[0] if r["method"] == "markers"}
         self.assertEqual(supp["SB604.SG", "Y"]["branch"], "J-ZS4306")
         self.assertEqual(supp["SB604.SG", "Y"]["support"], "supported")
+        self.assertEqual(supp["SB676.SG", "Y"]["branch"], "E-FGC56002")
+        self.assertEqual(supp["SB676.SG", "Y"]["support"], "supported")
         self.assertTrue(archive["I14853.AG","mt"]["flags"])
         self.assertEqual(archive["I13867.AG","mt"]["branch"], "K1a1b1a")
+        self.assertEqual(archive["ROQ12","mt"]["branch"], "K1a1b1a")
+        self.assertEqual(archive["ROQ12","mt"]["flags"], [])
+        self.assertNotIn(("ROQ12","Y"), archive)
         self.assertEqual(archive["ROQ4","Y"]["branch"], "G-PH1944*(xG-Y286694,G-Y107250)")
         self.assertIsNone(archive["ROQ4","Y"]["tree"])
         self.assertEqual(archive["SB605.SG","mt"]["branch"], "H5c2")
@@ -399,9 +404,11 @@ class Collection(unittest.TestCase):
         self.assertNotIn(("SB605.SG","Y"), archive)
         self.assertEqual(archive["SB676.SG","mt"]["branch"], "H3w")
         self.assertEqual(archive["SB676.SG","mt"]["flags"], [])
+        self.assertIsNone(archive["SB604.SG","Y"]["branch"])
+        self.assertEqual(archive["SB604.SG","Y"]["flags"], [])
         self.assertIsNone(archive["SB676.SG","Y"]["branch"])
-        self.assertTrue(any("SB676_S1_L004" in fl for fl in archive["SB676.SG","Y"]["flags"]))
-        # 65 unresolved (person, system) calls + 1 archive-blank Y placeholder on SB604.SG (resolved by supplemental markers)
+        self.assertEqual(archive["SB676.SG","Y"]["flags"], [])
+        # 64 unresolved archive (person, system) calls + 2 archive-blank Y placeholders on SB604.SG/SB676.SG (resolved by supplemental markers)
         self.assertEqual(sum(r["branch"] is None for r in records[0]), 66)
 
     def test_changed_shared_call(self):
@@ -457,24 +464,30 @@ class Collection(unittest.TestCase):
         self.assertEqual(verify(prev17_supp), prev17_supp.name)
         prev19 = HERE / "releases" / "cd1cc150202b1515f8860c976a29541755f3b283436b996a08c0a5ac684f043a"
         self.assertEqual(verify(prev19), prev19.name)
+        prev22 = HERE / "releases" / "d9ddd37cd2a9c5d9e5466706c9f0d8bbc1c789629c45fbaa80bf65ef146f8d9c"
+        self.assertEqual(verify(prev22), prev22.name)
         result = assemble(self.files)
         merged = parsed(result["merged.jsonl"])[1]
-        before = parsed((prev19 / "merged.jsonl").read_bytes())[1]
+        before = parsed((prev22 / "merged.jsonl").read_bytes())[1]
         self.assertTrue(all(merged.people[k]["master_id"] == r["master_id"] for k, r in before.people.items()))
-        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots)), (6463, 4755, 6163))
+        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots), len(merged.entries)), (6464, 4755, 6164, 1918))
         self.assertTrue(set(before.links) <= set(merged.links))
         header, *records = map(json.loads, result["context/merged/projection.jsonl"].splitlines())
         self.assertEqual(header["release"], merged.digest)
-        self.assertEqual(sum(len(r.get("observations", {})) for r in records), 5988)
-        # Verify preserved pre-Norwich archives and Norwich cohort leads (SB604.SG now admitted)
+        self.assertEqual(sum(len(r.get("observations", {})) for r in records), 5990)
+        # Verify preserved pre-Norwich archives, ROQ12 + ROQ12xROQ2 arm, direct Norwich entries, and Norwich cohort leads
         old_main = parsed(result["archive/jewish-erfurt-tarrega.jsonl"])[1]
         old_exp = parsed(result["archive/jewish-exploratory-erfurt-tarrega.jsonl"])[1]
         cur_main = parsed(result["jewish.jsonl"])[1]
         cur_exp = parsed(result["alternatives/jewish-exploratory.jsonl"])[1]
         self.assertEqual((len(old_main.people), len(old_main.links)), (379, 139))
         self.assertEqual((len(old_exp.people), len(old_exp.links)), (379, 144))
-        self.assertEqual((len(cur_main.people), len(cur_main.links)), (382, 197))
-        self.assertEqual((len(cur_exp.people), len(cur_exp.links)), (382, 367))
+        self.assertEqual((len(cur_main.people), len(cur_main.links), len(cur_main.entries)), (383, 197, 1918))
+        self.assertEqual((len(cur_exp.people), len(cur_exp.links), len(cur_exp.entries)), (383, 367, 1918))
+        merged_peds = [json.loads(l) for l in result[MERGED_ROLES].splitlines()]
+        roq12_arms = [r for r in merged_peds if r["kind"] == "arm" and {r["a"], r["b"]} == {"ROQ12", "ROQ2"}]
+        self.assertEqual(len(roq12_arms), 1)
+        self.assertEqual(roq12_arms[0]["evidence"], "screen_segment")
         leads = {r["genetic_id"]: r["disposition"] for r in table(result["context/jewish/norwich_leads.tsv"])}
         self.assertEqual(leads["SB696.SG"], "retained_research_lead")
         self.assertEqual(leads["SB604.SG"], "admitted")
@@ -599,10 +612,20 @@ class Collection(unittest.TestCase):
         proj_rows = [json.loads(l) for l in result["context/merged/projection.jsonl"].splitlines()[1:]
                      if json.loads(l)["kind"] == "project"]
         by_sys = {r["system"]: r for r in proj_rows}
-        self.assertEqual(len(by_sys["Y"]["observations"]), 2258)
+        self.assertEqual(len(by_sys["Y"]["observations"]), 2259)
         self.assertEqual(len(by_sys["Y"]["origins"]), 2)
-        self.assertEqual(len(by_sys["mt"]["observations"]), 3730)
+        self.assertEqual(len(by_sys["mt"]["observations"]), 3731)
         self.assertEqual(len(by_sys["mt"]["origins"]), 3)
+        # Both Norwich BAM-derived Y calls (SB604.SG J-ZS4306, SB676.SG E-FGC56002) enter Y projection
+        self.assertIn("J-ZS4306", by_sys["Y"]["observations"].values())
+        self.assertIn("E-FGC56002", by_sys["Y"]["observations"].values())
+        # Fail-closed guard: unlisted manual-Y values still trigger the review flag even with ignore_library_y_manual=True
+        fake_row = dict(genetic_id="SB676.SG", master_id="SB676", assay="Shotgun", sex="M",
+                        y="..", y_isogg="..", y_manual="UNLISTED_MANUAL_Y", mt="H3w",
+                        assessment="Pass", warnings="..")
+        fake_y = next(r for r in lineages.observations("SB676.SG", fake_row, ignore_library_y_manual=True)
+                      if r["system"] == "Y")
+        self.assertEqual(fake_y["flags"], ["Review manual Y annotation UNLISTED_MANUAL_Y"])
         # Tampering with supplemental identity, assay, digest, or marker provenance fails verification
         for mutate, pattern in (
             (lambda rows: next(r for r in rows if r["genetic_id"] == "R11109.SG").update(master_id="WRONG"),

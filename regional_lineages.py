@@ -46,6 +46,12 @@ SILK_ROAD_SHA256 = "ed2c251bec3d86aefbf77493349f75f3360e3d4f36e6a9455b5102cd8ec8
 EXTENDED_SHA256 = "054e3d845826ece608c0c538663f975b49336702f1dd64c202d8992fd6043269"
 EXTRACT_SHA256 = "677b2731a5f5a5da49dc2b83ff17d5a08c950b992d084b918fdbe8222320339f"
 SEX_MAP = {"U": "?", "F": "F", "M": "M", "U (XXY)": "?", "M (XYY)": "?"}
+# Audited AADR v66.p1 clerical typos where col 36 (y_manual) repeats a verbatim token from col 45 (Libraries).
+# Pinned strictly to SHA256; activated only for opted-in releases and checked against col 45 during --annotation verification.
+AADR_V66P1_LIBRARY_Y_MANUAL = frozenset({
+    ("SB604.SG", "SB604A2_S2_L002"),
+    ("SB676.SG", "SB676_S1_L004"),
+})
 
 
 def active_networks(container):
@@ -144,7 +150,7 @@ def jsonl(panel, rows):
     return "".join(encode(row) + "\n" for row in [header, *rows]).encode()
 
 
-def observations(person, row):
+def observations(person, row, *, ignore_library_y_manual=False):
     """Preserve archive resolution and uncertainty, with one record per system."""
     require(row["sex"] in SEX_MAP and row["assessment"] in ("Pass", "MERGE_PASS", "PROVISIONAL_PASS"),
             "Review archive status for " + person)
@@ -166,7 +172,13 @@ def observations(person, row):
         if row["sex"] not in ("M", "F", "U"):
             flags.append("Archive sex annotation " + row["sex"])
         if system == "Y" and row["y_manual"] != "..":
-            flags.append("Review manual Y annotation " + row["y_manual"])
+            is_exempt_lib = (
+                ignore_library_y_manual
+                and value == ".."
+                and (person, row["y_manual"]) in AADR_V66P1_LIBRARY_Y_MANUAL
+            )
+            if not is_exempt_lib:
+                flags.append("Review manual Y annotation " + row["y_manual"])
         if sex_y_anomaly:
             flags.append("Archive Y column reports n/a (female) for M")
         if rcrs_mt:
