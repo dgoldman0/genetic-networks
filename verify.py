@@ -94,7 +94,26 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
         if (folder / "context/merged/projection.jsonl").exists():
             proj_rows = read(folder / "context/merged/projection.jsonl")
             project(merged, union, proj_rows)
-            print(f"Validated {len(union.projected)} exact reference placements.")
+            n_cw = len(getattr(union, "crosswalked", {}))
+            print(f"Validated {len(union.projected)} reference placements"
+                  + (f" ({n_cw} via audited crosswalk)." if n_cw else "."))
+            if (folder / "context/merged/y_crosswalk.tsv").exists():
+                from genetic_network.lineages import report
+                # Live projected search on a crosswalked Poseidon male (KDS-138_MNT -> R-YP1269 vs unflagged AADR R2211.SG)
+                cw_probe = report(merged, mappings, sources=sources, start="KDS-138_MNT",
+                                  system="Y", records=families, projection=proj_rows)
+                r2211_hits = [r for r in cw_probe["comparisons"][0] if r["b"] == "R2211.SG"]
+                require(len(r2211_hits) == 1 and r2211_hits[0]["state"] == "same_branch"
+                        and r2211_hits[0]["branch_a"] == "R1a1a1b2a2b2b2~"
+                        and r2211_hits[0]["branch_b"] == "R-YP1269"
+                        and r2211_hits[0]["same_label"] == 0,
+                        "Expected crosswalked Y match KDS-138_MNT -> R2211.SG preserving raw labels")
+                roq4_probe = report(merged, mappings, sources=sources, start="ROQ4",
+                                    system="Y", records=families, projection=proj_rows)
+                roq4_proj = [r for r in roq4_probe["projection"][0]
+                             if r["projected_branch"] == "G-PH1944" and r["mapped_via"] == "crosswalk"]
+                require(len(roq4_proj) == 1, "Expected ROQ4 crosswalk projection onto G-PH1944")
+                print("Verified live crosswalked Y projection (KDS-138_MNT -> R2211.SG same_branch R-YP1269; ROQ4 -> G-PH1944).")
             if (folder / "context/supplemental").exists():
                 from genetic_network.lineages import report
                 # Live projected search on a BAM-recovered mtDNA profile (R9919.SG U4a2 -> ROQ2)

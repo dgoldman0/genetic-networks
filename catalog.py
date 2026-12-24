@@ -1048,6 +1048,20 @@ def assemble(files):
             "multi-origin systems declare explicit `origins` so archive and BAM-recovered calls "
             "compare on a single reference tree without altering source provenance.", "",
             "Supplemental lineage tables in this release: " + links, ""])
+    if extensions.Y_CROSSWALK in files:
+        cw_rows = table(files[extensions.Y_CROSSWALK])
+        n_mapped = sum(r["status"] == "mapped" for r in cw_rows)
+        n_unmapped = sum(r["status"] == "unmapped" for r in cw_rows)
+        index.extend(["## Audited non-AADR / Poseidon Y-DNA projection crosswalk", "",
+            "In `context/merged/projection.jsonl`, exact-name non-AADR/Poseidon archive Y calls "
+            "matching `Yleaf YFull 14` verbatim (`2026_Sirak_Colombia`, `Carrión 2026`, Tàrrega "
+            "`ROQ2`/`ROQ7`, and `Ghalichi 2026` `SHI004`) project directly via `observations` under "
+            "an explicit `(archive, reported, None, None)` origin, while marker-anchored non-identical "
+            f"labels (`{n_mapped}` mapped, `{n_unmapped}` conservatively unmapped) project via the "
+            "SHA-256-pinned crosswalk table without modifying raw published archive strings. "
+            "Calls carrying `*(x...)` negative exclusions remain flagged in the crosswalk so "
+            "downstream branch hits can be audited against the preserved raw exclusion list.", "",
+            f"[Audited Y-DNA crosswalk]({extensions.Y_CROSSWALK})", ""])
     files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])

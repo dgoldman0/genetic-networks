@@ -476,6 +476,8 @@ class Collection(unittest.TestCase):
         self.assertEqual(verify(prev22_roq12), prev22_roq12.name)
         prev24 = HERE / "releases" / "d677899aeffd7e57a05ae9912dbf13b41a747791e225982a9c20bbf8ea033fdf"
         self.assertEqual(verify(prev24), prev24.name)
+        prev26 = HERE / "releases" / "2fa6aa3bc88d68ed3d8f78e5aea589dd3af0fe35351a0dc4332681c3cabb61bf"
+        self.assertEqual(verify(prev26), prev26.name)
         result = assemble(self.files)
         merged = parsed(result["merged.jsonl"])[1]
         before = parsed((prev24 / "merged.jsonl").read_bytes())[1]
@@ -484,7 +486,7 @@ class Collection(unittest.TestCase):
         self.assertTrue(set(before.links) <= set(merged.links))
         header, *records = map(json.loads, result["context/merged/projection.jsonl"].splitlines())
         self.assertEqual(header["release"], merged.digest)
-        self.assertEqual(sum(len(r.get("observations", {})) for r in records), 7523)
+        self.assertEqual(sum(len(r.get("observations", {})) + len(r.get("crosswalk", {})) for r in records), 7787)
         # Verify preserved pre-Norwich archives, ROQ12 + ROQ12xROQ2 arm, direct Norwich entries, and Norwich cohort leads
         old_main = parsed(result["archive/jewish-erfurt-tarrega.jsonl"])[1]
         old_exp = parsed(result["archive/jewish-exploratory-erfurt-tarrega.jsonl"])[1]
@@ -618,12 +620,13 @@ class Collection(unittest.TestCase):
             self.assertEqual((rec["source_sha256"], rec["tree"], rec["version"]),
                              (supp_sha, "PhyloTree", "17.3"))
             self.assertEqual(rec["markers"]["build"], "rCRS")
-        # Multi-origin mt and Y projections declare explicit origins
+        # Multi-origin mt and Y projections declare explicit origins (including audited Y crosswalk)
         proj_rows = [json.loads(l) for l in result["context/merged/projection.jsonl"].splitlines()[1:]
                      if json.loads(l)["kind"] == "project"]
         by_sys = {r["system"]: r for r in proj_rows}
-        self.assertEqual(len(by_sys["Y"]["observations"]), 2739)
-        self.assertEqual(len(by_sys["Y"]["origins"]), 2)
+        self.assertEqual(len(by_sys["Y"]["observations"]), 2923)
+        self.assertEqual(len(by_sys["Y"]["crosswalk"]), 80)
+        self.assertEqual(len(by_sys["Y"]["origins"]), 3)
         self.assertEqual(len(by_sys["mt"]["observations"]), 4784)
         self.assertEqual(len(by_sys["mt"]["origins"]), 3)
         # Both Norwich BAM-derived Y calls (SB604.SG J-ZS4306, SB676.SG E-FGC56002) enter Y projection
@@ -1084,6 +1087,46 @@ class Collection(unittest.TestCase):
             list(lineages.poseidon_observations(
                 "BAD_A", {**clean_female, "assessment": "FAIL"}, source="s", source_sha256="c" * 64,
             ))
+
+    def test_y_crosswalk_and_multi_origin_y_projection(self):
+        result = assemble(self.files)
+        cw_path = "context/merged/y_crosswalk.tsv"
+        cw_rows = table(result[cw_path])
+        mapped = [r for r in cw_rows if r["status"] == "mapped"]
+        unmapped = [r for r in cw_rows if r["status"] == "unmapped"]
+        self.assertEqual((len(mapped), len(unmapped)), (80, 23))
+        proj_rows = [json.loads(l) for l in result["context/merged/projection.jsonl"].splitlines()[1:]
+                     if json.loads(l)["kind"] == "project"]
+        y_proj = next(r for r in proj_rows if r["system"] == "Y")
+        self.assertEqual(y_proj["crosswalk_source"], cw_path)
+        self.assertEqual(y_proj["crosswalk_sha256"], digest(result[cw_path]))
+        self.assertEqual(len(y_proj["observations"]), 2923)
+        self.assertEqual(len(y_proj["crosswalk"]), 80)
+        self.assertTrue(set(y_proj["observations"]).isdisjoint(y_proj["crosswalk"]))
+        # Verify origins include exact AADR, exact non-AADR/Poseidon (tree=None), and Norwich BAM markers
+        origins = {(o["method"], o["support"], o["tree"], o["version"]) for o in y_proj["origins"]}
+        self.assertEqual(origins, {
+            ("archive", "reported", None, None),
+            ("archive", "reported", "YFull", "12.03"),
+            ("markers", "supported", "YFull", "12.03"),
+        })
+        # Exact Sirak/Carrion/Tarrega/Ghalichi labels enter observations; Schuetz/Golubinski/ROQ4 enter crosswalk
+        self.assertIn("E-CTS9507", y_proj["observations"].values())
+        self.assertIn("E-Y231455", y_proj["observations"].values())
+        self.assertIn("G-PH1944", y_proj["crosswalk"].values())
+        self.assertIn("R-YP1269", y_proj["crosswalk"].values())
+        self.assertIn("I-Y6634", y_proj["crosswalk"].values())
+        # Conservatively unmapped profiles stay out of both observations and crosswalk
+        all_y_keys = set(y_proj["observations"]) | set(y_proj["crosswalk"])
+        for row in unmapped:
+            k = digest(json.dumps([row["source_sha256"], row["observation_id"]], separators=(",", ":")).encode())
+            self.assertNotIn(k, all_y_keys)
+        # Tampering with pinned crosswalk fails verification
+        saved = dict(self.files)
+        self.change_table(cw_path, lambda rows: rows[0].update(target_branch="R-M269"))
+        with self.assertRaisesRegex(ValueError, "Review input"):
+            assemble(self.files)
+        self.files = saved
 
 
 if __name__ == "__main__":

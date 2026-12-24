@@ -96,6 +96,7 @@ mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/ir
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/mt_sites.tsv	context/mediterranean/mt_sites.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/summary.tsv	context/mediterranean/iron_summary.tsv
 merged	context	adna-cross-site-kinship	51_poseidon_steppe_danube/outputs/trees.tsv	context/merged/trees.tsv
+merged	context	adna-cross-site-kinship	51_poseidon_steppe_danube/outputs/y_crosswalk.tsv	context/merged/y_crosswalk.tsv
 merged	context	adna-cross-site-kinship	43_late_antique_frontier_mtdna/outputs/supplemental_lineages.tsv	context/supplemental/prjeb53564_mt.tsv
 merged	context	jewish-genetics	network_registry/norwich_release/outputs/lineages/supplemental_lineages.tsv	context/supplemental/prjeb55223_norwich_y.tsv
 merged	context	adna-cross-site-kinship	27_registry_update/handoff/inputs.tsv	context/merged/review_inputs.tsv

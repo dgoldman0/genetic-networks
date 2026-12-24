@@ -5,6 +5,7 @@ from schema_v1 import Panel, decode, encode, require
 import supplemental_lineages as supplemental
 
 TREES = "context/merged/trees.tsv"
+Y_CROSSWALK = "context/merged/y_crosswalk.tsv"
 PROJECTION = "context/merged/projection.jsonl"
 IRAN = "context/middle_east/iran_lineages.tsv"
 INPUTS = "context/merged/review_inputs.tsv"
@@ -29,12 +30,16 @@ STEPPE_ALTAI_TREES_PIN = "b1a94439fa048a2915456839caec728fc2e36146dd78e6ef28fd0c
 NORWICH_SB676_TREES_PIN = "f4dde9478f43be45f700dc915e719e478b9c08034961af78a78702f2a2ac6f97"
 OCEANIA_AMERICAS_TREES_PIN = "a8ede178242238927f8bc8719f035ec2612c0cb354bc32da3d8f19d1d24705a1"
 POSEIDON_STEPPE_DANUBE_TREES_PIN = "f70f44878771f3d22575f5a72eedfcab5b6890f608485acea2ccd2d722effce4"
+POSEIDON_Y_CROSSWALK_TREES_PIN = "0421dda6b70bf2350122f17db26e18f88a3b0612ef46ff2b6edb6c228978a352"
+POSEIDON_Y_CROSSWALK_PIN = "899f20eb979b9c25bf8f8cbbc66b20cd7ba5a91c28bc159c7f6b8725758ef727"
 
 
 def extend(files, main, table, tsv):
     med = main["mediterranean"][2]
     _, records, arm = main["lake_sevan"]
-    if "sarmatian_wielbark" in main or "kazakh_elite_nomads" in main:
+    if Y_CROSSWALK in files:
+        pins = dict(PINS, **{TREES: POSEIDON_Y_CROSSWALK_TREES_PIN, Y_CROSSWALK: POSEIDON_Y_CROSSWALK_PIN})
+    elif "sarmatian_wielbark" in main or "kazakh_elite_nomads" in main:
         pins = dict(PINS, **{TREES: POSEIDON_STEPPE_DANUBE_TREES_PIN})
     elif "americas" in main or "oceania_isea" in main:
         pins = dict(PINS, **{TREES: OCEANIA_AMERICAS_TREES_PIN})
@@ -124,7 +129,7 @@ def extend(files, main, table, tsv):
 
 
 def projection(files, merged, calls, table):
-    """Use exact names, eligible assay labels and the reviewed source versions only."""
+    """Use exact names, optional audited Y crosswalks, eligible assay labels and reviewed source versions only."""
     def digest(value):
         return sha256(encode(value).encode()).hexdigest()
 
@@ -138,21 +143,59 @@ def projection(files, merged, calls, table):
                    observations_sha256=digest(observations))]
     sources = {r["input_id"]: r for r in table(files[INPUTS])}
     has_supp = bool(supplemental.tables(files))
+    has_y_cw = Y_CROSSWALK in files
+    y_cw_targets = {}
+    if has_y_cw:
+        seen_cw = set()
+        for row in table(files[Y_CROSSWALK]):
+            require(row["status"] in ("mapped", "unmapped"), "Invalid Y crosswalk status " + row["status"])
+            key = digest([row["source_sha256"], row["observation_id"]])
+            require(key not in seen_cw, "Repeated Y crosswalk observation " + row["observation_id"])
+            seen_cw.add(key)
+            require(key in observations, "Unknown Y crosswalk observation " + row["observation_id"])
+            obs = observations[key]
+            require(obs["system"] == "Y" and obs["person"] == row["person"]
+                    and obs["branch"] == row["raw_branch"]
+                    and not obs["flags"] and obs["support"] != "uncertain"
+                    and obs["method"] == "archive" and (obs["tree"], obs["version"]) == (None, None),
+                    "Ineligible or mismatched Y crosswalk observation " + row["observation_id"])
+            if row["status"] == "mapped":
+                target = row["target_branch"]
+                require(target and target != ".." and target != obs["branch"],
+                        "Invalid Y crosswalk target for " + row["observation_id"])
+                y_cw_targets[key] = target
     for system, ref, tree, version, original in [
             ("Y", "y.json", "Yleaf YFull", "14", ("YFull", "12.03")),
             ("mt", "mt.xml", "PhyloTree RSRS", "17.2", (None, None))]:
         parents = {r["branch"]: r["parent"] or None for r in table(files[TREES]) if r["system"] == system}
-        mapped, used, used_origins = {}, {}, set()
+        mapped, crosswalk, used, used_origins = {}, {}, {}, set()
+        allowed_archive = {original, (None, None)} if (system == "Y" and has_y_cw) else {original}
+        if system == "Y" and has_y_cw:
+            for key, target in y_cw_targets.items():
+                require(target in parents, "Missing Y crosswalk target in trees.tsv: " + target)
+                require(observations[key]["branch"] not in parents,
+                        "Exact Y branch must use observations, not crosswalk: " + observations[key]["branch"])
         for key, obs in sorted(observations.items()):
             branch = obs["branch"]
-            if obs["system"] != system or obs["flags"] or branch not in parents:
+            if obs["system"] != system or obs["flags"] or branch is None or obs["support"] == "uncertain":
                 continue
             is_archive = (obs["method"] == "archive" and obs["support"] == "reported"
-                          and (obs["tree"], obs["version"]) == original)
+                          and (obs["tree"], obs["version"]) in allowed_archive)
             is_supp_marker = (has_supp and obs["method"] == "markers"
                               and obs["support"] in ("reported", "supported")
                               and (obs["tree"], obs["version"]) != (tree, version))
             if not (is_archive or is_supp_marker):
+                continue
+            if system == "Y" and key in y_cw_targets:
+                target = y_cw_targets[key]
+                crosswalk[key] = target
+                used_origins.add((obs["method"], obs["support"], obs["tree"], obs["version"]))
+                cur = target
+                while cur is not None and cur not in used:
+                    used[cur] = parents[cur]
+                    cur = parents[cur]
+                continue
+            if branch not in parents:
                 continue
             mapped[key] = branch
             used_origins.add((obs["method"], obs["support"], obs["tree"], obs["version"]))
@@ -164,6 +207,10 @@ def projection(files, merged, calls, table):
                            source=source["public_source_accession"], source_sha256=source["sha256"],
                            parents=used))
         project_row = dict(kind="project", system=system, tree=tree, version=version, observations=mapped)
+        if crosswalk:
+            project_row["crosswalk"] = crosswalk
+            project_row["crosswalk_source"] = Y_CROSSWALK
+            project_row["crosswalk_sha256"] = sha256(files[Y_CROSSWALK]).hexdigest()
         if used_origins != {("archive", "reported", original[0], original[1])}:
             project_row["origins"] = [
                 dict(method=m, support=s, tree=t, version=v)

@@ -5,7 +5,7 @@ The twenty-six panels in this collection cover **8,104 historical people**.
 Researchers reported 4,977 chromosome intervals linking 2,374 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the twenty-six-panel release](releases/2fa6aa3bc88d68ed3d8f78e5aea589dd3af0fe35351a0dc4332681c3cabb61bf/README.md)
+[Browse the twenty-six-panel release](releases/d149e9c352d16064bcd1be39a5c7b49091a1bb405d7d447d692cfa22ad037003/README.md)
 for the individual files, counts and sources. The release includes
 Carpathian Basin Sarmatians and Polish Wielbark (`2025_Schuetz_Sarmatians` +
 `2026_Golubinski_Maslomecz`), Iron Age Kazakhstan Elite Nomads
@@ -53,7 +53,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/2fa6aa3bc88d68ed3d8f78e5aea589dd3af0fe35351a0dc4332681c3cabb61bf"
+export COLLECTION="$PWD/releases/d149e9c352d16064bcd1be39a5c7b49091a1bb405d7d447d692cfa22ad037003"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \
