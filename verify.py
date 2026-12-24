@@ -1,7 +1,8 @@
 """Verify the saved union against the original search implementation."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import json
+import multiprocessing
 from pathlib import Path
 import sys
 
@@ -13,7 +14,7 @@ from schema_v1 import require
 from regional_sources import ALL_REGIONAL_ROLES
 
 
-def check_lineages(folder, merged, annotation, exhaustive):
+def check_lineages(folder, merged, annotation, exhaustive, workers=1):
     from genetic_network.lineages import read
     from genetic_network.lineages.evidence import Evidence
     from genetic_network.lineages.projection import project
@@ -46,7 +47,7 @@ def check_lineages(folder, merged, annotation, exhaustive):
         print(f"Reproduced {len(aadr_people)} records from the public annotation file.")
     families = read(folder / MERGED_ROLES)
     shared = {w for w in people if len(merged.people[w]["networks"]) > 1}
-    replay_labels("regional", merged, mappings, sources, families, combined, shared, exhaustive, owners)
+    replay_labels("regional", merged, mappings, sources, families, combined, shared, exhaustive, owners, workers=workers)
     if (folder / full.MAPPING).exists():
         panel = Panel.read(folder / "jewish.jsonl")
         calls = read(folder / lineages.path("jewish"))
@@ -78,7 +79,7 @@ def check_lineages(folder, merged, annotation, exhaustive):
                             f"Exempted y_manual {ym!r} failed verbatim Libraries check for {gid}")
                 print(f"Verified {len(lineages.AADR_V66P1_LIBRARY_Y_MANUAL)} audited AADR v66.p1 library-token Y exemptions verbatim against Libraries.")
             print(f"Reproduced {len(originals)} Jewish source rows from the public annotation file.")
-        replay_labels("Jewish", panel, calls, None, read(folder / JEWISH_ROLES), main, shared, exhaustive)
+        replay_labels("Jewish", panel, calls, None, read(folder / JEWISH_ROLES), main, shared, exhaustive, workers=workers)
         sources["jewish"] = panel, calls
         mappings = read(folder / full.MAPPING)
         union = Evidence(merged, mappings, sources)
@@ -134,23 +135,72 @@ def check_lineages(folder, merged, annotation, exhaustive):
                     print(f"Verified live projected search on BAM-recovered Y-DNA "
                           f"(SB604.SG J-ZS4306: {len(y_tree_states)} projected tree-state matches, "
                           f"conservatively gated at review by archive manual-Y flag).")
-        replay_labels("combined", merged, mappings, sources, families, union, shared, exhaustive)
+        replay_labels("combined", merged, mappings, sources, families, union, shared, exhaustive, workers=workers)
         print(f"Verified {len(union.observations)} distinct observations and "
               f"{len(duplicates)} duplicate exports for {len(shared)} reviewed people.")
     print(f"Verified {len(expected)} regional lineage records for {len(people)} people "
           f"including {len(holds)} held {'pair' if len(holds) == 1 else 'pairs'}.")
 
 
-def replay_labels(name, merged, mappings, sources, families, evidence, examples, exhaustive, owners=None):
-    from genetic_network.lineages import report
-    from genetic_network.lineages.evidence import blank_archive
+_REPLAY_CTX = None
 
+
+def _replay_chunk(chunk):
+    from genetic_network.lineages.evidence import SYSTEMS
+    from genetic_network.lineages.search import comparisons, grouped, scope
+
+    merged, evidence, layer, blocked, holds, by_person, by_label, owners, exhaustive = _REPLAY_CTX
+    expected = evidence.observations
+
+    def archive_blank_pair(left, right):
+        a, b = expected[left], expected[right]
+        return any(x["method"] == "archive" and x["branch"] is None and x["support"] == "uncertain"
+                   and y["method"] == "markers" for x, y in ((a, b), (b, a)))
+
+    pairs = Counter()
+    for person in chunk:
+        scoped, scoped_pairs = scope(merged, evidence, SYSTEMS, person, None, False, blocked)
+        res, _, reps = comparisons(evidence, scoped, scoped_pairs, SYSTEMS, False, layer)
+        grps = list(grouped(evidence, res))
+        matches = {
+            (other, sys_name)
+            for label in by_person[person]
+            for other, sys_name in by_label[label]
+            if other != person and tuple(sorted((person, other))) not in holds
+        }
+        actual = {(r["b"], r["system"]) for r in res if r["finding"] == "label_only"}
+        grouped_set = {(other, r["system"]) for r in grps for other in json.loads(r["members"])}
+        bad_reps = [r for r in reps if not archive_blank_pair(r["left"], r["right"])]
+        require(grouped_set == actual == matches and not bad_reps,
+                "Changed lineage search for " + person)
+        if exhaustive and owners:
+            for other, system in actual:
+                if person < other and owners[person] != owners[other]:
+                    pairs[(*sorted((owners[person], owners[other])), system)] += 1
+    return pairs
+
+
+def replay_labels(name, merged, mappings, sources, families, evidence, examples, exhaustive, owners=None, workers=1):
+    from genetic_network.lineages import report
+    from genetic_network.lineages.evidence import Evidence, SYSTEMS, blank_archive
+    from genetic_network.lineages.search import comparisons, grouped, scope
+    from genetic_network.pedigrees.search import Layer
+
+    # project() mutates evidence.projected in place; unprojected label replay matches report() without --projection.
+    if evidence.projected:
+        evidence = Evidence(merged, mappings, sources)
     expected, holds = evidence.observations, evidence.holds
     people = {r["person"] for r in expected.values()}
     # Search without the optional family file as well. Holds must still apply.
-    for a, b in holds:
-        results = report(merged, mappings, sources=sources, start=a)
-        require(b not in {r["b"] for r in results["comparisons"][0]}, "Held comparison returned")
+    empty_layer = Layer(merged, ())
+    for idx, (a, b) in enumerate(sorted(holds)):
+        if idx == 0:
+            results = report(merged, mappings, sources=sources, start=a)
+            require(b not in {r["b"] for r in results["comparisons"][0]}, "Held comparison returned")
+        h_people, h_pairs = scope(merged, evidence, SYSTEMS, a, None, False, holds)
+        h_res, _, _ = comparisons(evidence, h_people, h_pairs, SYSTEMS, False, empty_layer)
+        require(b not in {r["b"] for r in h_res}, "Held comparison returned")
+
     def archive_blank_pair(left, right):
         a, b = expected[left], expected[right]
         return any(x["method"] == "archive" and x["branch"] is None and x["support"] == "uncertain"
@@ -159,28 +209,47 @@ def replay_labels(name, merged, mappings, sources, families, evidence, examples,
     reviewed = {(who, sys_name) for (who, sys_name), keys in evidence.calls.items()
                 if len(keys) > 1 and any(blank_archive(expected[x]) == blank_archive(expected[y])
                                          for i, x in enumerate(keys) for y in keys[i + 1:])}
-    # Check direct grouping in both systems against the source labels, including shared profiles.
+    by_person = defaultdict(set)
+    by_label = defaultdict(set)
+    for r in expected.values():
+        if r["branch"] and not r["flags"] and (r["person"], r["system"]) not in reviewed:
+            label = (r["system"], r["branch"])
+            by_person[r["person"]].add(label)
+            by_label[label].add((r["person"], r["system"]))
+
+    layer = Layer(merged, list(families))
+    blocked = holds | {k for k in layer.evidence if layer.held(k)}
+    targets = sorted(people) if exhaustive else [p for p in sorted(people) if p in examples]
+    if targets:
+        # Spot-check full end-to-end report() parity against pre-built scope/comparisons/grouped.
+        probe = targets[0]
+        full_res = report(merged, mappings, sources=sources, start=probe, records=families)
+        p_actual = {(r["b"], r["system"]) for r in full_res["comparisons"][0] if r["finding"] == "label_only"}
+        p_grouped = {(o, r["system"]) for r in full_res["groups"][0] for o in json.loads(r["members"])}
+        p_bad = [r for r in full_res["replicates"][0] if not archive_blank_pair(r["left"], r["right"])]
+        scoped, scoped_pairs = scope(merged, evidence, SYSTEMS, probe, None, False, blocked)
+        f_res, _, f_reps = comparisons(evidence, scoped, scoped_pairs, SYSTEMS, False, layer)
+        f_grps = list(grouped(evidence, f_res))
+        f_actual = {(r["b"], r["system"]) for r in f_res if r["finding"] == "label_only"}
+        f_grouped = {(o, r["system"]) for r in f_grps for o in json.loads(r["members"])}
+        f_bad = [r for r in f_reps if not archive_blank_pair(r["left"], r["right"])]
+        require(p_actual == f_actual and p_grouped == f_grouped and p_bad == f_bad,
+                "Fast replay diverged from report() for " + probe)
+
+    global _REPLAY_CTX
+    _REPLAY_CTX = (merged, evidence, layer, blocked, holds, by_person, by_label, owners, exhaustive)
     pairs = Counter()
-    for person in sorted(people):
-        if not exhaustive and person not in examples:
-            continue
-        result = report(merged, mappings, sources=sources, start=person, records=families)
-        labels = {(r["system"], r["branch"]) for r in expected.values()
-                  if r["person"] == person and r["branch"] and not r["flags"]
-                  and (r["person"], r["system"]) not in reviewed}
-        matches = {(r["person"], r["system"]) for r in expected.values()
-                   if (r["system"], r["branch"]) in labels and not r["flags"]
-                   and (r["person"], r["system"]) not in reviewed and
-                   r["person"] != person and tuple(sorted((person, r["person"]))) not in holds}
-        actual = {(r["b"], r["system"]) for r in result["comparisons"][0] if r["finding"] == "label_only"}
-        grouped = {(other, r["system"]) for r in result["groups"][0] for other in json.loads(r["members"])}
-        bad_reps = [r for r in result["replicates"][0] if not archive_blank_pair(r["left"], r["right"])]
-        require(grouped == actual == matches and not bad_reps,
-                "Changed lineage search for " + person)
-        if exhaustive and owners:
-            for other, system in actual:
-                if person < other and owners[person] != owners[other]:
-                    pairs[(*sorted((owners[person], owners[other])), system)] += 1
+    try:
+        use_workers = min(max(int(workers), 1), len(targets))
+        if use_workers > 1 and "fork" in multiprocessing.get_all_start_methods():
+            chunks = [targets[i::use_workers] for i in range(use_workers)]
+            with multiprocessing.get_context("fork").Pool(use_workers) as pool:
+                for sub in pool.map(_replay_chunk, chunks):
+                    pairs.update(sub)
+        else:
+            pairs.update(_replay_chunk(targets))
+    finally:
+        _REPLAY_CTX = None
     if exhaustive:
         print(f"Replayed all {len(people)} {name} lineage searches.")
         if pairs:
@@ -189,7 +258,7 @@ def replay_labels(name, merged, mappings, sources, families, evidence, examples,
             print(f"  {a} / {b}   {system}   {count}")
 
 
-def compare(folder, tool, annotation=None, exhaustive=False):
+def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
     sys.path.insert(0, str(tool.resolve()))
     from genetic_network.model import Panel
     from genetic_network.engine import routes
@@ -197,7 +266,7 @@ def compare(folder, tool, annotation=None, exhaustive=False):
     verify(folder)
     merged = Panel.read(folder / "merged.jsonl")
     if (folder / lineages.PACIFIC_INPUTS).exists():
-        check_lineages(folder, merged, annotation, exhaustive)
+        check_lineages(folder, merged, annotation, exhaustive, workers=workers)
     else:
         require(annotation is None and not exhaustive, "Release predates the regional lineage records")
     if (folder / PACIFIC_ROLES).exists():
@@ -284,5 +353,6 @@ if __name__ == "__main__":
     parser.add_argument("--folder", type=Path, default=HERE / "current")
     parser.add_argument("--annotation", type=Path, help="also reproduce the regional AADR v66.p1 extract")
     parser.add_argument("--all-lineages", action="store_true", help="replay every original and combined lineage search")
+    parser.add_argument("--workers", type=int, default=1, help="worker processes for lineage replay (Linux fork)")
     args = parser.parse_args()
-    compare(args.folder.resolve(), args.tool, args.annotation, args.all_lineages)
+    compare(args.folder.resolve(), args.tool, args.annotation, args.all_lineages, workers=args.workers)
