@@ -27,6 +27,7 @@ OCEANIA_ISEA_NETWORKS = (*STEPPE_ALTAI_NETWORKS, "oceania_isea")
 AMERICAS_NETWORKS = (*OCEANIA_ISEA_NETWORKS, "americas")
 SARMATIAN_WIELBARK_NETWORKS = (*AMERICAS_NETWORKS, "sarmatian_wielbark")
 KAZAKH_ELITE_NOMADS_NETWORKS = (*SARMATIAN_WIELBARK_NETWORKS, "kazakh_elite_nomads")
+SWAHILI_COAST_NETWORKS = (*KAZAKH_ELITE_NOMADS_NETWORKS, "swahili_coast")
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -61,6 +62,7 @@ GOLUBINSKI_ZIP_SHA256 = "1abd20c8a7fb5f1894f8030f3ecc4326ae8c694f2dad193780f8d4e
 GHALICHI_ZIP_FILE = "ghalichi_nomads.zip"
 GHALICHI_ZIP_ACCESSION = "Poseidon community-archive 2026_Ghalichi_IAEliteNomads 1.0.1 doi:10.1126/sciadv.aef0108"
 GHALICHI_ZIP_SHA256 = "a49443b449c26e043d12df169383e3a484473f2133ffdbdddb545041b40b4add"
+SWAHILI_COAST_SHA256 = "a9aaea2248682b04f3f946ea5afc7a179ce532a7bfde5914a0d4b6eacfc1449d"
 OCEANIA_AMERICAS_SHA256 = "c47daa0764fb3c6118ca5243fc0d2dc5bc4cda0674858fa17db6c2d05bd1e469"
 STEPPE_ALTAI_SHA256 = "0f873bc281019e709e780dbe6b660a898f843f6f2623a81ec587f1a8b631d057"
 MEDIEVAL_NW_SHA256 = "e5007611b0afe1192785ca88bbb991774b4f51593e9f84b033eabc38cb82feff"
@@ -86,6 +88,8 @@ AADR_V66P1_LIBRARY_Y_MANUAL = frozenset({
 
 def active_networks(container):
     if hasattr(container, "__truediv__"):
+        if (container / "swahili_coast.jsonl").exists():
+            return SWAHILI_COAST_NETWORKS
         if (container / "kazakh_elite_nomads.jsonl").exists():
             return KAZAKH_ELITE_NOMADS_NETWORKS
         if (container / "sarmatian_wielbark.jsonl").exists():
@@ -125,6 +129,8 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for k in ("swahili_coast", "swahili_coast.jsonl", "context/swahili_coast/lineages.jsonl")):
+        return SWAHILI_COAST_NETWORKS
     if any(k in container for k in ("kazakh_elite_nomads", "kazakh_elite_nomads.jsonl", "context/kazakh_elite_nomads/lineages.jsonl")):
         return KAZAKH_ELITE_NOMADS_NETWORKS
     if any(k in container for k in ("sarmatian_wielbark", "sarmatian_wielbark.jsonl", "context/sarmatian_wielbark/lineages.jsonl")):
@@ -465,7 +471,9 @@ def build(files, main, rosters, merged, table, tsv):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets in (OCEANIA_ISEA_NETWORKS, AMERICAS_NETWORKS, SARMATIAN_WIELBARK_NETWORKS, KAZAKH_ELITE_NOMADS_NETWORKS):
+    if nets == SWAHILI_COAST_NETWORKS:
+        pin = SWAHILI_COAST_SHA256
+    elif nets in (OCEANIA_ISEA_NETWORKS, AMERICAS_NETWORKS, SARMATIAN_WIELBARK_NETWORKS, KAZAKH_ELITE_NOMADS_NETWORKS):
         pin = OCEANIA_AMERICAS_SHA256
     elif nets == STEPPE_ALTAI_NETWORKS:
         pin = STEPPE_ALTAI_SHA256

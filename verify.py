@@ -8,7 +8,7 @@ import sys
 
 import combined_lineages as full
 import regional_lineages as lineages
-from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, MERGED_ROLES, PACIFIC_ROLES,
+from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, LEVANT_MODERN_ROLES, MERGED_ROLES, PACIFIC_ROLES,
                      table, tsv, verify)
 from schema_v1 import require
 from regional_sources import ALL_REGIONAL_ROLES
@@ -300,6 +300,14 @@ def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
             contexts.append(("jewish", JEWISH_ROLES))
             alt = Panel.read(folder / "alternatives/jewish-exploratory.jsonl")
             layer(alt, EXPLORATORY_ROLES)
+        if (folder / LEVANT_MODERN_ROLES).exists():
+            lm_alt = Panel.read(folder / "alternatives/levant_modern.jsonl")
+            lm_layer = layer(lm_alt, LEVANT_MODERN_ROLES)
+            lm_routes = list(routes(lm_alt, {}, all_entries=True))
+            require(len(lm_layer.births) == len(lm_alt.people) and len(lm_routes) >= len(lm_alt.entries),
+                    "Unexpected Levant modern alternative pedigree or placement routes")
+            print(f"Verified Levant modern alternative panel ({len(lm_alt.people)} historical, "
+                  f"{len(lm_alt.modern)} participants, {len(lm_alt.entries)} entries, {len(lm_routes)} routes).")
         contexts.extend((network,path) for network,path in ALL_REGIONAL_ROLES.items() if (folder/path).exists())
         expected_births, expected_pairs = set(), set()
         deferred_jewish = {}

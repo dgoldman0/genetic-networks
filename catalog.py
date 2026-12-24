@@ -17,7 +17,7 @@ import combined_lineages as combined
 import supplemental_lineages as supplemental
 from schema_v1 import Panel, decode, encode, number, require
 from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, AMERICAS, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, KAZAKH_ELITE_NOMADS, MAGHREB_CANARIES, MEDIEVAL_MED, MEDIEVAL_NW, NUBIA_KULUBNARTI, OCEANIA_ISEA, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SARMATIAN_WIELBARK, SILK_ROAD,
-                              STEPPE, STEPPE_ALTAI, active_regions, regional_rosters, check_family, check_intervals)
+                              STEPPE, STEPPE_ALTAI, SWAHILI_COAST, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
 SCHEMA_DIGEST = "0680c270b959ffd3d4cb77ac1096dd1285f406315de160e00c09784136123f96"
@@ -46,6 +46,7 @@ def git(repo, *args):
 PACIFIC_ROLES = "context/pacific/pedigrees.jsonl"
 JEWISH_ROLES = "context/jewish/pedigrees.jsonl"
 EXPLORATORY_ROLES = "context/jewish/exploratory.jsonl"
+LEVANT_MODERN_ROLES = "context/levant_modern/pedigrees.jsonl"
 MERGED_ROLES = "context/merged/pedigrees.jsonl"
 
 
@@ -169,6 +170,44 @@ def jewish_context(files, source, alternative, merged, approved, pac, med, defer
     return result
 
 
+def levant_modern_context(files, alt, merged):
+    """Validate the standalone Study 52 modern-entry alternative panel and its pedigree file."""
+    require(alt.build == "GRCh37" and alt.minimum == 4, "Incompatible Levant modern build or overlap")
+    require(alt.people.keys() <= merged.people.keys(), "Unknown Levant modern historical person")
+    require(alt.modern.isdisjoint(merged.modern), "Levant modern participant collision")
+    for who, lp in alt.people.items():
+        mp = merged.people[who]
+        require(lp["master_id"] == mp["master_id"] and lp["assay"] == mp["assay"]
+                and lp["mean_ce"] == mp["mean_ce"] and not lp["reserved"],
+                "Review Levant modern identity " + who)
+    births, arms = set(), set()
+    for line in files[LEVANT_MODERN_ROLES].decode().splitlines():
+        row = decode(line)
+        require(row["release"] == alt.digest, "Outdated Levant modern pedigree evidence")
+        require(isinstance(row["source"], str) and row["source"].strip(), "Missing Levant modern pedigree reference")
+        if row["kind"] == "birth":
+            who = row["person"]
+            require(set(row) == {"person", "source", "release", "kind", "early", "late", "sex"}
+                    and type(row["early"]) is int and type(row["late"]) is int
+                    and row["early"] <= row["late"] and row["sex"] in {"?", "M", "F"}
+                    and who in alt.people and who not in births, "Invalid Levant modern birth record")
+            births.add(who)
+        else:
+            require(row["kind"] == "arm" and row["evidence"] in
+                    {"recorded", "hold", "parent_child", "lead", "screen_segment"}, "Unknown Levant modern arm")
+            require(set(row) == {"kind", "release", "source", "a", "b", "evidence", "copy", "markers",
+                                 "parent", "detection"} and row["copy"] == "unknown"
+                    and row["detection"] is None and type(row["markers"]) is int and row["markers"] >= 0,
+                    "Review Levant modern arm fields")
+            pair = tuple(sorted((row["a"], row["b"])))
+            require(pair[0] != pair[1] and pair not in arms and set(pair) <= alt.people.keys(),
+                    "Invalid Levant modern arm pair")
+            require(row["parent"] == "unknown" or (row["evidence"] == "parent_child" and row["parent"] in pair),
+                    "Invalid Levant modern parental direction")
+            arms.add(pair)
+    require(births == alt.people.keys() and arms, "Incomplete Levant modern pedigree context")
+
+
 def specifications():
     specs = table((HERE / "sources.tsv").read_bytes())
     require(len({r["file"] for r in specs}) == len(specs), "duplicate destination")
@@ -179,7 +218,7 @@ def specifications():
             p = Path(r[k])
             require(not p.is_absolute() and ".." not in p.parts and "work" not in p.parts, r)
             is_table = r["role"] == "context" and r["file"] not in {
-                PACIFIC_ROLES, JEWISH_ROLES, EXPLORATORY_ROLES, *ALL_REGIONAL_ROLES.values()}
+                PACIFIC_ROLES, JEWISH_ROLES, EXPLORATORY_ROLES, LEVANT_MODERN_ROLES, *ALL_REGIONAL_ROLES.values()}
             require(p.suffix == (".tsv" if is_table else ".jsonl"), r)
     return specs
 
@@ -301,7 +340,7 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai", "oceania_isea", "americas", "sarmatian_wielbark", "kazakh_elite_nomads"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai", "oceania_isea", "americas", "sarmatian_wielbark", "kazakh_elite_nomads", "swahili_coast"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -321,7 +360,7 @@ def merge(panels, approved, evidence, rosters=None):
 def assemble(files):
     files = dict(files)
     require(digest((HERE / "schema_v1.py").read_bytes()) == SCHEMA_DIGEST, "schema reader changed")
-    inventories, main, alternative = [], {}, None
+    inventories, main, alternative, levant_modern_alt = [], {}, None, None
     for meta in table(files["manifest.tsv"]):
         data = files[meta["file"]]
         require(digest(data) == meta["sha256"] and len(data) == int(meta["bytes"]), meta["file"])
@@ -332,6 +371,8 @@ def assemble(files):
         inventories.append(counts(name, meta["role"], panel))
         if name == "jewish-exploratory" and meta["role"] == "alternative":
             alternative = panel
+        if name == "levant_modern" and meta["role"] == "alternative":
+            levant_modern_alt = panel
         if meta["role"] == "main":
             require(name not in main, name)
             main[name] = (meta, rows, panel)
@@ -398,6 +439,9 @@ def assemble(files):
     kazakh_elite_nomads = bool(set(KAZAKH_ELITE_NOMADS) & main.keys())
     if kazakh_elite_nomads:
         require(set(KAZAKH_ELITE_NOMADS) <= main.keys() and sarmatian_wielbark, "Incomplete Kazakh Elite Nomads panel set")
+    swahili_coast = bool(set(SWAHILI_COAST) & main.keys())
+    if swahili_coast:
+        require(set(SWAHILI_COAST) <= main.keys() and kazakh_elite_nomads, "Incomplete Swahili Coast panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -442,6 +486,10 @@ def assemble(files):
             "Review duplicate master IDs across studies")
     evidence = {who:r for name in regions for who,r in rosters[name].items()} if expanded else med
     merged, people, panel = merge(main, approved, evidence, rosters)
+    if levant_modern_alt is not None or LEVANT_MODERN_ROLES in files:
+        require(levant_modern_alt is not None and LEVANT_MODERN_ROLES in files,
+                "Incomplete Levant modern alternative release")
+        levant_modern_context(files, levant_modern_alt, panel)
     if expanded:
         check_intervals(files, main, rosters, table)
     inventories.append(counts("merged", "union", panel))
@@ -1036,6 +1084,56 @@ def assemble(files):
             "[Stage 3 raw-BAM diploid validation](context/kazakh_elite_nomads/stage3_pair_summary.tsv) · "
             "[SHI008 × C4255 chr1 audit](context/kazakh_elite_nomads/stage3_shi008_c4255_audit.tsv) · "
             "[Kazakh Elite Nomads clusters](context/kazakh_elite_nomads/clusters.tsv)", ""])
+    if swahili_coast:
+        index = [line.replace("records from all twenty-six panels.", "records from all twenty-seven panels.")
+                     .replace("all twenty-five regional sources", "all twenty-six regional sources")
+                     .replace("twenty-five-source regional mapping", "twenty-six-source regional mapping")
+                     .replace("## Twenty-six-panel lineage searches", "## Twenty-seven-panel lineage searches")
+                     .replace("the twenty-five regional sources", "the twenty-six regional sources")
+                     .replace("twenty-six-source mapping", "twenty-seven-source mapping") for line in index]
+        index.extend(["## Swahili Coast and Post-0 CE East Africa addition", "",
+            "Study 17 (17_east_africa/swahili_coast/) adds 76 unowned post-0 CE Kenyan (62) and "
+            "Tanzanian (14) burials from AADR v66.p1 into [swahili_coast.jsonl](swahili_coast.jsonl) "
+            "(5 reproducible 12 cM within-site links, 21 reviewed family records including 20 archive "
+            "controls and 1 sparse 21-autosome hold on I19393.AG × I24663.AG, and 0 profile overlaps "
+            "with earlier panels), bringing the twenty-seven-panel union to 8,180 distinct historical "
+            "profiles, 7,880 historical starts, 2,379 linked pairs and 4,982 measured intervals. Both "
+            "the full cohort fit and the Mtwapa-balanced sensitivity fit (capping Mtwapa at 8 unrelated "
+            "burials) produce 0 cross-town (>= 10 km) focal triggers, while four unannotated-in-AADR "
+            "within-Mtwapa bridges preserved in distant_leads.tsv join three archive families into an "
+            "8-person Swahili kindred spanning African, South Asian (M30d1), and Persian/Arabian "
+            "(J-P58/J-Y15152/J-Z2331) uniparental lineages.", "",
+            "[Swahili Coast families](context/swahili_coast/pedigrees.jsonl) · "
+            "[Swahili Coast lineages](context/swahili_coast/lineages.jsonl) · "
+            "[Mtwapa sensitivity audit](context/swahili_coast/mtwapa_sensitivity.tsv) · "
+            "[Distant kinship review](context/swahili_coast/distant_leads.tsv) · "
+            "[Swahili Coast clusters](context/swahili_coast/clusters.tsv)", ""])
+    if levant_modern_alt is not None:
+        index.extend(["## Post-0 CE Levant, Arabia, and Nubia modern-entry alternative panel (Study 52)", "",
+            "Study 52 (52_levant_palestinian_mesoscale/) adds a standalone alternative panel "
+            "[alternatives/levant_modern.jsonl](alternatives/levant_modern.jsonl) carrying 10 diploid "
+            "GLIMPSE2-imputed post-0 CE burials owned across medieval_mediterranean (I11094.AG, "
+            "I11095.AG, R3361.SG), roman_anatolia (R12229.SG, R3359.SG, R3473.SG, syr013.SG), "
+            "middle_east (I20703.AG, I20705.AG), and nubia_kulubnarti (I6326.AG) alongside 159 "
+            "deduplicated public HGDP/SGDP modern genomes (after removing two chr22-identical SGDP "
+            "BedouinB technical replicates S_BedouinB-1.DG = HGDP00616.DG and S_BedouinB-2.DG = "
+            "HGDP00650.DG), 60 audited >= 8 cM ancIBD links, and 25 audited >= 8 cM modern entries "
+            "(0 entries on CEU, Sardinian, Mozabite, or Druze; 0 double-overlap entries at >= 12 cM, "
+            "so no main-panel promotion is included in this release). Companion context tables preserve "
+            "official imputation-free hapROH (including 484.67 cM >= 4 cM in 8th-century Tell Qarassa "
+            "Umayyad burial syr013.SG), phased African tracts, GP99 opposing-homozygote and raw "
+            "transversion tract audits (including the Soqotra island coalescence pair I20705.AG × "
+            "I20703.AG and the chr15:39.8-47.1 Mb four-way transitive haplotype clique across "
+            "syr013.SG, R3359.SG, I11095.AG, and HGDP00649.DG), Discovery placements (12/22 seeded "
+            "participants extending across 11 intervals), and dual-carrier same-locus concordance "
+            "(2 non-duplicate BedouinB chromosome-1 loci across 4 participants, matched-reassignment "
+            "null mean 0.099 loci, upper-tail p = 0.0500 across 2,000 draws).", "",
+            "[Levant modern pedigrees](context/levant_modern/pedigrees.jsonl) · "
+            "[Stage 2 ancIBD pair summary](context/levant_modern/stage2_ancibd_pair_summary.tsv) · "
+            "[Stage 2 official hapROH](context/levant_modern/stage2_official_haproh_summary.tsv) · "
+            "[Stage 2 tract audit](context/levant_modern/stage2_tract_audit.tsv) · "
+            "[Discovery concordance](context/levant_modern/concordance_summary.tsv) · "
+            "[Discovery placements](context/levant_modern/placements_summary.tsv)", ""])
     supp_files = supplemental.tables(files)
     if supp_files:
         links = " · ".join(f"[{Path(p).stem}]({p})" for p in supp_files)

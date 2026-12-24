@@ -1,12 +1,13 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The twenty-six panels in this collection cover **8,104 historical people**.
-Researchers reported 4,977 chromosome intervals linking 2,374 pairs.
+The twenty-seven panels in this collection cover **8,180 historical people**.
+Researchers reported 4,982 chromosome intervals linking 2,379 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the twenty-six-panel release](releases/d149e9c352d16064bcd1be39a5c7b49091a1bb405d7d447d692cfa22ad037003/README.md)
+[Browse the twenty-seven-panel release](releases/7a520ab9a9f1c345d311d385ad904527ffd23996985d00abd31d7f679e9ccb1e/README.md)
 for the individual files, counts and sources. The release includes
+Swahili Coast and post-0 CE East Africa (`swahili_coast`, `AADR v66.p1`),
 Carpathian Basin Sarmatians and Polish Wielbark (`2025_Schuetz_Sarmatians` +
 `2026_Golubinski_Maslomecz`), Iron Age Kazakhstan Elite Nomads
 (`2026_Ghalichi_IAEliteNomads`), continental Americas (`2026_Sirak_Colombia` +
@@ -23,7 +24,10 @@ Iberia, medieval Jewish communities (including Norwich burials
 `SB604.SG`/`SB605.SG`/`SB676.SG`, Tàrrega burial `ROQ12` with the
 raw-BAM-validated `ROQ12 × ROQ2` kinship arm, and protocol-matched direct
 Norwich modern entries), the Eastern Mediterranean, Armenia, the Middle East,
-Xinjiang, Dulan and the Mariana Islands (`pacific`), alongside the portable
+Xinjiang, Dulan and the Mariana Islands (`pacific`), alongside a standalone
+post-0 CE Levant/Arabia/Nubia modern-entry alternative panel
+(`alternatives/levant_modern.jsonl`, `10` diploid `GLIMPSE2`-imputed burials
+and `159` deduplicated public HGDP/SGDP modern genomes) and the portable
 supplemental BAM-recovered lineage standard (`context/supplemental/*.tsv`,
 attaching 117 recovered `PRJEB53564` mitochondrial calls across nine regional
 panels and direct BAM `YFull` calls for Norwich males `SB604.SG` `J-ZS4306*`
@@ -53,7 +57,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/d149e9c352d16064bcd1be39a5c7b49091a1bb405d7d447d692cfa22ad037003"
+export COLLECTION="$PWD/releases/7a520ab9a9f1c345d311d385ad904527ffd23996985d00abd31d7f679e9ccb1e"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \
