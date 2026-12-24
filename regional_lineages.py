@@ -25,6 +25,8 @@ NUBIA_KULUBNARTI_NETWORKS = (*MAGHREB_CANARIES_NETWORKS, "nubia_kulubnarti")
 STEPPE_ALTAI_NETWORKS = (*NUBIA_KULUBNARTI_NETWORKS, "steppe_altai")
 OCEANIA_ISEA_NETWORKS = (*STEPPE_ALTAI_NETWORKS, "oceania_isea")
 AMERICAS_NETWORKS = (*OCEANIA_ISEA_NETWORKS, "americas")
+SARMATIAN_WIELBARK_NETWORKS = (*AMERICAS_NETWORKS, "sarmatian_wielbark")
+KAZAKH_ELITE_NOMADS_NETWORKS = (*SARMATIAN_WIELBARK_NETWORKS, "kazakh_elite_nomads")
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -44,6 +46,21 @@ FELDMAN_ZIP_SHA256 = "8b89ffa71d7b88aab146cc92bc2dfd29cca9158d05fbb3422d069e28e1
 SIRAK_ZIP_FILE = "colombia.zip"
 SIRAK_ZIP_ACCESSION = "Poseidon 2026_Sirak_Colombia 1.0.0 PRJEB110479"
 SIRAK_ZIP_SHA256 = "36cced09edc37a0a2d4342fcdecc0b389db5d31066ce19e5206079a366078e98"
+SCHUETZ_ZIP_FILE = "schuetz_sarmatians.zip"
+SCHUETZ_ZIP_ACCESSION = "Poseidon minotaur-archive 2025_Schuetz_Sarmatians 0.2.7 doi:10.1016/j.cell.2025.05.009"
+SCHUETZ_ZIP_SHA256 = "7e06084e5c2f8902c8f564cb13bf38ccd9a5883be5fa0f1ab00ec5a1f8f7c881"
+SCHUETZ_MMC2_FILE = "schuetz_mmc2.xlsx"
+SCHUETZ_MMC2_ACCESSION = "Schuetz et al. Cell 2025 doi:10.1016/j.cell.2025.05.009 mmc2 Tables S1a-f"
+SCHUETZ_MMC2_SHA256 = "ebdf7b8cad577f73b6b32a042767c2f205d2d4cbd322dbf93cb8c7ff1412a62a"
+SCHUETZ_MMC7_FILE = "schuetz_mmc7.xlsx"
+SCHUETZ_MMC7_ACCESSION = "Schuetz et al. Cell 2025 doi:10.1016/j.cell.2025.05.009 mmc7 Tables S6a-c"
+SCHUETZ_MMC7_SHA256 = "3bdd0fa23481ff7a23437148019a456f16c212dca35b81a2810796ae5506cbcc"
+GOLUBINSKI_ZIP_FILE = "golubinski_maslomecz.zip"
+GOLUBINSKI_ZIP_ACCESSION = "Poseidon community-archive 2026_Golubinski_Maslomecz 1.0.2 doi:10.1186/s13059-026-03969-4"
+GOLUBINSKI_ZIP_SHA256 = "1abd20c8a7fb5f1894f8030f3ecc4326ae8c694f2dad193780f8d4e8b2e01f76"
+GHALICHI_ZIP_FILE = "ghalichi_nomads.zip"
+GHALICHI_ZIP_ACCESSION = "Poseidon community-archive 2026_Ghalichi_IAEliteNomads 1.0.1 doi:10.1126/sciadv.aef0108"
+GHALICHI_ZIP_SHA256 = "a49443b449c26e043d12df169383e3a484473f2133ffdbdddb545041b40b4add"
 OCEANIA_AMERICAS_SHA256 = "c47daa0764fb3c6118ca5243fc0d2dc5bc4cda0674858fa17db6c2d05bd1e469"
 STEPPE_ALTAI_SHA256 = "0f873bc281019e709e780dbe6b660a898f843f6f2623a81ec587f1a8b631d057"
 MEDIEVAL_NW_SHA256 = "e5007611b0afe1192785ca88bbb991774b4f51593e9f84b033eabc38cb82feff"
@@ -69,6 +86,10 @@ AADR_V66P1_LIBRARY_Y_MANUAL = frozenset({
 
 def active_networks(container):
     if hasattr(container, "__truediv__"):
+        if (container / "kazakh_elite_nomads.jsonl").exists():
+            return KAZAKH_ELITE_NOMADS_NETWORKS
+        if (container / "sarmatian_wielbark.jsonl").exists():
+            return SARMATIAN_WIELBARK_NETWORKS
         if (container / "americas.jsonl").exists():
             return AMERICAS_NETWORKS
         if (container / "oceania_isea.jsonl").exists():
@@ -104,6 +125,10 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for k in ("kazakh_elite_nomads", "kazakh_elite_nomads.jsonl", "context/kazakh_elite_nomads/lineages.jsonl")):
+        return KAZAKH_ELITE_NOMADS_NETWORKS
+    if any(k in container for k in ("sarmatian_wielbark", "sarmatian_wielbark.jsonl", "context/sarmatian_wielbark/lineages.jsonl")):
+        return SARMATIAN_WIELBARK_NETWORKS
     if any(k in container for k in ("americas", "americas.jsonl", "context/americas/lineages.jsonl")):
         return AMERICAS_NETWORKS
     if any(k in container for k in ("oceania_isea", "oceania_isea.jsonl", "context/oceania_isea/lineages.jsonl")):
@@ -344,10 +369,45 @@ SIRAK_SOURCE = ExternalSource(
     valid_assessments=("S1 yes",),
     female_y_codes=frozenset({"n/a (female)", ".."}),
 )
+SCHUETZ_SOURCE = ExternalSource(
+    dataset="SchutzCell2025",
+    label="Schütz",
+    source=SCHUETZ_ZIP_ACCESSION,
+    source_sha256=SCHUETZ_ZIP_SHA256,
+    required_inputs=(
+        (SCHUETZ_ZIP_FILE, SCHUETZ_ZIP_ACCESSION, SCHUETZ_ZIP_SHA256),
+        (SCHUETZ_MMC2_FILE, SCHUETZ_MMC2_ACCESSION, SCHUETZ_MMC2_SHA256),
+        (SCHUETZ_MMC7_FILE, SCHUETZ_MMC7_ACCESSION, SCHUETZ_MMC7_SHA256),
+    ),
+    valid_assessments=("Pass",),
+    y_resolution="published Yleaf ISOGG label",
+    female_y_codes=DEFAULT_FEMALE_Y_MISSING,
+)
+GOLUBINSKI_SOURCE = ExternalSource(
+    dataset="GolubinskiGenomeBiol2026",
+    label="Golubiński",
+    source=GOLUBINSKI_ZIP_ACCESSION,
+    source_sha256=GOLUBINSKI_ZIP_SHA256,
+    required_inputs=((GOLUBINSKI_ZIP_FILE, GOLUBINSKI_ZIP_ACCESSION, GOLUBINSKI_ZIP_SHA256),),
+    valid_assessments=("Pass",),
+    female_y_codes=DEFAULT_FEMALE_Y_MISSING,
+)
+GHALICHI_SOURCE = ExternalSource(
+    dataset="GhalichiSciAdv2026",
+    label="Ghalichi",
+    source=GHALICHI_ZIP_ACCESSION,
+    source_sha256=GHALICHI_ZIP_SHA256,
+    required_inputs=((GHALICHI_ZIP_FILE, GHALICHI_ZIP_ACCESSION, GHALICHI_ZIP_SHA256),),
+    valid_assessments=("Pass",),
+    female_y_codes=DEFAULT_FEMALE_Y_MISSING,
+    missing_codes=DEFAULT_MISSING_LINEAGES | {"low.cov"},
+)
 PANEL_EXTERNAL_SOURCES = {
     "roman_iberia": (CARRION_SOURCE,),
     "oceania_isea": (FELDMAN_SOURCE,),
     "americas": (SIRAK_SOURCE,),
+    "sarmatian_wielbark": (SCHUETZ_SOURCE, GOLUBINSKI_SOURCE),
+    "kazakh_elite_nomads": (GHALICHI_SOURCE,),
 }
 
 
@@ -405,7 +465,7 @@ def build(files, main, rosters, merged, table, tsv):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets in (OCEANIA_ISEA_NETWORKS, AMERICAS_NETWORKS):
+    if nets in (OCEANIA_ISEA_NETWORKS, AMERICAS_NETWORKS, SARMATIAN_WIELBARK_NETWORKS, KAZAKH_ELITE_NOMADS_NETWORKS):
         pin = OCEANIA_AMERICAS_SHA256
     elif nets == STEPPE_ALTAI_NETWORKS:
         pin = STEPPE_ALTAI_SHA256

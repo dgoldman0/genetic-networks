@@ -1,14 +1,16 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The twenty-four panels in this collection cover **7,869 historical people**.
-Researchers reported 4,969 chromosome intervals linking 2,366 pairs.
+The twenty-six panels in this collection cover **8,104 historical people**.
+Researchers reported 4,977 chromosome intervals linking 2,374 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the twenty-four-panel release](releases/d677899aeffd7e57a05ae9912dbf13b41a747791e225982a9c20bbf8ea033fdf/README.md)
+[Browse the twenty-six-panel release](releases/2fa6aa3bc88d68ed3d8f78e5aea589dd3af0fe35351a0dc4332681c3cabb61bf/README.md)
 for the individual files, counts and sources. The release includes
-continental Americas (`2026_Sirak_Colombia` + `AADR v66.p1`), Remote
-Oceania/Micronesia/PNG/Island Southeast Asia (`2026_Feldman_Oceania` +
+Carpathian Basin Sarmatians and Polish Wielbark (`2025_Schuetz_Sarmatians` +
+`2026_Golubinski_Maslomecz`), Iron Age Kazakhstan Elite Nomads
+(`2026_Ghalichi_IAEliteNomads`), continental Americas (`2026_Sirak_Colombia` +
+`AADR v66.p1`), Remote Oceania/Micronesia/PNG/Island Southeast Asia (`2026_Feldman_Oceania` +
 `AADR v66.p1`), Iron Age and Early Migration Eurasian Steppe/Altai/Tian Shan,
 Medieval Christian Nubia (Kulubnarti), Maghreb and pre-Hispanic Canary Islands
 Amazigh, Medieval and Early Modern Northwestern Europe, High and Late Medieval
@@ -51,7 +53,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/d677899aeffd7e57a05ae9912dbf13b41a747791e225982a9c20bbf8ea033fdf"
+export COLLECTION="$PWD/releases/2fa6aa3bc88d68ed3d8f78e5aea589dd3af0fe35351a0dc4332681c3cabb61bf"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

@@ -16,7 +16,7 @@ import regional_lineages as lineages
 import combined_lineages as combined
 import supplemental_lineages as supplemental
 from schema_v1 import Panel, decode, encode, number, require
-from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, AMERICAS, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, MAGHREB_CANARIES, MEDIEVAL_MED, MEDIEVAL_NW, NUBIA_KULUBNARTI, OCEANIA_ISEA, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SILK_ROAD,
+from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, AMERICAS, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, KAZAKH_ELITE_NOMADS, MAGHREB_CANARIES, MEDIEVAL_MED, MEDIEVAL_NW, NUBIA_KULUBNARTI, OCEANIA_ISEA, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SARMATIAN_WIELBARK, SILK_ROAD,
                               STEPPE, STEPPE_ALTAI, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
@@ -301,7 +301,7 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai", "oceania_isea", "americas"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai", "oceania_isea", "americas", "sarmatian_wielbark", "kazakh_elite_nomads"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -392,6 +392,12 @@ def assemble(files):
     americas = bool(set(AMERICAS) & main.keys())
     if americas:
         require(set(AMERICAS) <= main.keys() and oceania_isea, "Incomplete Americas panel set")
+    sarmatian_wielbark = bool(set(SARMATIAN_WIELBARK) & main.keys())
+    if sarmatian_wielbark:
+        require(set(SARMATIAN_WIELBARK) <= main.keys() and americas, "Incomplete Sarmatian/Wielbark panel set")
+    kazakh_elite_nomads = bool(set(KAZAKH_ELITE_NOMADS) & main.keys())
+    if kazakh_elite_nomads:
+        require(set(KAZAKH_ELITE_NOMADS) <= main.keys() and sarmatian_wielbark, "Incomplete Kazakh Elite Nomads panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -982,6 +988,54 @@ def assemble(files):
             "[Americas families](context/americas/pedigrees.jsonl) · "
             "[Americas lineages](context/americas/lineages.jsonl) · "
             "[Americas clusters](context/americas/clusters.tsv)", ""])
+    if sarmatian_wielbark:
+        index = [line.replace("records from all twenty-four panels.", "records from all twenty-five panels.")
+                     .replace("all twenty-three regional sources", "all twenty-four regional sources")
+                     .replace("twenty-three-source regional mapping", "twenty-four-source regional mapping")
+                     .replace("## Twenty-four-panel lineage searches", "## Twenty-five-panel lineage searches")
+                     .replace("the twenty-three regional sources", "the twenty-four regional sources")
+                     .replace("twenty-four-source mapping", "twenty-five-source mapping") for line in index]
+        index.extend(["## Carpathian Basin Sarmatians and Polish Wielbark addition", "",
+            "Study 51 (51_poseidon_steppe_danube/sarmatian_wielbark/) packages 192 unowned Poseidon "
+            "profiles from 2025_Schuetz_Sarmatians (155 Hungary/Romania burials; excluding MDH-342_MNT, "
+            "a cross-archive duplicate of CGG_2_021898.SG owned by iron_age_nw_europe) and "
+            "2026_Golubinski_Maslomecz (37 Polish Wielbark burials, including PL085 whose duplicate "
+            "PCA0113.SG is unowned in the union) into [sarmatian_wielbark.jsonl](sarmatian_wielbark.jsonl) "
+            "(7 reproducible 12 cM links, 70 reviewed family records including 69 published controls and "
+            "1 Stage-2 validated cross-cemetery lead AND-145_MNT × MIJ-4_MNT, 0 focal identity holds, and "
+            "0 profile overlaps with earlier panels). Stage 3 raw-BAM diploid validation also resolves the "
+            "unannotated 4th-degree cross-panel patrilineal seam bridge KDS-138_MNT (sarmatian_wielbark) × "
+            "CGG_2_021922.SG (iron_age_nw_europe) at 275.1 cM >=4 cM / 213.8 cM >=12 cM (max 70.8 cM).", "",
+            "[Sarmatian/Wielbark families](context/sarmatian_wielbark/pedigrees.jsonl) · "
+            "[Sarmatian/Wielbark lineages](context/sarmatian_wielbark/lineages.jsonl) · "
+            "[Cross-panel seam bridges](context/sarmatian_wielbark/seam_bridges.tsv) · "
+            "[Stage 3 raw-BAM diploid validation](context/sarmatian_wielbark/stage3_pair_summary.tsv) · "
+            "[Sarmatian/Wielbark clusters](context/sarmatian_wielbark/clusters.tsv)", ""])
+    if kazakh_elite_nomads:
+        index = [line.replace("records from all twenty-five panels.", "records from all twenty-six panels.")
+                     .replace("all twenty-four regional sources", "all twenty-five regional sources")
+                     .replace("twenty-four-source regional mapping", "twenty-five-source regional mapping")
+                     .replace("## Twenty-five-panel lineage searches", "## Twenty-six-panel lineage searches")
+                     .replace("the twenty-four regional sources", "the twenty-five regional sources")
+                     .replace("twenty-five-source mapping", "twenty-six-source mapping") for line in index]
+        index.extend(["## Iron Age Kazakhstan Elite Nomads addition", "",
+            "Study 51 (51_poseidon_steppe_danube/kazakh_elite_nomads/) packages 43 unowned Poseidon "
+            "profiles from 2026_Ghalichi_IAEliteNomads (excluding BIR003 = I3867.SG and BIR007 = DA17.SG, "
+            "both already owned by iron_age_kazakhstan) into [kazakh_elite_nomads.jsonl](kazakh_elite_nomads.jsonl) "
+            "(1 reproducible 12 cM link ESZ011 × ESZ012, 5 reviewed family records including 1 control and "
+            "4 Stage-2/Stage-3 validated leads BKB002 × BKB003, BIR004 × BIR005, BIR004 × BIR006, and "
+            "BRE016 × BRE027 while excluding structure-confounded .janno false-2nd pair BIR002 × SHI002, "
+            "0 focal identity holds, and 0 profile overlaps with earlier panels), bringing the twenty-six-panel "
+            "union to 8,104 distinct historical profiles, 7,804 historical starts, 2,374 linked pairs and "
+            "4,977 measured intervals. Companion tables preserve 15 cross-panel seam bridges (including "
+            "Stage-3 diploid Berel Pazyryk BRE027 × I0562.AG [308.0 cM >=4 cM], Berel × Karaganda/Shilikty "
+            "distant bridges, and the localized chr1 SHI008 × C4255.AG.SG cross-border haplotype audit).", "",
+            "[Kazakh Elite Nomads families](context/kazakh_elite_nomads/pedigrees.jsonl) · "
+            "[Kazakh Elite Nomads lineages](context/kazakh_elite_nomads/lineages.jsonl) · "
+            "[Cross-panel seam bridges](context/kazakh_elite_nomads/seam_bridges.tsv) · "
+            "[Stage 3 raw-BAM diploid validation](context/kazakh_elite_nomads/stage3_pair_summary.tsv) · "
+            "[SHI008 × C4255 chr1 audit](context/kazakh_elite_nomads/stage3_shi008_c4255_audit.tsv) · "
+            "[Kazakh Elite Nomads clusters](context/kazakh_elite_nomads/clusters.tsv)", ""])
     supp_files = supplemental.tables(files)
     if supp_files:
         links = " · ".join(f"[{Path(p).stem}]({p})" for p in supp_files)

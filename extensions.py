@@ -28,12 +28,15 @@ MEDIEVAL_EUROPE_TREES_PIN = "dc350ee31547a1d970b93a0eed1030c2b56d6a32ffb36ac05bb
 STEPPE_ALTAI_TREES_PIN = "b1a94439fa048a2915456839caec728fc2e36146dd78e6ef28fd0c1b770e5028"
 NORWICH_SB676_TREES_PIN = "f4dde9478f43be45f700dc915e719e478b9c08034961af78a78702f2a2ac6f97"
 OCEANIA_AMERICAS_TREES_PIN = "a8ede178242238927f8bc8719f035ec2612c0cb354bc32da3d8f19d1d24705a1"
+POSEIDON_STEPPE_DANUBE_TREES_PIN = "f70f44878771f3d22575f5a72eedfcab5b6890f608485acea2ccd2d722effce4"
 
 
 def extend(files, main, table, tsv):
     med = main["mediterranean"][2]
     _, records, arm = main["lake_sevan"]
-    if "americas" in main or "oceania_isea" in main:
+    if "sarmatian_wielbark" in main or "kazakh_elite_nomads" in main:
+        pins = dict(PINS, **{TREES: POSEIDON_STEPPE_DANUBE_TREES_PIN})
+    elif "americas" in main or "oceania_isea" in main:
         pins = dict(PINS, **{TREES: OCEANIA_AMERICAS_TREES_PIN})
     elif "steppe_altai" in main and "context/supplemental/prjeb55223_norwich_y.tsv" in files:
         pins = dict(PINS, **{TREES: NORWICH_SB676_TREES_PIN})
