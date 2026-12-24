@@ -1,15 +1,17 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The twenty-two panels in this collection cover **6,464 historical people**.
-Researchers reported 4,755 chromosome intervals linking 2,152 pairs.
+The twenty-four panels in this collection cover **7,869 historical people**.
+Researchers reported 4,969 chromosome intervals linking 2,366 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the twenty-two-panel release](releases/95803805d819495fb9b2b20cf2f14bcf6b26a6fd69c2927fcb917a8bf6d028f1/README.md)
+[Browse the twenty-four-panel release](releases/d677899aeffd7e57a05ae9912dbf13b41a747791e225982a9c20bbf8ea033fdf/README.md)
 for the individual files, counts and sources. The release includes
-Iron Age and Early Migration Eurasian Steppe/Altai/Tian Shan, Medieval
-Christian Nubia (Kulubnarti), Maghreb and pre-Hispanic Canary Islands Amazigh,
-Medieval and Early Modern Northwestern Europe, High and Late Medieval
+continental Americas (`2026_Sirak_Colombia` + `AADR v66.p1`), Remote
+Oceania/Micronesia/PNG/Island Southeast Asia (`2026_Feldman_Oceania` +
+`AADR v66.p1`), Iron Age and Early Migration Eurasian Steppe/Altai/Tian Shan,
+Medieval Christian Nubia (Kulubnarti), Maghreb and pre-Hispanic Canary Islands
+Amazigh, Medieval and Early Modern Northwestern Europe, High and Late Medieval
 Mediterranean, Iron Age and Roman-era Northwestern/Central Europe, Bronze Age
 Aegean/Anatolia/Eastern Mediterranean, Early Medieval Carpathian
 Basin/Danube/Volga-Ural migration horizons, Phoenician/Punic/Greek/Etruscan
@@ -19,11 +21,11 @@ Iberia, medieval Jewish communities (including Norwich burials
 `SB604.SG`/`SB605.SG`/`SB676.SG`, Tàrrega burial `ROQ12` with the
 raw-BAM-validated `ROQ12 × ROQ2` kinship arm, and protocol-matched direct
 Norwich modern entries), the Eastern Mediterranean, Armenia, the Middle East,
-Xinjiang, Dulan and the Pacific, alongside the portable supplemental
-BAM-recovered lineage standard (`context/supplemental/*.tsv`, attaching 117
-recovered `PRJEB53564` mitochondrial calls across nine regional panels and
-direct BAM `YFull` calls for Norwich males `SB604.SG` `J-ZS4306*` and
-`SB676.SG` `E-FGC56002*`).
+Xinjiang, Dulan and the Mariana Islands (`pacific`), alongside the portable
+supplemental BAM-recovered lineage standard (`context/supplemental/*.tsv`,
+attaching 117 recovered `PRJEB53564` mitochondrial calls across nine regional
+panels and direct BAM `YFull` calls for Norwich males `SB604.SG` `J-ZS4306*`
+and `SB676.SG` `E-FGC56002*`).
 
 ## Choose a starting point
 
@@ -49,7 +51,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/95803805d819495fb9b2b20cf2f14bcf6b26a6fd69c2927fcb917a8bf6d028f1"
+export COLLECTION="$PWD/releases/d677899aeffd7e57a05ae9912dbf13b41a747791e225982a9c20bbf8ea033fdf"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

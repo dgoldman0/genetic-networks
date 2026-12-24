@@ -22,6 +22,8 @@ MEDIEVAL_NW_NETWORKS = (*MEDIEVAL_MED_NETWORKS, "medieval_nw_europe")
 MAGHREB_CANARIES_NETWORKS = (*MEDIEVAL_NW_NETWORKS, "maghreb_canaries")
 NUBIA_KULUBNARTI_NETWORKS = (*MAGHREB_CANARIES_NETWORKS, "nubia_kulubnarti")
 STEPPE_ALTAI_NETWORKS = (*NUBIA_KULUBNARTI_NETWORKS, "steppe_altai")
+OCEANIA_ISEA_NETWORKS = (*STEPPE_ALTAI_NETWORKS, "oceania_isea")
+AMERICAS_NETWORKS = (*OCEANIA_ISEA_NETWORKS, "americas")
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -32,6 +34,16 @@ SHA256 = "4a8e15d0b8d5a8bd6c929ccab7ff83a17091dc91b5e0d8015d9896dd9a5f7f7a"
 CARRION_FILE = "mmc3.xlsx"
 CARRION_ACCESSION = "Carrión et al. Cell 2026 doi:10.1016/j.cell.2026.09.052"
 CARRION_SHA256 = "b5e72b0450c1369665f8e90a4dcc806e32e27d2c2820fa0161d735e24f723511"
+FELDMAN_XLSX_FILE = "FeldmanS1.xlsx"
+FELDMAN_XLSX_ACCESSION = "Feldman et al. doi:10.1016/j.cell.2026.07.044 mmc4 Tables S1A and S1Q"
+FELDMAN_XLSX_SHA256 = "60cfddd317b61bc723622183c281a4e01cd9bf1c9f2bf0aff685342038626dae"
+FELDMAN_ZIP_FILE = "feldman.zip"
+FELDMAN_ZIP_ACCESSION = "Poseidon community archive 2026_Feldman_Oceania 1.0.0 PRJEB102472"
+FELDMAN_ZIP_SHA256 = "8b89ffa71d7b88aab146cc92bc2dfd29cca9158d05fbb3422d069e28e1768110"
+SIRAK_ZIP_FILE = "colombia.zip"
+SIRAK_ZIP_ACCESSION = "Poseidon 2026_Sirak_Colombia 1.0.0 PRJEB110479"
+SIRAK_ZIP_SHA256 = "36cced09edc37a0a2d4342fcdecc0b389db5d31066ce19e5206079a366078e98"
+OCEANIA_AMERICAS_SHA256 = "c47daa0764fb3c6118ca5243fc0d2dc5bc4cda0674858fa17db6c2d05bd1e469"
 STEPPE_ALTAI_SHA256 = "0f873bc281019e709e780dbe6b660a898f843f6f2623a81ec587f1a8b631d057"
 MEDIEVAL_NW_SHA256 = "e5007611b0afe1192785ca88bbb991774b4f51593e9f84b033eabc38cb82feff"
 IRON_AGE_NW_SHA256 = "fdfe12b043072aaba3ab63752f9664f0a5c1397bcc3adea5236b16cc07082536"
@@ -56,6 +68,10 @@ AADR_V66P1_LIBRARY_Y_MANUAL = frozenset({
 
 def active_networks(container):
     if hasattr(container, "__truediv__"):
+        if (container / "americas.jsonl").exists():
+            return AMERICAS_NETWORKS
+        if (container / "oceania_isea.jsonl").exists():
+            return OCEANIA_ISEA_NETWORKS
         if (container / "steppe_altai.jsonl").exists():
             return STEPPE_ALTAI_NETWORKS
         if (container / "nubia_kulubnarti.jsonl").exists():
@@ -87,6 +103,10 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for k in ("americas", "americas.jsonl", "context/americas/lineages.jsonl")):
+        return AMERICAS_NETWORKS
+    if any(k in container for k in ("oceania_isea", "oceania_isea.jsonl", "context/oceania_isea/lineages.jsonl")):
+        return OCEANIA_ISEA_NETWORKS
     if any(k in container for k in ("steppe_altai", "steppe_altai.jsonl", "context/steppe_altai/lineages.jsonl")):
         return STEPPE_ALTAI_NETWORKS
     if any(k in container for k in ("nubia_kulubnarti", "nubia_kulubnarti.jsonl", "context/nubia_kulubnarti/lineages.jsonl")):
@@ -217,13 +237,66 @@ def carrion_observations(person, row):
                    support="reported" if branch else "uncertain", flags=flags)
 
 
-def validate(name, roster, members, archive, records, carrion_people=()):
+def feldman_observations(person, row):
+    """Preserve Feldman et al. Cell 2026 (2026_Feldman_Oceania) lineage calls conservatively."""
+    require(row["sex"] in ("M", "F", "U") and row["assessment"] == "S1A included",
+            "Review Feldman status for " + person)
+    require(row["sex"] != "F" or row["y"] in ("n/a", "n/a (female)", ".."), "Review Feldman Y record " + person)
+    for system in ("mt", "Y"):
+        if system == "Y" and row["sex"] != "M":
+            continue
+        value = row[system.lower()].strip()
+        multi_y = system == "Y" and ";" in value
+        branch = None if (multi_y or value in ("..", "n/a", "n/a (female)", "n/a (<2x)")) else value
+        require(branch is None or (branch.isprintable() and branch[:1].isupper()),
+                "Unknown Feldman lineage code for " + person + ": " + value)
+        flags = []
+        if row["warnings"] not in ("", ".."):
+            flags.append(row["warnings"])
+        if multi_y:
+            flags.append(f"Multi-branch pathPhynder Y edge: {value}")
+        yield dict(kind="observation", person=person, system=system, assay=row["assay"],
+                   source=FELDMAN_ZIP_ACCESSION, source_sha256=FELDMAN_ZIP_SHA256,
+                   id=f"{person}/{system}", method="archive", branch=branch,
+                   resolution="published pathPhynder Y label" if system == "Y" else "published mtDNA label",
+                   tree=None, version=None,
+                   support="reported" if branch else "uncertain", flags=flags)
+
+
+def sirak_observations(person, row):
+    """Preserve Sirak et al. Cell 2026 (2026_Sirak_Colombia) lineage calls conservatively."""
+    require(row["sex"] in ("M", "F", "U") and row["assessment"] == "S1 yes",
+            "Review Sirak status for " + person)
+    require(row["sex"] != "F" or row["y"] in ("n/a (female)", ".."), "Review Sirak Y record " + person)
+    for system in ("mt", "Y"):
+        if system == "Y" and row["sex"] != "M":
+            continue
+        value = row[system.lower()].strip()
+        provisional = value.startswith("possibly ") or "likely" in value.lower()
+        branch = None if (provisional or value in ("..", "n/a", "n/a (<2x)", "n/a (sex unknown)")) else value
+        require(branch is None or (branch.isprintable() and branch[:1].isupper()),
+                "Unknown Sirak lineage code for " + person + ": " + value)
+        flags = []
+        if row["warnings"] not in ("", ".."):
+            flags.append(row["warnings"])
+        if provisional:
+            flags.append(f"Provisional {system} assignment: {value}")
+        yield dict(kind="observation", person=person, system=system, assay=row["assay"],
+                   source=SIRAK_ZIP_ACCESSION, source_sha256=SIRAK_ZIP_SHA256,
+                   id=f"{person}/{system}", method="archive", branch=branch,
+                   resolution="published Y label" if system == "Y" else "published mtDNA label",
+                   tree=None, version=None,
+                   support="reported" if branch else "uncertain", flags=flags)
+
+
+def validate(name, roster, members, archive, records, non_aadr_people=()):
     births = {r["person"]: r["sex"] for r in records if r["kind"] == "birth"}
     require(births.keys() == members.keys(), name + " lineage birth records")
     for person, profile in members.items():
         source = roster[person]
-        if person in carrion_people:
-            require(births[person] == SEX_MAP.get(source["sex"], source["sex"]), "Carrión sex mismatch " + person)
+        if person in non_aadr_people:
+            require(births[person] == SEX_MAP.get(source["sex"], source["sex"]),
+                    "Non-AADR sex mismatch " + person)
             continue
         row = archive[person]
         fields = {"master_id": "master_id", "sex": "sex", "assessment": "assessment"}
@@ -255,7 +328,9 @@ def build(files, main, rosters, merged, table, tsv):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets == STEPPE_ALTAI_NETWORKS:
+    if nets in (OCEANIA_ISEA_NETWORKS, AMERICAS_NETWORKS):
+        pin = OCEANIA_AMERICAS_SHA256
+    elif nets == STEPPE_ALTAI_NETWORKS:
         pin = STEPPE_ALTAI_SHA256
     elif nets == MEDIEVAL_NW_NETWORKS:
         pin = MEDIEVAL_NW_SHA256
@@ -297,22 +372,40 @@ def build(files, main, rosters, merged, table, tsv):
         if name == "roman_iberia":
             crefs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == CARRION_FILE]
             require(crefs == [(CARRION_ACCESSION, CARRION_SHA256)], name + " Carrión provenance")
+        elif name == "oceania_isea":
+            fxrefs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == FELDMAN_XLSX_FILE]
+            fzrefs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == FELDMAN_ZIP_FILE]
+            require(fxrefs == [(FELDMAN_XLSX_ACCESSION, FELDMAN_XLSX_SHA256)]
+                    and fzrefs == [(FELDMAN_ZIP_ACCESSION, FELDMAN_ZIP_SHA256)],
+                    name + " Feldman provenance")
+        elif name == "americas":
+            srefs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == SIRAK_ZIP_FILE]
+            require(srefs == [(SIRAK_ZIP_ACCESSION, SIRAK_ZIP_SHA256)], name + " Sirak provenance")
         panel = main[name][2]
         people = panel.people
-        carrion_people = ({w for w in people if rosters[name][w]["source_dataset"] == "CarrionCell2026"}
-                          if name == "roman_iberia" else set())
-        aadr_people = people.keys() - carrion_people
+        if name == "roman_iberia":
+            non_aadr = {w for w in people if rosters[name][w]["source_dataset"] == "CarrionCell2026"}
+            non_aadr_fn = carrion_observations
+        elif name == "oceania_isea":
+            non_aadr = {w for w in people if rosters[name][w]["source_dataset"] == "FeldmanCell2026"}
+            non_aadr_fn = feldman_observations
+        elif name == "americas":
+            non_aadr = {w for w in people if rosters[name][w]["source_dataset"] == "SirakCell2026"}
+            non_aadr_fn = sirak_observations
+        else:
+            non_aadr, non_aadr_fn = set(), None
+        aadr_people = people.keys() - non_aadr
         require(not panel.reserved and seen.isdisjoint(people) and aadr_people <= archive.keys()
-                and carrion_people.isdisjoint(archive.keys()),
+                and non_aadr.isdisjoint(archive.keys()),
                 "Review regional lineage membership " + name)
         seen.update(people)
         seen_aadr.update(aadr_people)
         records = [decode(line) for line in files[f"context/{name}/pedigrees.jsonl"].decode().splitlines()]
-        validate(name, rosters[name], people, archive, records, carrion_people)
+        validate(name, rosters[name], people, archive, records, non_aadr)
         births = {r["person"]: r["sex"] for r in records if r["kind"] == "birth"}
         calls = [
             r for who in sorted(people)
-            for r in (carrion_observations(who, rosters[name][who]) if who in carrion_people
+            for r in (non_aadr_fn(who, rosters[name][who]) if who in non_aadr
                       else observations(who, archive[who]))
         ]
         for obs in supp_by_panel.get(name, ()):

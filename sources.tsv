@@ -21,6 +21,8 @@ medieval_nw_europe	main	adna-cross-site-kinship	45_medieval_nw_europe/outputs/pa
 maghreb_canaries	main	adna-cross-site-kinship	47_north_africa/maghreb_canaries/outputs/panel.jsonl	maghreb_canaries.jsonl
 nubia_kulubnarti	main	adna-cross-site-kinship	47_north_africa/nubia_kulubnarti/outputs/panel.jsonl	nubia_kulubnarti.jsonl
 steppe_altai	main	adna-cross-site-kinship	48_steppe_altai/outputs/panel.jsonl	steppe_altai.jsonl
+oceania_isea	main	adna-cross-site-kinship	50_oceania_americas_panels/oceania_isea/outputs/panel.jsonl	oceania_isea.jsonl
+americas	main	adna-cross-site-kinship	50_oceania_americas_panels/americas/outputs/panel.jsonl	americas.jsonl
 mediterranean-original	archive	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/panel.jsonl	archive/mediterranean-original.jsonl
 jewish-exploratory	alternative	jewish-genetics	network_registry/norwich_release/outputs/panels/exploratory.jsonl	alternatives/jewish-exploratory.jsonl
 jewish-erfurt-tarrega	archive	genetic-network-discovery	applications/jewish/update/outputs/panel.jsonl	archive/jewish-erfurt-tarrega.jsonl
@@ -91,7 +93,7 @@ mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/ir
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/publication.tsv	context/mediterranean/publication.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/mt_sites.tsv	context/mediterranean/mt_sites.tsv
 mediterranean	context	adna-cross-site-kinship	04_eastern_mediterranean/levant/iron_age/outputs/summary.tsv	context/mediterranean/iron_summary.tsv
-merged	context	jewish-genetics	network_registry/norwich_release/outputs/trees.tsv	context/merged/trees.tsv
+merged	context	adna-cross-site-kinship	50_oceania_americas_panels/outputs/trees.tsv	context/merged/trees.tsv
 merged	context	adna-cross-site-kinship	43_late_antique_frontier_mtdna/outputs/supplemental_lineages.tsv	context/supplemental/prjeb53564_mt.tsv
 merged	context	jewish-genetics	network_registry/norwich_release/outputs/lineages/supplemental_lineages.tsv	context/supplemental/prjeb55223_norwich_y.tsv
 merged	context	adna-cross-site-kinship	27_registry_update/handoff/inputs.tsv	context/merged/review_inputs.tsv
@@ -273,3 +275,19 @@ steppe_altai	context	adna-cross-site-kinship	48_steppe_altai/outputs/stage3_qc_a
 steppe_altai	context	adna-cross-site-kinship	48_steppe_altai/outputs/stage3_tract_audit.tsv	context/steppe_altai/stage3_tract_audit.tsv
 steppe_altai	context	adna-cross-site-kinship	48_steppe_altai/outputs/stage3_provenance.tsv	context/steppe_altai/stage3_provenance.tsv
 steppe_altai	context	adna-cross-site-kinship	48_steppe_altai/outputs/evidence.jsonl	context/steppe_altai/pedigrees.jsonl
+oceania_isea	context	adna-cross-site-kinship	50_oceania_americas_panels/oceania_isea/outputs/people.tsv	context/oceania_isea/people.tsv
+oceania_isea	context	adna-cross-site-kinship	50_oceania_americas_panels/oceania_isea/outputs/inputs.tsv	context/oceania_isea/inputs.tsv
+oceania_isea	context	adna-cross-site-kinship	50_oceania_americas_panels/oceania_isea/outputs/relationships.tsv	context/oceania_isea/relationships.tsv
+oceania_isea	context	adna-cross-site-kinship	50_oceania_americas_panels/oceania_isea/outputs/identity.tsv	context/oceania_isea/identity.tsv
+oceania_isea	context	adna-cross-site-kinship	50_oceania_americas_panels/oceania_isea/outputs/main_leads.tsv	context/oceania_isea/main_leads.tsv
+oceania_isea	context	adna-cross-site-kinship	50_oceania_americas_panels/oceania_isea/outputs/main_windows.tsv	context/oceania_isea/main_windows.tsv
+oceania_isea	context	adna-cross-site-kinship	50_oceania_americas_panels/oceania_isea/outputs/clusters.tsv	context/oceania_isea/clusters.tsv
+oceania_isea	context	adna-cross-site-kinship	50_oceania_americas_panels/oceania_isea/outputs/evidence.jsonl	context/oceania_isea/pedigrees.jsonl
+americas	context	adna-cross-site-kinship	50_oceania_americas_panels/americas/outputs/people.tsv	context/americas/people.tsv
+americas	context	adna-cross-site-kinship	50_oceania_americas_panels/americas/outputs/inputs.tsv	context/americas/inputs.tsv
+americas	context	adna-cross-site-kinship	50_oceania_americas_panels/americas/outputs/relationships.tsv	context/americas/relationships.tsv
+americas	context	adna-cross-site-kinship	50_oceania_americas_panels/americas/outputs/identity.tsv	context/americas/identity.tsv
+americas	context	adna-cross-site-kinship	50_oceania_americas_panels/americas/outputs/main_leads.tsv	context/americas/main_leads.tsv
+americas	context	adna-cross-site-kinship	50_oceania_americas_panels/americas/outputs/main_windows.tsv	context/americas/main_windows.tsv
+americas	context	adna-cross-site-kinship	50_oceania_americas_panels/americas/outputs/clusters.tsv	context/americas/clusters.tsv
+americas	context	adna-cross-site-kinship	50_oceania_americas_panels/americas/outputs/evidence.jsonl	context/americas/pedigrees.jsonl

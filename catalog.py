@@ -16,7 +16,7 @@ import regional_lineages as lineages
 import combined_lineages as combined
 import supplemental_lineages as supplemental
 from schema_v1 import Panel, decode, encode, number, require
-from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, MAGHREB_CANARIES, MEDIEVAL_MED, MEDIEVAL_NW, NUBIA_KULUBNARTI, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SILK_ROAD,
+from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, AMERICAS, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, MAGHREB_CANARIES, MEDIEVAL_MED, MEDIEVAL_NW, NUBIA_KULUBNARTI, OCEANIA_ISEA, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SILK_ROAD,
                               STEPPE, STEPPE_ALTAI, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
@@ -301,7 +301,7 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai", "oceania_isea", "americas"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -386,6 +386,12 @@ def assemble(files):
     steppe_altai = bool(set(STEPPE_ALTAI) & main.keys())
     if steppe_altai:
         require(set(STEPPE_ALTAI) <= main.keys() and nubia_kulubnarti, "Incomplete Steppe/Altai panel set")
+    oceania_isea = bool(set(OCEANIA_ISEA) & main.keys())
+    if oceania_isea:
+        require(set(OCEANIA_ISEA) <= main.keys() and steppe_altai, "Incomplete Oceania/ISEA panel set")
+    americas = bool(set(AMERICAS) & main.keys())
+    if americas:
+        require(set(AMERICAS) <= main.keys() and oceania_isea, "Incomplete Americas panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -934,6 +940,48 @@ def assemble(files):
             "[Stage 3 raw-BAM diploid validation](context/steppe_altai/stage3_pair_summary.tsv) · "
             "[Cross-panel Steppe seam bridges](context/steppe_altai/seam_bridges.tsv) · "
             "[Distant kinship review](context/steppe_altai/distant_leads.tsv)", ""])
+    if oceania_isea:
+        index = [line.replace("records from all twenty-two panels.", "records from all twenty-three panels.")
+                     .replace("all twenty-one regional sources", "all twenty-two regional sources")
+                     .replace("twenty-one-source regional mapping", "twenty-two-source regional mapping")
+                     .replace("## Twenty-two-panel lineage searches", "## Twenty-three-panel lineage searches")
+                     .replace("the twenty-one regional sources", "the twenty-two regional sources")
+                     .replace("twenty-two-source mapping", "twenty-three-source mapping") for line in index]
+        index.extend(["## Oceania and Island Southeast Asia addition", "",
+            "Study 50 (50_oceania_americas_panels/oceania_isea/) packages all 182 primary Pacific and "
+            "Island Southeast Asia burials from Studies 2 and 3 not already owned by pacific.jsonl "
+            "(61 Poseidon 2026_Feldman_Oceania profiles from Fiji, Vanuatu, Tonga, and the Solomon "
+            "Islands plus 121 AADR v66.p1 profiles across Papua New Guinea, Taiwan, Palau, Vanuatu, "
+            "Micronesia/Pohnpei, Indonesia, Malaysia, French Polynesia, the Philippines, early Guam, "
+            "and the Solomon Islands) into [oceania_isea.jsonl](oceania_isea.jsonl) (55 within-site "
+            "measured 12 cM links, 62 reviewed family records including 19 AADR/Feldman S1Q controls, "
+            "0 focal identity holds, and 0 profile overlaps with earlier panels). Multi-branch "
+            "pathPhynder Y assignments from Feldman et al. Cell 2026 remain preserved as flagged "
+            "uncertain records pending single-branch resolution.", "",
+            "[Oceania/ISEA families](context/oceania_isea/pedigrees.jsonl) · "
+            "[Oceania/ISEA lineages](context/oceania_isea/lineages.jsonl) · "
+            "[Oceania/ISEA clusters](context/oceania_isea/clusters.tsv)", ""])
+    if americas:
+        index = [line.replace("records from all twenty-three panels.", "records from all twenty-four panels.")
+                     .replace("all twenty-two regional sources", "all twenty-three regional sources")
+                     .replace("twenty-two-source regional mapping", "twenty-three-source regional mapping")
+                     .replace("## Twenty-three-panel lineage searches", "## Twenty-four-panel lineage searches")
+                     .replace("the twenty-two regional sources", "the twenty-three regional sources")
+                     .replace("twenty-three-source mapping", "twenty-four-source mapping") for line in index]
+        index.extend(["## Continental Americas addition", "",
+            "Study 50 (50_oceania_americas_panels/americas/) packages the complete identity-corrected "
+            "1,223-profile continental Americas cohort from Study 5 (212 Poseidon 2026_Sirak_Colombia "
+            "profiles from the Eastern Colombian Andes plus 1,011 AADR v66.p1 profiles across 25 "
+            "countries/territories) into [americas.jsonl](americas.jsonl) (159 regionally-replicated "
+            "measured 12 cM links across 99 recorded controls and 60 screen segments after excluding "
+            "64 continental-only isolate-drift pairs, 257 reviewed family records including 196 "
+            "controls and 1 audited Chincha Valley cross-assay hold on UC12_25_alt.SG × UC8_8173.SG, "
+            "and 0 profile overlaps with earlier panels), bringing the twenty-four-panel union to "
+            "7,869 distinct historical profiles, 7,569 historical starts, 2,366 linked pairs and "
+            "4,969 measured intervals.", "",
+            "[Americas families](context/americas/pedigrees.jsonl) · "
+            "[Americas lineages](context/americas/lineages.jsonl) · "
+            "[Americas clusters](context/americas/clusters.tsv)", ""])
     supp_files = supplemental.tables(files)
     if supp_files:
         links = " · ".join(f"[{Path(p).stem}]({p})" for p in supp_files)
