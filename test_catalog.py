@@ -124,7 +124,7 @@ class Collection(unittest.TestCase):
         panel = parsed(result["merged.jsonl"])[1]
         self.assertEqual(len(panel.people),len({r["master_id"] for r in panel.people.values()}))
         self.assertEqual({"mediterranean","jewish","pacific","lake_sevan","middle_east",
-                          "dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia","punic_greek_med","carpathian_migration","aegean_anatolia_ba","iron_age_nw_europe"},
+                          "dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia","punic_greek_med","carpathian_migration","aegean_anatolia_ba","iron_age_nw_europe","medieval_mediterranean","medieval_nw_europe"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="main"})
         by_id = {r["id"]:r for r in table(result["membership.tsv"])}
         self.assertEqual(by_id["I21116.AG"],dict(id="I21116.AG",panels="jewish,middle_east",
@@ -134,7 +134,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(panel.people["I21116.AG"]["archive_assessment"],"Pass")
         self.assertEqual(panel.people["I21116.AG"]["review"],"none")
         records = [json.loads(line) for line in result[MERGED_ROLES].splitlines()]
-        for name in ("mediterranean","lake_sevan","middle_east","dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia","punic_greek_med","carpathian_migration","aegean_anatolia_ba","iron_age_nw_europe"):
+        for name in ("mediterranean","lake_sevan","middle_east","dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia","punic_greek_med","carpathian_migration","aegean_anatolia_ba","iron_age_nw_europe","medieval_mediterranean","medieval_nw_europe"):
             source = self.files[f"context/{name}/pedigrees.jsonl"]
             self.assertEqual([dict(r,release=panel.digest,source=name+"/"+r["source"])
                               for r in map(json.loads,source.splitlines())],
@@ -231,7 +231,7 @@ class Collection(unittest.TestCase):
         merged = parsed(result["merged.jsonl"])[1]
         header, *maps = map(json.loads, result[lineages.MAPPING].splitlines())
         self.assertEqual(header, dict(kind="lineages", schema=1, release=merged.digest))
-        self.assertEqual([r["network"] for r in maps], list(lineages.IRON_AGE_NW_NETWORKS))
+        self.assertEqual([r["network"] for r in maps], list(lineages.MEDIEVAL_NW_NETWORKS))
         self.assertNotIn("jewish", {r["network"] for r in maps})
         seen, keys, blocked = set(), set(), set()
         for mapping in maps:
@@ -273,11 +273,17 @@ class Collection(unittest.TestCase):
                                    ("CGG_2_107735.SG", "CGG_2_107745.SG"),
                                    ("CGG_2_107738.SG", "CGG_2_107750.SG"),
                                    ("CGG_2_107741.SG", "CGG_2_107748.SG"),
-                                   ("UKR089.SG", "UKR091.SG")})
+                                   ("UKR089.SG", "UKR091.SG"),
+                                   ("OLV021.SG", "ST0162.SG"), ("OLV038.SG", "ST1054.SG"),
+                                   ("OLV050.SG", "ST2954.SG"), ("OLV054.SG", "ST2889.SG"),
+                                   ("OLV055.SG", "ST3000.SG"), ("OLV056.SG", "ST3017.SG"),
+                                   ("OLV058.SG", "ST2363.SG"), ("OLV065.SG", "ST2076.SG"),
+                                   ("OLV067.SG", "ST2364.SG"), ("OLV071.SG", "ST2043.SG"),
+                                   ("OLV072.SG", "ST2354.SG")})
         self.assertEqual(seen, {k for k, v in merged.people.items() if v["networks"] != ["jewish"]})
         self.assertTrue(seen.isdisjoint(merged.modern))
-        self.assertEqual(len(seen), 4935)
-        self.assertEqual(len(keys), 7515)
+        self.assertEqual(len(seen), 5984)
+        self.assertEqual(len(keys), 8942)
         self.assertEqual({who for who in seen if "jewish" in merged.people[who]["networks"]},
                          {r["id"] for r in table(result["identities.tsv"])})
 
@@ -287,8 +293,8 @@ class Collection(unittest.TestCase):
         totals = [sum(int(r[k]) for r in counts) for k in
                   ("people","any_reported","y_reported","mt_reported","any_unflagged",
                    "y_unflagged","mt_unflagged","missing_calls","held_pairs")]
-        self.assertEqual(totals, [4935,4429,2435,3999,3599,1855,3439,975,18])
-        calls = {(r["person"],r["system"]): r for name in lineages.IRON_AGE_NW_NETWORKS
+        self.assertEqual(totals, [5984,4947,2800,4368,4025,2145,3766,1657,29])
+        calls = {(r["person"],r["system"]): r for name in lineages.MEDIEVAL_NW_NETWORKS
                  for r in map(json.loads, result[lineages.path(name)].splitlines())
                  if r["kind"] == "observation" and r["method"] == "archive"}
         self.assertNotIn(("QED-7.SG","Y"), calls)
@@ -362,7 +368,7 @@ class Collection(unittest.TestCase):
         reports = table(result[full.COUNTS])
         self.assertEqual([int(reports[-1][k]) for k in
             ("people","any_reported","any_unflagged","distinct_records","exports","held_pairs")],
-            [5058,4540,3697,7705,8096,18])
+            [6088,5043,4110,9102,9523,29])
 
     def test_jewish_companions(self):
         result = assemble(self.files)
@@ -441,15 +447,17 @@ class Collection(unittest.TestCase):
         self.assertEqual(verify(prev15_norwich), prev15_norwich.name)
         prev17 = HERE / "releases" / "a12da9f71af1af11616c1c21410806f6240eab2b613e8077a56ba2de474f4525"
         self.assertEqual(verify(prev17), prev17.name)
+        prev17_supp = HERE / "releases" / "073ec56aba7e41b30f4d0c8e9205b6fba10ceae189a7aa36d4cde8ab5125864b"
+        self.assertEqual(verify(prev17_supp), prev17_supp.name)
         result = assemble(self.files)
         merged = parsed(result["merged.jsonl"])[1]
         before = parsed((prev15_norwich / "merged.jsonl").read_bytes())[1]
         self.assertTrue(all(merged.people[k]["master_id"] == r["master_id"] for k, r in before.people.items()))
-        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots)), (5058, 4639, 4721))
+        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots)), (6088, 4700, 5770))
         self.assertTrue(set(before.links) <= set(merged.links))
         header, *records = map(json.loads, result["context/merged/projection.jsonl"].splitlines())
         self.assertEqual(header["release"], merged.digest)
-        self.assertEqual(sum(len(r.get("observations", {})) for r in records), 5017)
+        self.assertEqual(sum(len(r.get("observations", {})) for r in records), 5590)
         # Verify preserved pre-Norwich archives and Norwich cohort leads
         old_main = parsed(result["archive/jewish-erfurt-tarrega.jsonl"])[1]
         old_exp = parsed(result["archive/jewish-exploratory-erfurt-tarrega.jsonl"])[1]
@@ -553,16 +561,16 @@ class Collection(unittest.TestCase):
         supp_path = "context/supplemental/prjeb53564_mt.tsv"
         supp_sha = digest(result[supp_path])
         all_obs = [
-            r for name in lineages.IRON_AGE_NW_NETWORKS
+            r for name in lineages.MEDIEVAL_NW_NETWORKS
             for r in map(json.loads, result[lineages.path(name)].splitlines())
             if r["kind"] == "observation"
         ]
         supp_obs = {r["person"]: r for r in all_obs if r["method"] == "markers"}
         arch_obs = {(r["person"], r["system"]): r for r in all_obs if r["method"] == "archive"}
-        # 106 PRJEB53564 recoveries attached across 7 regional panels (94 HIGH, 10 MODERATE, 2 LOW_QC)
-        self.assertEqual(len(supp_obs), 106)
-        self.assertEqual(sum(r["support"] == "supported" and not r["flags"] for r in supp_obs.values()), 94)
-        self.assertEqual(sum(r["support"] == "reported" and not r["flags"] for r in supp_obs.values()), 10)
+        # 117 PRJEB53564 recoveries attached across 9 regional panels (103 HIGH, 12 MODERATE, 2 LOW_QC)
+        self.assertEqual(len(supp_obs), 117)
+        self.assertEqual(sum(r["support"] == "supported" and not r["flags"] for r in supp_obs.values()), 103)
+        self.assertEqual(sum(r["support"] == "reported" and not r["flags"] for r in supp_obs.values()), 12)
         self.assertEqual(sum(r["support"] == "uncertain" and r["flags"] == ["LOW_QC"] for r in supp_obs.values()), 2)
         # Raw blank AADR archive records remain untouched alongside supplemental marker records
         for who, expected_branch, expected_support, expected_flags in (
@@ -583,9 +591,9 @@ class Collection(unittest.TestCase):
         proj_rows = [json.loads(l) for l in result["context/merged/projection.jsonl"].splitlines()[1:]
                      if json.loads(l)["kind"] == "project"]
         by_sys = {r["system"]: r for r in proj_rows}
-        self.assertEqual(len(by_sys["Y"]["observations"]), 1820)
+        self.assertEqual(len(by_sys["Y"]["observations"]), 2101)
         self.assertNotIn("origins", by_sys["Y"])
-        self.assertEqual(len(by_sys["mt"]["observations"]), 3197)
+        self.assertEqual(len(by_sys["mt"]["observations"]), 3489)
         self.assertEqual(len(by_sys["mt"]["origins"]), 3)
         # Tampering with supplemental identity, assay, digest, or marker provenance fails verification
         for mutate, pattern in (
@@ -603,6 +611,37 @@ class Collection(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, pattern):
                 assemble(self.files)
             self.files = saved
+
+    def test_medieval_med_and_medieval_nw_panels_and_safeguards(self):
+        result = assemble(self.files)
+        merged = parsed(result["merged.jsonl"])[1]
+        # Study 44 High/Late Medieval Mediterranean: 170 people, 11 links, 0 holds, 1 shared jewish profile
+        mm_panel = parsed(result["medieval_mediterranean.jsonl"])[1]
+        self.assertEqual((len(mm_panel.people), len(mm_panel.links)), (170, 11))
+        mm_rows = list(map(json.loads, result[lineages.path("medieval_mediterranean")].splitlines()))
+        self.assertEqual({(r["a"], r["b"]) for r in mm_rows if r["kind"] == "hold"}, set())
+        self.assertEqual(merged.people["I20571.AG"]["networks"], ["jewish", "medieval_mediterranean"])
+        self.assertIn(("LP114_3.TW", "LP114_4.TW"), {tuple(sorted((l.a, l.b))) for l in merged.links})
+        self.assertIn(("I13835.AG", "I13837.AG"), {tuple(sorted((l.a, l.b))) for l in merged.links})
+        # Study 45 Medieval/Early Modern NW Europe: 879 people, 50 links, 11 Sint-Truiden cross-pub holds
+        mnw_panel = parsed(result["medieval_nw_europe.jsonl"])[1]
+        self.assertEqual((len(mnw_panel.people), len(mnw_panel.links)), (879, 50))
+        mnw_rows = list(map(json.loads, result[lineages.path("medieval_nw_europe")].splitlines()))
+        mnw_holds = {(r["a"], r["b"]) for r in mnw_rows if r["kind"] == "hold"}
+        self.assertEqual(len(mnw_holds), 11)
+        self.assertIn(("OLV021.SG", "ST0162.SG"), mnw_holds)
+        self.assertIn(("OLV058.SG", "ST2363.SG"), mnw_holds)
+        self.assertIn(("ST0027.SG", "ST2101.SG"), {tuple(sorted((l.a, l.b))) for l in merged.links})
+        # Norwich Jewish well burials remain outside medieval_nw_europe ownership
+        self.assertEqual(merged.people["SB605.SG"]["networks"], ["jewish"])
+        self.assertNotIn("SB604.SG", merged.people)
+        # Shared arm-free profile KOS006.SG carries both jewish and medieval_nw_europe memberships
+        self.assertEqual(merged.people["KOS006.SG"]["networks"], ["jewish", "medieval_nw_europe"])
+        # Tampering with medieval_nw_europe focal interval evidence fails verification
+        self.change_table("context/medieval_nw_europe/main_windows.tsv",
+                          lambda rows: next(r for r in rows if r["a"] == "ST0027" and r["b"] == "ST2101").update(window="1:10.00:20.00"))
+        with self.assertRaisesRegex(ValueError, "medieval_nw_europe window"):
+            assemble(self.files)
 
     def test_punic_greek_med_panel_and_safeguards(self):
         result = assemble(self.files)

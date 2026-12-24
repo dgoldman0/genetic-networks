@@ -14,6 +14,8 @@ PUNIC_GREEK = ("punic_greek_med",)
 CARPATHIAN = ("carpathian_migration",)
 AEGEAN_BA = ("aegean_anatolia_ba",)
 IRON_AGE_NW = ("iron_age_nw_europe",)
+MEDIEVAL_MED = ("medieval_mediterranean",)
+MEDIEVAL_NW = ("medieval_nw_europe",)
 SILK_ROAD_REGIONS = (*REGIONS, *SILK_ROAD)
 STEPPE_REGIONS = (*SILK_ROAD_REGIONS, *STEPPE)
 IBERIA_REGIONS = (*STEPPE_REGIONS, *IBERIA)
@@ -23,7 +25,9 @@ ANATOLIA_REGIONS = (*BALKANS_REGIONS, *ANATOLIA)
 PUNIC_GREEK_REGIONS = (*ANATOLIA_REGIONS, *PUNIC_GREEK)
 CARPATHIAN_REGIONS = (*PUNIC_GREEK_REGIONS, *CARPATHIAN)
 AEGEAN_BA_REGIONS = (*CARPATHIAN_REGIONS, *AEGEAN_BA)
-ALL_REGIONS = (*AEGEAN_BA_REGIONS, *IRON_AGE_NW)
+IRON_AGE_NW_REGIONS = (*AEGEAN_BA_REGIONS, *IRON_AGE_NW)
+MEDIEVAL_MED_REGIONS = (*IRON_AGE_NW_REGIONS, *MEDIEVAL_MED)
+ALL_REGIONS = (*MEDIEVAL_MED_REGIONS, *MEDIEVAL_NW)
 REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in REGIONS}
 ALL_REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in ALL_REGIONS}
 SEVAN_ROOTS = {"I15731", "I18166", "I18276", "I18483", "I19326"}
@@ -224,11 +228,35 @@ IRON_AGE_NW_JEWISH_REVIEW = {
     "WBK43": "mt_unknown,X_unknown,damage_unknown",
     "hvr009": "mt_unknown",
 }
+MEDIEVAL_MED_JEWISH_REVIEW = {
+    "I20571": "none",
+}
+# Reviewed Koksijde grave S06 shared by two unrelated males with distinct Y haplogroups (R-Z19 vs I-A5493).
+MEDIEVAL_NW_SHARED_LOTS = frozenset({
+    ("koksijde (abbey of saint idesbald)", "s06"),
+})
+MEDIEVAL_NW_JEWISH_REVIEW = {
+    "GRO021": "none", "HAD012": "mt_unknown", "I0773": "none",
+    "I14534": "none", "I14542": "none", "I16508": "none",
+    "I20661": "warning", "I20668": "none",
+    "KOS006": "mt_unknown,X_unknown,damage_unknown",
+    "KOS017": "mt_unknown,X_unknown,damage_unknown",
+    "KOS028": "mt_unknown,X_unknown,damage_unknown",
+    "KOS034": "mt_unknown,damage_unknown",
+    "LAK002": "mt_unknown", "MDM002": "mt_unknown",
+    "OAI013": "mt_unknown", "POH003": "mt_unknown",
+    "ST3037": "mt_unknown,damage_unknown",
+    "fra016_France": "mt_unknown,damage_unknown,warning",
+}
 
 
 def active_regions(mapping):
-    if any(n in mapping for n in IRON_AGE_NW) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in IRON_AGE_NW):
+    if any(n in mapping for n in MEDIEVAL_NW) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in MEDIEVAL_NW):
         return ALL_REGIONS
+    if any(n in mapping for n in MEDIEVAL_MED) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in MEDIEVAL_MED):
+        return MEDIEVAL_MED_REGIONS
+    if any(n in mapping for n in IRON_AGE_NW) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in IRON_AGE_NW):
+        return IRON_AGE_NW_REGIONS
     if any(n in mapping for n in AEGEAN_BA) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in AEGEAN_BA):
         return AEGEAN_BA_REGIONS
     if any(n in mapping for n in CARPATHIAN) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in CARPATHIAN):
@@ -257,7 +285,7 @@ def primary(name, r):
         return r["group"] in ("sevan", "outside")
     if name in CARPATHIAN:
         return r["group"] in ("focal", "steppe_bridge") and r["genetic_id"] not in CARPATHIAN_JEWISH_ARMS
-    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA or name in IRON_AGE_NW:
+    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA or name in IRON_AGE_NW or name in MEDIEVAL_MED or name in MEDIEVAL_NW:
         return r["group"] == "focal"
     if name == "xinjiang":
         return True
@@ -368,6 +396,28 @@ def iron_age_nw_flags(r, held_people):
     return ", ".join(items) or "none"
 
 
+def medieval_med_flags(r, held_people):
+    if r["master_id"] in MEDIEVAL_MED_JEWISH_REVIEW:
+        return MEDIEVAL_MED_JEWISH_REVIEW[r["master_id"]]
+    items = [] if r["assessment"] == "Pass" else [r["assessment"]]
+    if r["warnings"] not in ("", ".."):
+        items.append("archive warning")
+    if r["master_id"] in held_people:
+        items.append("identity hold on pairwise check")
+    return ", ".join(items) or "none"
+
+
+def medieval_nw_flags(r, held_people):
+    if r["master_id"] in MEDIEVAL_NW_JEWISH_REVIEW:
+        return MEDIEVAL_NW_JEWISH_REVIEW[r["master_id"]]
+    items = [] if r["assessment"] == "Pass" else [r["assessment"]]
+    if r["warnings"] not in ("", ".."):
+        items.append("archive warning")
+    if r["master_id"] in held_people:
+        items.append("identity hold on pairwise check")
+    return ", ".join(items) or "none"
+
+
 def flags(r):
     items = [] if r["assessment"] == "Pass" else [r["assessment"]]
     if r["warnings"] not in ("", ".."):
@@ -397,14 +447,16 @@ def regional_rosters(files, main, approved, table):
             site = r.get("locality", r.get("site"))
             if code not in ("", "..", "NA"):
                 specimen = (site.casefold(), code.casefold())
-                if not (name in IRON_AGE_NW and specimen in IRON_AGE_NW_SHARED_LOTS):
+                if not ((name in IRON_AGE_NW and specimen in IRON_AGE_NW_SHARED_LOTS)
+                        or (name in MEDIEVAL_NW and specimen in MEDIEVAL_NW_SHARED_LOTS)):
                     require(specimens.setdefault(specimen, who) == who, "Repeated specimen " + who)
             shared[who][name] = r
             if name not in regions:
                 continue
             require((code not in ("", "..", "NA")
                      or (name in IBERIA and r["publication"] == "Rodríguez-VarelaGötherströmSciAdv2024")
-                     or (name in IRON_AGE_NW and key == "CGG_2_106734"))
+                     or (name in IRON_AGE_NW and key == "CGG_2_106734")
+                     or (name in MEDIEVAL_NW and key in ("KOS032", "KOS034", "KOS035A")))
                     and p["master_id"] == key, "Regional identity " + who)
             require(p["site"]==site and p["date"]==r["date"] and p["mean_ce"]==r["mean_ce"],
                     "Regional site or date "+who)
@@ -499,6 +551,24 @@ def regional_rosters(files, main, approved, table):
                 require(p["archive_assessment"]==r["assessment"] and p["review"]==iron_age_nw_flags(r, held_people),
                         f"{name} review {who}")
                 root = True
+            elif name in MEDIEVAL_MED:
+                held_people = {
+                    u for hr in table(files[f"context/{name}/identity.tsv"])
+                    if hr["status"] == "hold" and hr["group_a"] == "focal" and hr["group_b"] == "focal"
+                    for u in (hr["a"], hr["b"])
+                }
+                require(p["archive_assessment"]==r["assessment"] and p["review"]==medieval_med_flags(r, held_people),
+                        f"{name} review {who}")
+                root = True
+            elif name in MEDIEVAL_NW:
+                held_people = {
+                    u for hr in table(files[f"context/{name}/identity.tsv"])
+                    if hr["status"] == "hold" and hr["group_a"] == "focal" and hr["group_b"] == "focal"
+                    for u in (hr["a"], hr["b"])
+                }
+                require(p["archive_assessment"]==r["assessment"] and p["review"]==medieval_nw_flags(r, held_people),
+                        f"{name} review {who}")
+                root = True
             elif name == "lake_sevan":
                 root = key in SEVAN_ROOTS or r.get("group") == "outside"
             else:
@@ -574,6 +644,31 @@ def check_family(name, files, bound, roster, table):
                 a, b = [x.strip() for x in sr["pair"].split(" x ")]
                 if a in ids and b in ids:
                     expected.setdefault(tuple(sorted((a, b))), "lead")
+    elif name in MEDIEVAL_MED or name in MEDIEVAL_NW:
+        held = {tuple(sorted((r["a"], r["b"]))) for r in table(files[f"context/{name}/identity.tsv"])
+                if r["status"] == "hold" and r["group_a"] == "focal" and r["group_b"] == "focal"}
+        expected = {tuple(sorted((r["a"], r["b"]))): "unknown"
+                    for r in table(files[f"context/{name}/relationships.tsv"])
+                    if r["group_a"] == "focal" and r["group_b"] == "focal"}
+        wins = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[f"context/{name}/main_windows.tsv"])
+                if r.get("pair_role", "focal") == "focal"}
+        for r in table(files[f"context/{name}/main_leads.tsv"]):
+            if r.get("pair_role") is not None and r["pair_role"] != "focal":
+                continue
+            if r.get("group_a", "focal") != "focal" or r.get("group_b", "focal") != "focal":
+                continue
+            key = tuple(sorted((r["a"], r["b"])))
+            if key in held:
+                continue
+            w = wins.get(key)
+            if (w and r["trigger"] == "1" and r["joint"] == "1"
+                    and r["priority_votes_fwd"] != "NA" and int(r["priority_votes_fwd"]) >= 11
+                    and int(r["date_gap_yr"]) <= 100 and w["both_alleles_excess"] == "1"
+                    and Decimal(w["all_observed"]) < Decimal(w["all_expected"])
+                    and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])):
+                expected.setdefault(key, "screen_segment")
+        for key in held:
+            expected[key] = "hold"
     elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA:
         held = {tuple(sorted((r["a"], r["b"]))) for r in table(files[f"context/{name}/identity.tsv"])
                 if r["status"] == "hold" and r["group_a"] == "focal" and r["group_b"] == "focal"}
@@ -665,17 +760,18 @@ def check_intervals(files, main, rosters, table):
                     continue
                 require(Decimal(y) - Decimal(x) == 12, "Xinjiang window changed")
                 expect[f"main_windows.tsv/{a}/{b}"] = (ids[a], ids[b], [int(c), int(r["start_bp"]), int(r["end_bp"]), x, y])
-        elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in CARPATHIAN or name in AEGEAN_BA or name in IRON_AGE_NW:
+        elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in CARPATHIAN or name in AEGEAN_BA or name in IRON_AGE_NW or name in MEDIEVAL_MED or name in MEDIEVAL_NW:
             held = {tuple(sorted((r["a"], r["b"]))) for r in rows("identity")
                     if r["status"] == "hold" and (
                         (r["a"] in ids and r["b"] in ids) if name in CARPATHIAN
                         else (r["group_a"] == "focal" and r["group_b"] == "focal"))}
+            max_gap = 100 if (name in MEDIEVAL_MED or name in MEDIEVAL_NW) else 0
             qual = {tuple(sorted((r["a"], r["b"]))) for r in rows("main_leads")
                     if (r.get("pair_role", "focal") == "focal")
-                    and (name not in IRON_AGE_NW or (r["group_a"] == "focal" and r["group_b"] == "focal"))
+                    and (not (name in IRON_AGE_NW or name in MEDIEVAL_NW) or (r["group_a"] == "focal" and r["group_b"] == "focal"))
                     and r["trigger"] == "1" and r["joint"] == "1"
                     and r["priority_votes_fwd"] != "NA" and int(r["priority_votes_fwd"]) >= 11
-                    and r["date_gap_yr"] == "0"} - held
+                    and int(r["date_gap_yr"]) <= max_gap} - held
             for r in rows("main_windows"):
                 a, b = r["a"], r["b"]
                 if r.get("pair_role", "focal") != "focal" or tuple(sorted((a, b))) not in qual or r["both_alleles_excess"] != "1":

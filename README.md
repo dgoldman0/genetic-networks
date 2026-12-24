@@ -1,13 +1,14 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The seventeen panels in this collection cover **5,058 historical people**.
-Researchers reported 4,639 chromosome intervals linking 2,059 pairs.
+The nineteen panels in this collection cover **6,088 historical people**.
+Researchers reported 4,700 chromosome intervals linking 2,120 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the seventeen-panel release](releases/073ec56aba7e41b30f4d0c8e9205b6fba10ceae189a7aa36d4cde8ab5125864b/README.md)
+[Browse the nineteen-panel release](releases/cd1cc150202b1515f8860c976a29541755f3b283436b996a08c0a5ac684f043a/README.md)
 for the individual files, counts and sources. The release includes
-Iron Age and Roman-era Northwestern/Central Europe, Bronze Age
+Medieval and Early Modern Northwestern Europe, High and Late Medieval
+Mediterranean, Iron Age and Roman-era Northwestern/Central Europe, Bronze Age
 Aegean/Anatolia/Eastern Mediterranean, Early Medieval Carpathian
 Basin/Danube/Volga-Ural migration horizons, Phoenician/Punic/Greek/Etruscan
 Mediterranean, Roman and Byzantine Anatolia/Levant/North Africa, Roman and
@@ -15,8 +16,8 @@ Late Antique Balkans, Roman and Late Antique Italy, Roman and Visigothic
 Iberia, medieval Jewish communities, the Eastern Mediterranean, Armenia,
 the Middle East, the Eurasian Steppe, Xinjiang, Dulan and the Pacific,
 alongside the portable supplemental BAM-recovered lineage standard
-(`context/supplemental/*.tsv`, opening with 106 recovered `PRJEB53564`
-mitochondrial calls across seven regional panels).
+(`context/supplemental/*.tsv`, attaching 117 recovered `PRJEB53564`
+mitochondrial calls across nine regional panels).
 
 ## Choose a starting point
 
@@ -42,7 +43,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/073ec56aba7e41b30f4d0c8e9205b6fba10ceae189a7aa36d4cde8ab5125864b"
+export COLLECTION="$PWD/releases/cd1cc150202b1515f8860c976a29541755f3b283436b996a08c0a5ac684f043a"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

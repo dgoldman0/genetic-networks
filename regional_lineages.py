@@ -17,6 +17,8 @@ PUNIC_GREEK_NETWORKS = (*ANATOLIA_NETWORKS, "punic_greek_med")
 CARPATHIAN_NETWORKS = (*PUNIC_GREEK_NETWORKS, "carpathian_migration")
 AEGEAN_BA_NETWORKS = (*CARPATHIAN_NETWORKS, "aegean_anatolia_ba")
 IRON_AGE_NW_NETWORKS = (*AEGEAN_BA_NETWORKS, "iron_age_nw_europe")
+MEDIEVAL_MED_NETWORKS = (*IRON_AGE_NW_NETWORKS, "medieval_mediterranean")
+MEDIEVAL_NW_NETWORKS = (*MEDIEVAL_MED_NETWORKS, "medieval_nw_europe")
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -27,6 +29,7 @@ SHA256 = "4a8e15d0b8d5a8bd6c929ccab7ff83a17091dc91b5e0d8015d9896dd9a5f7f7a"
 CARRION_FILE = "mmc3.xlsx"
 CARRION_ACCESSION = "Carrión et al. Cell 2026 doi:10.1016/j.cell.2026.09.052"
 CARRION_SHA256 = "b5e72b0450c1369665f8e90a4dcc806e32e27d2c2820fa0161d735e24f723511"
+MEDIEVAL_NW_SHA256 = "e5007611b0afe1192785ca88bbb991774b4f51593e9f84b033eabc38cb82feff"
 IRON_AGE_NW_SHA256 = "fdfe12b043072aaba3ab63752f9664f0a5c1397bcc3adea5236b16cc07082536"
 CARPATHIAN_SHA256 = "27ccd18c5a4386771b4eb2eae99d0114ead0c58775d4087460f7ca798c649052"
 PUNIC_GREEK_SHA256 = "a36c10f261e462eb55a2084160e3e917b50c4664c61f997c0ff5571d36363124"
@@ -43,6 +46,10 @@ SEX_MAP = {"U": "?", "F": "F", "M": "M", "U (XXY)": "?", "M (XYY)": "?"}
 
 def active_networks(container):
     if hasattr(container, "__truediv__"):
+        if (container / "medieval_nw_europe.jsonl").exists():
+            return MEDIEVAL_NW_NETWORKS
+        if (container / "medieval_mediterranean.jsonl").exists():
+            return MEDIEVAL_MED_NETWORKS
         if (container / "iron_age_nw_europe.jsonl").exists():
             return IRON_AGE_NW_NETWORKS
         if (container / "aegean_anatolia_ba.jsonl").exists():
@@ -64,6 +71,10 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for k in ("medieval_nw_europe", "medieval_nw_europe.jsonl", "context/medieval_nw_europe/lineages.jsonl")):
+        return MEDIEVAL_NW_NETWORKS
+    if any(k in container for k in ("medieval_mediterranean", "medieval_mediterranean.jsonl", "context/medieval_mediterranean/lineages.jsonl")):
+        return MEDIEVAL_MED_NETWORKS
     if any(k in container for k in ("iron_age_nw_europe", "iron_age_nw_europe.jsonl", "context/iron_age_nw_europe/lineages.jsonl")):
         return IRON_AGE_NW_NETWORKS
     if any(k in container for k in ("aegean_anatolia_ba", "aegean_anatolia_ba.jsonl", "context/aegean_anatolia_ba/lineages.jsonl")):
@@ -216,7 +227,9 @@ def build(files, main, rosters, merged, table, tsv):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets == IRON_AGE_NW_NETWORKS:
+    if nets == MEDIEVAL_NW_NETWORKS:
+        pin = MEDIEVAL_NW_SHA256
+    elif nets == IRON_AGE_NW_NETWORKS:
         pin = IRON_AGE_NW_SHA256
     elif nets == CARPATHIAN_NETWORKS:
         pin = CARPATHIAN_SHA256

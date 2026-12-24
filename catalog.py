@@ -16,7 +16,7 @@ import regional_lineages as lineages
 import combined_lineages as combined
 import supplemental_lineages as supplemental
 from schema_v1 import Panel, decode, encode, number, require
-from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SILK_ROAD,
+from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, MEDIEVAL_MED, MEDIEVAL_NW, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SILK_ROAD,
                               STEPPE, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
@@ -301,7 +301,7 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -371,6 +371,12 @@ def assemble(files):
     iron_age_nw = bool(set(IRON_AGE_NW) & main.keys())
     if iron_age_nw:
         require(set(IRON_AGE_NW) <= main.keys() and aegean_ba, "Incomplete Iron Age NW/Central Europe panel set")
+    medieval_med = bool(set(MEDIEVAL_MED) & main.keys())
+    if medieval_med:
+        require(set(MEDIEVAL_MED) <= main.keys() and iron_age_nw, "Incomplete Medieval Mediterranean panel set")
+    medieval_nw = bool(set(MEDIEVAL_NW) & main.keys())
+    if medieval_nw:
+        require(set(MEDIEVAL_NW) <= main.keys() and medieval_med, "Incomplete Medieval NW Europe panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -766,6 +772,43 @@ def assemble(files):
             "[Iron Age NW/Central Europe lineages](context/iron_age_nw_europe/lineages.jsonl) · "
             "[Stage 3 raw-BAM diploid validation](context/iron_age_nw_europe/stage3_validation_summary.tsv) · "
             "[Distant kinship review](context/iron_age_nw_europe/distant_leads.tsv)", ""])
+    if medieval_med:
+        index = [line.replace("records from all seventeen panels.", "records from all eighteen panels.")
+                     .replace("all sixteen regional sources", "all seventeen regional sources")
+                     .replace("sixteen-source regional mapping", "seventeen-source regional mapping")
+                     .replace("## Seventeen-panel lineage searches", "## Eighteen-panel lineage searches")
+                     .replace("the sixteen regional sources", "the seventeen regional sources")
+                     .replace("seventeen-source mapping", "eighteen-source mapping") for line in index]
+        index.extend(["## High and Late Medieval Mediterranean addition", "",
+            "Study 44 (44_medieval_mediterranean/) closes the post-1000 CE Mediterranean gap across "
+            "170 High and Late Medieval/Early Modern burials (1001–1850 CE, AADR v66.p1, 13 countries) "
+            "in [medieval_mediterranean.jsonl](medieval_mediterranean.jsonl) (11 measured 12 cM links "
+            "including three unannotated-in-AADR Portuguese churchyard pairs resolving the São Miguel de "
+            "Odrinhas trio to LP114_3:separate_1_3, 11 reviewed family records, and 0 identity holds; one "
+            "arm-free profile I20571.AG overlaps the Jewish comparison set).", "",
+            "[Medieval Mediterranean families](context/medieval_mediterranean/pedigrees.jsonl) · "
+            "[Medieval Mediterranean lineages](context/medieval_mediterranean/lineages.jsonl) · "
+            "[Distant kinship review](context/medieval_mediterranean/distant_leads.tsv)", ""])
+    if medieval_nw:
+        index = [line.replace("records from all eighteen panels.", "records from all nineteen panels.")
+                     .replace("all seventeen regional sources", "all eighteen regional sources")
+                     .replace("seventeen-source regional mapping", "eighteen-source regional mapping")
+                     .replace("## Eighteen-panel lineage searches", "## Nineteen-panel lineage searches")
+                     .replace("the seventeen regional sources", "the eighteen regional sources")
+                     .replace("eighteen-source mapping", "nineteen-source mapping") for line in index]
+        index.extend(["## Medieval and Early Modern Northwestern Europe addition", "",
+            "Study 45 (45_medieval_nw_europe/) adds 879 Medieval and Early Modern Northwestern European "
+            "burials (400–1850 CE, AADR v66.p1, across Belgium, United Kingdom, Netherlands, Ireland, and "
+            "France; excluding Norwich Jewish well burials) in [medieval_nw_europe.jsonl](medieval_nw_europe.jsonl) "
+            "(50 measured 12 cM links including seven unannotated-in-AADR links at Sint-Truiden, Eastry, "
+            "Cambridgeshire, and Ely, 72 reviewed family records including 11 unannotated cross-publication "
+            "duplicate-skeleton holds at Sint-Truiden pairing Sasso 2024 OLV* with Beneker 2025 ST*, and "
+            "18 arm-free profiles overlapping the Jewish comparison set), bringing the nineteen-panel union "
+            "to 6,088 distinct historical profiles, 5,770 historical starts, 2,120 linked pairs and 4,700 "
+            "measured intervals.", "",
+            "[Medieval NW Europe families](context/medieval_nw_europe/pedigrees.jsonl) · "
+            "[Medieval NW Europe lineages](context/medieval_nw_europe/lineages.jsonl) · "
+            "[Distant kinship review](context/medieval_nw_europe/distant_leads.tsv)", ""])
     supp_files = supplemental.tables(files)
     if supp_files:
         links = " · ".join(f"[{Path(p).stem}]({p})" for p in supp_files)
