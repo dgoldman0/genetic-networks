@@ -9,7 +9,7 @@ class PublishedLinks(unittest.TestCase):
         root = Path(__file__).resolve().parent
         readme = (root/"README.md").read_text(encoding="utf8")
         release, = set(re.findall(r"releases/[a-f0-9]{64}", readme))
-        for page in ("README.md", "GUIDE.md", release+"/README.md"):
+        for page in ("README.md", "GUIDE.md", "PANELS.md", "OPERATIONS.md", "CONTRIBUTING.md", release+"/README.md"):
             path = root/page
             for link in re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf8")):
                 target = link.partition("#")[0]

@@ -484,7 +484,12 @@ class Collection(unittest.TestCase):
         self.assertEqual(verify(prev26_ycw), prev26_ycw.name)
         prev27 = HERE / "releases" / "7a520ab9a9f1c345d311d385ad904527ffd23996985d00abd31d7f679e9ccb1e"
         self.assertEqual(verify(prev27), prev27.name)
+        prev28_legacy = HERE / "releases" / "dc80a7b6bedb8db195b3ad3a0367a9960c2357a7b09e26de7481b296d172ae5a"
+        self.assertEqual(verify(prev28_legacy), prev28_legacy.name)
         result = assemble(self.files)
+        index_text = result["README.md"].decode()
+        self.assertNotIn(" addition\n", index_text)
+        self.assertIn("## Companion files by panel", index_text)
         merged = parsed(result["merged.jsonl"])[1]
         before = parsed((prev27 / "merged.jsonl").read_bytes())[1]
         self.assertTrue(all(merged.people[k]["master_id"] == r["master_id"] for k, r in before.people.items()))

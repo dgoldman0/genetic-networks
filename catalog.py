@@ -357,7 +357,130 @@ def merge(panels, approved, evidence, rosters=None):
     return "".join(encode(r) + "\n" for r in merged).encode(), membership, panel
 
 
-def assemble(files):
+LEGACY_28_PANEL_RELEASE = "dc80a7b6bedb8db195b3ad3a0367a9960c2357a7b09e26de7481b296d172ae5a"
+CURATED_CONTEXT = (
+    "map.tsv", "distant_leads.tsv", "seam_bridges.tsv", "stage3_validation_summary.tsv",
+    "stage3_pair_summary.tsv", "stage3_shi008_c4255_audit.tsv", "norwich_leads.tsv",
+    "relationships.tsv", "reviews.tsv", "intersection.tsv", "mediterranean_summary.tsv",
+    "hajji_firuz.tsv", "iran_lineages.tsv", "review.tsv", "additions.tsv",
+    "targeted_audit.tsv", "lucena_f4_contrasts.tsv", "carrion_coverage_audit.tsv",
+    "mtwapa_sensitivity.tsv", "cross_panel_and_stage2.tsv", "sp_c008_c010_trios.tsv",
+    "niederwuensch_fold_diagnostic.tsv", "y_crosswalk_isogg1573.tsv",
+    "stage2_official_haproh_summary.tsv", "stage2_tract_audit.tsv",
+    "placements_summary.tsv", "concordance_summary.tsv", "clusters.tsv",
+)
+
+
+def release_readme(inventories, paths, files):
+    """Build a concise, current-state release index without append-only study logs."""
+    lines = [
+        "# Portable genetic networks",
+        "",
+        "Open [merged.jsonl](merged.jsonl) for supported historical links and modern starting "
+        "observations. Use individual panels for pending proposals and measurement requests. "
+        "A shared profile alone creates no connection.",
+        "",
+        "| Panel | Role | Historical people | Linked pairs | Segments | Proposals |",
+        "|---|---|---:|---:|---:|---:|",
+    ]
+    for item in inventories:
+        link = paths[item["name"]].replace(" ", "%20")
+        lines.append(
+            f"| [{item['name']}]({link}) | {item['role']} | {item['historical']} | "
+            f"{item['linked_pairs']} | {item['segments']} | {item['proposals']} |"
+        )
+    lines.extend([
+        "",
+        "The union includes only `main` panels. Each interval retains its source panel's map "
+        "and evidence reference, and unreviewed cross-map overlaps halt publication. "
+        "Historical counts include unlinked profiles.",
+        "",
+        "[Full counts](counts.tsv) · [Membership](membership.tsv) · "
+        "[Reviewed identities](identities.tsv) · [Sources](manifest.tsv) · "
+        "[File checksums](checksums.tsv)",
+        "",
+        "## Merged companions",
+        "",
+    ])
+    if MERGED_ROLES in files:
+        lines.append(f"- **Pedigrees and holds:** [context/merged/pedigrees.jsonl]({MERGED_ROLES})")
+    lineage_links = []
+    if combined.MAPPING in files:
+        lineage_links.append(f"[combined]({combined.MAPPING})")
+    if combined.COUNTS in files:
+        lineage_links.append(f"[combined counts]({combined.COUNTS})")
+    if lineages.MAPPING in files:
+        lineage_links.append(f"[regional only]({lineages.MAPPING})")
+    if lineages.COUNTS in files:
+        lineage_links.append(f"[regional counts]({lineages.COUNTS})")
+    if lineages.ARCHIVE in files:
+        lineage_links.append(f"[AADR extract]({lineages.ARCHIVE})")
+    if lineage_links:
+        lines.append("- **Lineages:** " + " · ".join(lineage_links))
+    if extensions.PROJECTION in files:
+        proj_links = [f"[projection.jsonl]({extensions.PROJECTION})"]
+        if extensions.TREES in files:
+            proj_links.append(f"[trees.tsv]({extensions.TREES})")
+        if extensions.Y_CROSSWALK in files:
+            cw_rows = table(files[extensions.Y_CROSSWALK])
+            n_mapped = sum(r["status"] == "mapped" for r in cw_rows)
+            n_unmapped = sum(r["status"] == "unmapped" for r in cw_rows)
+            proj_links.append(
+                f"[y_crosswalk.tsv]({extensions.Y_CROSSWALK}) ({n_mapped} mapped, {n_unmapped} unmapped)"
+            )
+        lines.append("- **Optional tree projection:** " + " · ".join(proj_links))
+    supp_files = supplemental.tables(files)
+    if supp_files:
+        slinks = " · ".join(f"[{Path(p).stem}]({p})" for p in supp_files)
+        lines.append(f"- **Supplemental BAM lineages:** {slinks}")
+    merged_audits = [
+        p for p in ("context/merged/steppe_audits.tsv", "context/merged/hazor_placements.tsv",
+                    "context/merged/external_runs.tsv")
+        if p in files
+    ]
+    if merged_audits:
+        alinks = " · ".join(f"[{Path(p).stem}]({p})" for p in merged_audits)
+        lines.append(f"- **Review tables (outside the graph):** {alinks}")
+    lines.extend([
+        "",
+        "## Companion files by panel",
+        "",
+        "| Panel | Pedigrees | Lineages | Key context and audits |",
+        "|---|---|---|---|",
+    ])
+    for item in inventories:
+        if item["role"] not in ("main", "alternative"):
+            continue
+        name = item["name"]
+        if name == "jewish-exploratory":
+            ped = EXPLORATORY_ROLES if EXPLORATORY_ROLES in files else None
+            exp_lin = combined.BASE + "exploratory_lineages.jsonl"
+            lin = exp_lin if exp_lin in files else None
+            ctx_dir = "context/jewish/"
+            extras = []
+        else:
+            ctx_dir = f"context/{name}/"
+            ped = f"{ctx_dir}pedigrees.jsonl" if f"{ctx_dir}pedigrees.jsonl" in files else None
+            lin = f"{ctx_dir}lineages.jsonl" if f"{ctx_dir}lineages.jsonl" in files else None
+            extras = [f"{ctx_dir}{fn}" for fn in CURATED_CONTEXT if f"{ctx_dir}{fn}" in files]
+            if name == "jewish":
+                extras = [p for p in extras if not p.endswith("/relationships.tsv")]
+                if f"{ctx_dir}relationships.tsv" in files:
+                    extras.insert(0, f"{ctx_dir}relationships.tsv")
+            else:
+                extras = [p for p in extras if not p.endswith("/relationships.tsv")]
+        ped_cell = f"[pedigrees]({ped})" if ped else "—"
+        lin_cell = f"[lineages]({lin})" if lin else "—"
+        ctx_items = [f"[{Path(p).stem}]({p})" for p in extras]
+        if any(k.startswith(ctx_dir) for k in files):
+            ctx_items.append(f"[all]({ctx_dir})")
+        ctx_cell = " · ".join(ctx_items) if ctx_items else "—"
+        lines.append(f"| `{name}` | {ped_cell} | {lin_cell} | {ctx_cell} |")
+    lines.append("")
+    return "\n".join(lines).encode()
+
+
+def assemble(files, *, legacy_index=False):
     files = dict(files)
     require(digest((HERE / "schema_v1.py").read_bytes()) == SCHEMA_DIGEST, "schema reader changed")
     inventories, main, alternative, levant_modern_alt = [], {}, None, None
@@ -1191,7 +1314,10 @@ def assemble(files):
             "Calls carrying `*(x...)` negative exclusions remain flagged in the crosswalk so "
             "downstream branch hits can be audited against the preserved raw exclusion list.", "",
             f"[Audited Y-DNA crosswalk]({extensions.Y_CROSSWALK})", ""])
-    files["README.md"] = "\n".join(index).encode()
+    if slavic_period and not legacy_index:
+        files["README.md"] = release_readme(inventories, paths, files)
+    else:
+        files["README.md"] = "\n".join(index).encode()
     files["checksums.tsv"] = tsv([dict(file=f, bytes=len(data), sha256=digest(data))
                                   for f, data in sorted(files.items())])
     return files
@@ -1200,15 +1326,17 @@ def assemble(files):
 def verify(folder, files=None):
     """Validate a copied folder offline or compare byte-for-byte with the sources."""
     if files is None:
-        files = {"manifest.tsv": (folder / "manifest.tsv").read_bytes(),
-                 "identities.tsv": (folder / "identities.tsv").read_bytes()}
-        for row in table(files["manifest.tsv"]):
+        raw = {"manifest.tsv": (folder / "manifest.tsv").read_bytes(),
+               "identities.tsv": (folder / "identities.tsv").read_bytes()}
+        for row in table(raw["manifest.tsv"]):
             path = Path(row["file"])
             require(not path.is_absolute() and ".." not in path.parts, path)
-            files[row["file"]] = (folder / path).read_bytes()
-        if lineages.PACIFIC_INPUTS in files:
-            files[lineages.ARCHIVE] = (folder / lineages.ARCHIVE).read_bytes()
-        files = assemble(files)
+            raw[row["file"]] = (folder / path).read_bytes()
+        if lineages.PACIFIC_INPUTS in raw:
+            raw[lineages.ARCHIVE] = (folder / lineages.ARCHIVE).read_bytes()
+        files = assemble(raw)
+        if folder.name == LEGACY_28_PANEL_RELEASE and (folder / "README.md").read_bytes() != files["README.md"]:
+            files = assemble(raw, legacy_index=True)
     for path, expected in files.items():
         require((folder / path).read_bytes() == expected, f"Changed or incomplete file {path}")
     return digest(files["checksums.tsv"])

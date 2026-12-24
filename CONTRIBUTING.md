@@ -22,21 +22,29 @@ Maintenance is best-effort. Independent forks, mirrors, and standalone collectio
 - **Disjoint modern IDs:** Modern participant IDs and entry seed IDs must not collide across panels without review.
 - **Schema pin:** `catalog.py` checks `schema_v1.py` against `SCHEMA_DIGEST`; coordinate schema changes with `genetic-network-discovery` (`genetic_network/model.py`) before updating the reader here.
 
-For the five-panel collection, [regional_sources.py](regional_sources.py) selects panel members from the study rosters, checks identity across all five sources and reconstructs the regional intervals against their recorded bounds and map offsets. Duplicate master identifiers under different assay IDs require review, as does a repeated skeletal code at the same locality. These checks depend on the source metadata. The catalog has no raw genotypes with which to identify an unreported duplicate burial.
+For regional cohorts, [regional_sources.py](regional_sources.py) checks panel members against study rosters, verifies identity across sources, and validates regional intervals against their recorded bounds and map offsets. Duplicate master identifiers under different assay IDs require review, as does a repeated skeletal code at the same locality. These checks depend on source metadata; the catalog holds no raw genotypes with which to detect an unreported duplicate burial.
 
-The regional file supplies birth bounds and family records for each reviewed shared person. The Jewish family file covers unshared profiles. Validate the evidence against its original panel digest and compare each retained record with the combined file after rebinding. Before incorporating another region, review the roster selection, recorded families, held pairs, starting roles, marker rules and genetic map. Preserve the verification of earlier releases.
+Regional pedigree files supply birth bounds and family records for reviewed shared individuals, while the Jewish family file covers unshared Jewish-panel profiles. Validate each companion against its original panel digest and compare retained records with the combined file after rebinding. Before incorporating another region, review roster selection, recorded families, held pairs, starting roles, marker rules, and genetic maps, and preserve verification of earlier releases.
 
-## Regional lineage evidence
+## Lineage evidence and external cohorts
 
-The four regional input manifests identify the same public AADR v66.p1 annotation file. The registry keeps a [reviewed extract](regional_annotations.tsv) of the panel members, including the Pacific quality warnings and manual Y annotations omitted from the source rosters. [The extractor](regional_lineages.py) selects people by genetic ID. Set `ANNOTATION` to the public `v66.p1_1240K.aadr.PUB.anno` and run `python3 -B verify.py --annotation "$ANNOTATION" --all-lineages` to reproduce the extract and replay the searches. The automatic refresh uses the pinned extract and never opens the full archive.
+AADR-backed panels share the public AADR v66.p1 annotation file. The registry keeps a [reviewed extract](regional_annotations.tsv) of AADR panel members, preserving archive quality warnings and manual Y annotations that study rosters omit. [regional_lineages.py](regional_lineages.py) selects AADR individuals by genetic ID; set `ANNOTATION` to the public `v66.p1_1240K.aadr.PUB.anno` and run `python3 -B verify.py --annotation "$ANNOTATION" --all-lineages` to reproduce the extract and replay searches. Local refreshes use the pinned extract and never open the full archive.
 
-Before changing regional membership, regenerate the extract for the reviewed source IDs, check the archive digest, fields, assays, quality flags and holds, then update the extract digest with the reviewed bytes. An observation key combines the original file digest with `<genetic_id>/Y` or `<genetic_id>/mt`. Use that same key for a second export of the same observation. A separately measured result needs its own source and ID. Keep source and union digests distinct, and check the mappings with the original panels. A new lineage source needs an explicit review of its field meanings and identity rules.
+Register non-AADR and Poseidon cohorts declaratively in [regional_lineages.py](regional_lineages.py) via `ExternalSource` / `PANEL_EXTERNAL_SOURCES` (`poseidon_observations()`) rather than adding per-paper parser branches. Pin upstream archives and supplementary tables by SHA-256 and document their field meanings and exclusion rules in [PANELS.md](PANELS.md).
 
-## Five-panel lineage integration
+Before changing AADR-backed membership, regenerate `regional_annotations.tsv` for the reviewed source IDs, inspect archive digests, assays, quality flags, and holds, and update the pinned extract digest with the reviewed bytes. An observation key combines the original file digest with `<genetic_id>/Y` or `<genetic_id>/mt`. Reuse that key for a second export of the same observation; separately measured results require their own source and observation ID.
 
-[The five-panel builder](combined_lineages.py) checks the nine Jewish source tables against the historical roster, the public extract, both original panel digests and the two family files. The roster's `mt` field records quality. Only the separately sourced lineage table gives mitochondrial assignments. The exploratory panel has its own companion and stays outside the union.
+## Combined, supplemental, and projected lineages
 
-Keep the four-source mapping independently usable. Verify repeated observations against both exports and the reviewed identities. Keep both origins in Discovery and count the observation once. When testing a replacement, check both companion hashes and rerun `python3 -B verify.py --all-lineages` to compare grouped results to direct label lookups for every historical person.
+[combined_lineages.py](combined_lineages.py) checks the Jewish lineage tables against the historical roster, the public extract, both Jewish panel digests, and the family files. The Jewish roster's `mt` column records quality; only the separately sourced lineage table supplies mitochondrial calls. The exploratory Jewish panel keeps its own companion outside the union. Keep the regional-only mapping independently usable, preserve both origins on repeated exports so each observation counts once, and verify changes with `python3 -B verify.py --all-lineages`.
+
+[supplemental_lineages.py](supplemental_lineages.py) validates canonical 21-column BAM-recovered marker tables under `context/supplemental/*.tsv`, cross-checking `master_id`, `assay`, and sex against owning panels and attaching `method="markers"` calls without altering archive records.
+
+[extensions.py](extensions.py) builds the optional release-bound tree projection (`context/merged/projection.jsonl`) from pinned reference paths (`context/merged/trees.tsv`) and optional marker-anchored Y crosswalks (`context/merged/y_crosswalk.tsv`). Reproduce paths from original references when updating trees, keep raw published labels intact so `*(x...)` negative exclusions remain auditable, and leave provisional published assignments in review-only tables.
+
+## Regional extensions and documentation hygiene
+
+Keep established panel names when a regional roster replaces an earlier subset, archive the earlier release, and verify retained profiles and intervals against it. When publishing a new release, update the release snapshot pointer in [README.md](README.md), [GUIDE.md](GUIDE.md), and [PANELS.md](PANELS.md), record per-panel catalog, overlap, boundary, and exception details in [PANELS.md](PANELS.md), document schema or pipeline changes in [OPERATIONS.md](OPERATIONS.md), and keep [GUIDE.md](GUIDE.md) focused on short, task-first research workflows.
 
 ## Verification Before Opening a PR
 
@@ -53,9 +61,3 @@ When sibling source checkouts are present, also verify full source agreement and
 python3 -B catalog.py --check
 python3 -B verify.py
 ```
-
-## Regional extensions and reference trees
-
-Keep the established panel names when a regional roster replaces an earlier subset. Archive the earlier releases and validate the retained profiles and intervals against them. The Armenian roster includes lower-coverage comparisons outside the panel. Only the five Iron Age additions extend the earlier Eastern Mediterranean roster. Check the two Armenian date holds in both family and lineage searches.
-
-The merged projection requires the reviewed reference paths and provenance table. Validate its binding with Discovery and reproduce the paths from the original references when changing them. Preserve the original version of every label and keep provisional published assignments in review tables.
