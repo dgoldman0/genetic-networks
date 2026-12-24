@@ -979,6 +979,47 @@ class Collection(unittest.TestCase):
             self.assertIn("additional/jewish-genetics/trial.jsonl", second)
             self.assertEqual(assemble(first)["merged.jsonl"], second["merged.jsonl"])
 
+    def test_generic_poseidon_observations_adapter(self):
+        # Generic poseidon_observations handles clean, missing, multi-branch, and provisional '(?)' calls
+        male_row = {
+            "sex": "M", "assessment": "Pass", "assay": "1240K",
+            "mt": "H2a5 (?)", "y": "R1a;R1a1a", "warnings": "ANGSD=0.06",
+        }
+        calls = {
+            r["system"]: r for r in lineages.poseidon_observations(
+                "PL048", male_row, source="Poseidon 2026_Test 1.0.0", source_sha256="a" * 64,
+            )
+        }
+        self.assertIsNone(calls["mt"]["branch"])
+        self.assertEqual(calls["mt"]["support"], "uncertain")
+        self.assertEqual(calls["mt"]["flags"], ["ANGSD=0.06", "Provisional mt assignment: H2a5 (?)"])
+        self.assertIsNone(calls["Y"]["branch"])
+        self.assertEqual(calls["Y"]["support"], "uncertain")
+        self.assertEqual(calls["Y"]["flags"], ["ANGSD=0.06", "Multi-branch Y assignment: R1a;R1a1a"])
+
+        clean_female = {
+            "sex": "F", "assessment": "Pass", "assay": "Shotgun",
+            "mt": "U4a2", "y": "NA", "warnings": "..",
+        }
+        f_calls = list(lineages.poseidon_observations(
+            "PL040", clean_female, source="Poseidon 2026_Test 1.0.0", source_sha256="b" * 64,
+        ))
+        self.assertEqual(len(f_calls), 1)
+        self.assertEqual(f_calls[0]["system"], "mt")
+        self.assertEqual(f_calls[0]["branch"], "U4a2")
+        self.assertEqual(f_calls[0]["support"], "reported")
+        self.assertEqual(f_calls[0]["flags"], [])
+
+        # Fail-closed on female carrying a non-missing Y call or unapproved assessment
+        with self.assertRaisesRegex(ValueError, "Y record"):
+            list(lineages.poseidon_observations(
+                "BAD_F", {**clean_female, "y": "R1a"}, source="s", source_sha256="c" * 64,
+            ))
+        with self.assertRaisesRegex(ValueError, "status"):
+            list(lineages.poseidon_observations(
+                "BAD_A", {**clean_female, "assessment": "FAIL"}, source="s", source_sha256="c" * 64,
+            ))
+
 
 if __name__ == "__main__":
     unittest.main()

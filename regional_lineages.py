@@ -1,5 +1,6 @@
-"""Portable archive observations for the four reviewed regional panels."""
+"""Portable archive observations for the reviewed regional panels."""
 import csv
+from dataclasses import dataclass
 from hashlib import sha256
 import io
 
@@ -211,82 +212,158 @@ def observations(person, row, *, ignore_library_y_manual=False):
                    support="reported" if branch else "uncertain", flags=flags)
 
 
-def carrion_observations(person, row):
-    """Preserve Carrión et al. Cell 2026 Table S1A lineage calls conservatively."""
-    require(row["sex"] in ("M", "F", "U") and row["assessment"] == "Pass",
-            "Review Carrión status for " + person)
-    require(row["sex"] != "F" or row["y"] in ("n/a (female)", ".."), "Review Carrión Y record " + person)
-    for system in ("mt", "Y"):
-        if system == "Y" and row["sex"] != "M":
-            continue
-        value = row[system.lower()].strip()
-        provisional = value.startswith("possibly ")
-        branch = None if (provisional or value in ("..", "n/a (<2x)", "n/a (<2x coverage)", "inconclusive")) else value
-        require(branch is None or (branch.isprintable() and branch[:1].isupper()),
-                "Unknown Carrión lineage code for " + person + ": " + value)
-        flags = []
-        if row["warnings"] not in ("", ".."):
-            flags.append(row["warnings"])
-        if provisional:
-            flags.append(f"Provisional {system} assignment: {value}")
-        yield dict(kind="observation", person=person, system=system, assay=row["assay"],
-                   source=CARRION_ACCESSION + " Table S1A", source_sha256=CARRION_SHA256,
-                   id=f"{person}/{system}", method="archive", branch=branch,
-                   resolution="published Y label" if system == "Y" else "published mtDNA label",
-                   tree=None, version=None,
-                   support="reported" if branch else "uncertain", flags=flags)
+DEFAULT_MISSING_LINEAGES = frozenset({
+    "", "..", "n/a", "NA", "n/a (female)", "n/a (<2x)",
+    "n/a (<2x coverage)", "n/a (sex unknown)", "inconclusive",
+})
+DEFAULT_FEMALE_Y_MISSING = frozenset({"", "..", "n/a", "NA", "n/a (female)"})
 
 
-def feldman_observations(person, row):
-    """Preserve Feldman et al. Cell 2026 (2026_Feldman_Oceania) lineage calls conservatively."""
-    require(row["sex"] in ("M", "F", "U") and row["assessment"] == "S1A included",
-            "Review Feldman status for " + person)
-    require(row["sex"] != "F" or row["y"] in ("n/a", "n/a (female)", ".."), "Review Feldman Y record " + person)
+@dataclass(frozen=True)
+class ExternalSource:
+    """Declarative provenance and lineage-parsing rules for a non-AADR / Poseidon cohort."""
+    dataset: str
+    label: str
+    source: str
+    source_sha256: str
+    required_inputs: tuple[tuple[str, str, str], ...]
+    valid_assessments: tuple[str, ...] = ("Pass",)
+    y_resolution: str = "published Y label"
+    mt_resolution: str = "published mtDNA label"
+    tree: str | None = None
+    version: str | None = None
+    multi_y_flag_prefix: str = "Multi-branch Y assignment"
+    female_y_codes: frozenset[str] = DEFAULT_FEMALE_Y_MISSING
+    missing_codes: frozenset[str] = DEFAULT_MISSING_LINEAGES
+
+
+def is_provisional_lineage(value):
+    low = value.lower()
+    return (
+        low.startswith("possibly ")
+        or "likely" in low
+        or "(?)" in value
+        or value.endswith("?")
+    )
+
+
+def poseidon_observations(
+    person,
+    row,
+    *,
+    source,
+    source_sha256,
+    label="Poseidon",
+    valid_assessments=("Pass",),
+    y_resolution="published Y label",
+    mt_resolution="published mtDNA label",
+    tree=None,
+    version=None,
+    multi_y_flag_prefix="Multi-branch Y assignment",
+    female_y_codes=DEFAULT_FEMALE_Y_MISSING,
+    missing_codes=DEFAULT_MISSING_LINEAGES,
+):
+    """Preserve non-AADR / Poseidon lineage calls conservatively with uniform QC flags."""
+    require(row["sex"] in ("M", "F", "U") and row["assessment"] in valid_assessments,
+            f"Review {label} status for " + person)
+    require(row["sex"] != "F" or row["y"].strip() in female_y_codes,
+            f"Review {label} Y record " + person)
     for system in ("mt", "Y"):
         if system == "Y" and row["sex"] != "M":
             continue
         value = row[system.lower()].strip()
         multi_y = system == "Y" and ";" in value
-        branch = None if (multi_y or value in ("..", "n/a", "n/a (female)", "n/a (<2x)")) else value
+        provisional = (not multi_y) and is_provisional_lineage(value)
+        branch = None if (multi_y or provisional or value in missing_codes) else value
         require(branch is None or (branch.isprintable() and branch[:1].isupper()),
-                "Unknown Feldman lineage code for " + person + ": " + value)
+                f"Unknown {label} lineage code for " + person + ": " + value)
         flags = []
-        if row["warnings"] not in ("", ".."):
+        if row.get("warnings", "") not in ("", ".."):
             flags.append(row["warnings"])
         if multi_y:
-            flags.append(f"Multi-branch pathPhynder Y edge: {value}")
+            flags.append(f"{multi_y_flag_prefix}: {value}")
+        if provisional:
+            flags.append(f"Provisional {system} assignment: {value}")
         yield dict(kind="observation", person=person, system=system, assay=row["assay"],
-                   source=FELDMAN_ZIP_ACCESSION, source_sha256=FELDMAN_ZIP_SHA256,
+                   source=source, source_sha256=source_sha256,
                    id=f"{person}/{system}", method="archive", branch=branch,
-                   resolution="published pathPhynder Y label" if system == "Y" else "published mtDNA label",
-                   tree=None, version=None,
+                   resolution=y_resolution if system == "Y" else mt_resolution,
+                   tree=tree if system == "Y" else None,
+                   version=version if system == "Y" else None,
                    support="reported" if branch else "uncertain", flags=flags)
+
+
+def external_observations(person, row, spec):
+    """Emit lineage observations using a registered ExternalSource specification."""
+    return poseidon_observations(
+        person,
+        row,
+        source=spec.source,
+        source_sha256=spec.source_sha256,
+        label=spec.label,
+        valid_assessments=spec.valid_assessments,
+        y_resolution=spec.y_resolution,
+        mt_resolution=spec.mt_resolution,
+        tree=spec.tree,
+        version=spec.version,
+        multi_y_flag_prefix=spec.multi_y_flag_prefix,
+        female_y_codes=spec.female_y_codes,
+        missing_codes=spec.missing_codes,
+    )
+
+
+CARRION_SOURCE = ExternalSource(
+    dataset="CarrionCell2026",
+    label="Carrión",
+    source=CARRION_ACCESSION + " Table S1A",
+    source_sha256=CARRION_SHA256,
+    required_inputs=((CARRION_FILE, CARRION_ACCESSION, CARRION_SHA256),),
+    valid_assessments=("Pass",),
+    female_y_codes=frozenset({"n/a (female)", ".."}),
+)
+FELDMAN_SOURCE = ExternalSource(
+    dataset="FeldmanCell2026",
+    label="Feldman",
+    source=FELDMAN_ZIP_ACCESSION,
+    source_sha256=FELDMAN_ZIP_SHA256,
+    required_inputs=(
+        (FELDMAN_XLSX_FILE, FELDMAN_XLSX_ACCESSION, FELDMAN_XLSX_SHA256),
+        (FELDMAN_ZIP_FILE, FELDMAN_ZIP_ACCESSION, FELDMAN_ZIP_SHA256),
+    ),
+    valid_assessments=("S1A included",),
+    y_resolution="published pathPhynder Y label",
+    multi_y_flag_prefix="Multi-branch pathPhynder Y edge",
+    female_y_codes=frozenset({"n/a", "n/a (female)", ".."}),
+)
+SIRAK_SOURCE = ExternalSource(
+    dataset="SirakCell2026",
+    label="Sirak",
+    source=SIRAK_ZIP_ACCESSION,
+    source_sha256=SIRAK_ZIP_SHA256,
+    required_inputs=((SIRAK_ZIP_FILE, SIRAK_ZIP_ACCESSION, SIRAK_ZIP_SHA256),),
+    valid_assessments=("S1 yes",),
+    female_y_codes=frozenset({"n/a (female)", ".."}),
+)
+PANEL_EXTERNAL_SOURCES = {
+    "roman_iberia": (CARRION_SOURCE,),
+    "oceania_isea": (FELDMAN_SOURCE,),
+    "americas": (SIRAK_SOURCE,),
+}
+
+
+def carrion_observations(person, row):
+    """Preserve Carrión et al. Cell 2026 Table S1A lineage calls conservatively."""
+    return external_observations(person, row, CARRION_SOURCE)
+
+
+def feldman_observations(person, row):
+    """Preserve Feldman et al. Cell 2026 (2026_Feldman_Oceania) lineage calls conservatively."""
+    return external_observations(person, row, FELDMAN_SOURCE)
 
 
 def sirak_observations(person, row):
     """Preserve Sirak et al. Cell 2026 (2026_Sirak_Colombia) lineage calls conservatively."""
-    require(row["sex"] in ("M", "F", "U") and row["assessment"] == "S1 yes",
-            "Review Sirak status for " + person)
-    require(row["sex"] != "F" or row["y"] in ("n/a (female)", ".."), "Review Sirak Y record " + person)
-    for system in ("mt", "Y"):
-        if system == "Y" and row["sex"] != "M":
-            continue
-        value = row[system.lower()].strip()
-        provisional = value.startswith("possibly ") or "likely" in value.lower()
-        branch = None if (provisional or value in ("..", "n/a", "n/a (<2x)", "n/a (sex unknown)")) else value
-        require(branch is None or (branch.isprintable() and branch[:1].isupper()),
-                "Unknown Sirak lineage code for " + person + ": " + value)
-        flags = []
-        if row["warnings"] not in ("", ".."):
-            flags.append(row["warnings"])
-        if provisional:
-            flags.append(f"Provisional {system} assignment: {value}")
-        yield dict(kind="observation", person=person, system=system, assay=row["assay"],
-                   source=SIRAK_ZIP_ACCESSION, source_sha256=SIRAK_ZIP_SHA256,
-                   id=f"{person}/{system}", method="archive", branch=branch,
-                   resolution="published Y label" if system == "Y" else "published mtDNA label",
-                   tree=None, version=None,
-                   support="reported" if branch else "uncertain", flags=flags)
+    return external_observations(person, row, SIRAK_SOURCE)
 
 
 def validate(name, roster, members, archive, records, non_aadr_people=()):
@@ -369,31 +446,16 @@ def build(files, main, rosters, merged, table, tsv):
         inputs = table(files[f"context/{name}/inputs.tsv"])
         refs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == ANNOTATION]
         require(refs == [(ACCESSION, SHA256)], name + " annotation provenance")
-        if name == "roman_iberia":
-            crefs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == CARRION_FILE]
-            require(crefs == [(CARRION_ACCESSION, CARRION_SHA256)], name + " Carrión provenance")
-        elif name == "oceania_isea":
-            fxrefs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == FELDMAN_XLSX_FILE]
-            fzrefs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == FELDMAN_ZIP_FILE]
-            require(fxrefs == [(FELDMAN_XLSX_ACCESSION, FELDMAN_XLSX_SHA256)]
-                    and fzrefs == [(FELDMAN_ZIP_ACCESSION, FELDMAN_ZIP_SHA256)],
-                    name + " Feldman provenance")
-        elif name == "americas":
-            srefs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == SIRAK_ZIP_FILE]
-            require(srefs == [(SIRAK_ZIP_ACCESSION, SIRAK_ZIP_SHA256)], name + " Sirak provenance")
+        panel_specs = PANEL_EXTERNAL_SOURCES.get(name, ())
+        for spec in panel_specs:
+            for input_id, accession, digest_sha in spec.required_inputs:
+                ext_refs = [(r["public_source_accession"], r["sha256"])
+                            for r in inputs if r["input_id"] == input_id]
+                require(ext_refs == [(accession, digest_sha)], f"{name} {spec.label} provenance")
         panel = main[name][2]
         people = panel.people
-        if name == "roman_iberia":
-            non_aadr = {w for w in people if rosters[name][w]["source_dataset"] == "CarrionCell2026"}
-            non_aadr_fn = carrion_observations
-        elif name == "oceania_isea":
-            non_aadr = {w for w in people if rosters[name][w]["source_dataset"] == "FeldmanCell2026"}
-            non_aadr_fn = feldman_observations
-        elif name == "americas":
-            non_aadr = {w for w in people if rosters[name][w]["source_dataset"] == "SirakCell2026"}
-            non_aadr_fn = sirak_observations
-        else:
-            non_aadr, non_aadr_fn = set(), None
+        spec_by_dataset = {spec.dataset: spec for spec in panel_specs}
+        non_aadr = {w for w in people if rosters[name][w].get("source_dataset") in spec_by_dataset}
         aadr_people = people.keys() - non_aadr
         require(not panel.reserved and seen.isdisjoint(people) and aadr_people <= archive.keys()
                 and non_aadr.isdisjoint(archive.keys()),
@@ -405,8 +467,13 @@ def build(files, main, rosters, merged, table, tsv):
         births = {r["person"]: r["sex"] for r in records if r["kind"] == "birth"}
         calls = [
             r for who in sorted(people)
-            for r in (non_aadr_fn(who, rosters[name][who]) if who in non_aadr
-                      else observations(who, archive[who]))
+            for r in (
+                external_observations(
+                    who, rosters[name][who], spec_by_dataset[rosters[name][who]["source_dataset"]]
+                )
+                if who in non_aadr
+                else observations(who, archive[who])
+            )
         ]
         for obs in supp_by_panel.get(name, ()):
             require(obs["system"] != "Y" or births[obs["person"]] != "F",
