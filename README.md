@@ -1,13 +1,15 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The twenty-seven panels in this collection cover **8,180 historical people**.
-Researchers reported 4,982 chromosome intervals linking 2,379 pairs.
+The twenty-eight panels in this collection cover **8,672 historical people**.
+Researchers reported 5,317 chromosome intervals linking 2,714 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the twenty-seven-panel release](releases/7a520ab9a9f1c345d311d385ad904527ffd23996985d00abd31d7f679e9ccb1e/README.md)
+[Browse the twenty-eight-panel release](releases/dc80a7b6bedb8db195b3ad3a0367a9960c2357a7b09e26de7481b296d172ae5a/README.md)
 for the individual files, counts and sources. The release includes
-Swahili Coast and post-0 CE East Africa (`swahili_coast`, `AADR v66.p1`),
+Early Medieval Slavic-period Central and Eastern Europe (`slavic_period`,
+`2025_Gretzinger_SlavicPeriod`), Swahili Coast and post-0 CE East Africa
+(`swahili_coast`, `AADR v66.p1`),
 Carpathian Basin Sarmatians and Polish Wielbark (`2025_Schuetz_Sarmatians` +
 `2026_Golubinski_Maslomecz`), Iron Age Kazakhstan Elite Nomads
 (`2026_Ghalichi_IAEliteNomads`), continental Americas (`2026_Sirak_Colombia` +
@@ -57,7 +59,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/7a520ab9a9f1c345d311d385ad904527ffd23996985d00abd31d7f679e9ccb1e"
+export COLLECTION="$PWD/releases/dc80a7b6bedb8db195b3ad3a0367a9960c2357a7b09e26de7481b296d172ae5a"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

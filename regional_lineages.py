@@ -28,6 +28,7 @@ AMERICAS_NETWORKS = (*OCEANIA_ISEA_NETWORKS, "americas")
 SARMATIAN_WIELBARK_NETWORKS = (*AMERICAS_NETWORKS, "sarmatian_wielbark")
 KAZAKH_ELITE_NOMADS_NETWORKS = (*SARMATIAN_WIELBARK_NETWORKS, "kazakh_elite_nomads")
 SWAHILI_COAST_NETWORKS = (*KAZAKH_ELITE_NOMADS_NETWORKS, "swahili_coast")
+SLAVIC_PERIOD_NETWORKS = (*SWAHILI_COAST_NETWORKS, "slavic_period")
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -62,6 +63,9 @@ GOLUBINSKI_ZIP_SHA256 = "1abd20c8a7fb5f1894f8030f3ecc4326ae8c694f2dad193780f8d4e
 GHALICHI_ZIP_FILE = "ghalichi_nomads.zip"
 GHALICHI_ZIP_ACCESSION = "Poseidon community-archive 2026_Ghalichi_IAEliteNomads 1.0.1 doi:10.1126/sciadv.aef0108"
 GHALICHI_ZIP_SHA256 = "a49443b449c26e043d12df169383e3a484473f2133ffdbdddb545041b40b4add"
+GRETZINGER_ZIP_FILE = "2025_Gretzinger_SlavicPeriod.zip"
+GRETZINGER_ZIP_ACCESSION = "Poseidon community-archive 2025_Gretzinger_SlavicPeriod v1.0.0 (doi:10.1038/s41586-025-09437-6)"
+GRETZINGER_ZIP_SHA256 = "15c4fd6f91e4c19a3d10573ea3ab6394a20fee3a083370dc3336ef2f84963749"
 SWAHILI_COAST_SHA256 = "a9aaea2248682b04f3f946ea5afc7a179ce532a7bfde5914a0d4b6eacfc1449d"
 OCEANIA_AMERICAS_SHA256 = "c47daa0764fb3c6118ca5243fc0d2dc5bc4cda0674858fa17db6c2d05bd1e469"
 STEPPE_ALTAI_SHA256 = "0f873bc281019e709e780dbe6b660a898f843f6f2623a81ec587f1a8b631d057"
@@ -88,6 +92,8 @@ AADR_V66P1_LIBRARY_Y_MANUAL = frozenset({
 
 def active_networks(container):
     if hasattr(container, "__truediv__"):
+        if (container / "slavic_period.jsonl").exists():
+            return SLAVIC_PERIOD_NETWORKS
         if (container / "swahili_coast.jsonl").exists():
             return SWAHILI_COAST_NETWORKS
         if (container / "kazakh_elite_nomads.jsonl").exists():
@@ -129,6 +135,8 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for k in ("slavic_period", "slavic_period.jsonl", "context/slavic_period/lineages.jsonl")):
+        return SLAVIC_PERIOD_NETWORKS
     if any(k in container for k in ("swahili_coast", "swahili_coast.jsonl", "context/swahili_coast/lineages.jsonl")):
         return SWAHILI_COAST_NETWORKS
     if any(k in container for k in ("kazakh_elite_nomads", "kazakh_elite_nomads.jsonl", "context/kazakh_elite_nomads/lineages.jsonl")):
@@ -408,12 +416,23 @@ GHALICHI_SOURCE = ExternalSource(
     female_y_codes=DEFAULT_FEMALE_Y_MISSING,
     missing_codes=DEFAULT_MISSING_LINEAGES | {"low.cov"},
 )
+GRETZINGER_SOURCE = ExternalSource(
+    dataset="GretzingerNature2025",
+    label="Gretzinger",
+    source=GRETZINGER_ZIP_ACCESSION,
+    source_sha256=GRETZINGER_ZIP_SHA256,
+    required_inputs=((GRETZINGER_ZIP_FILE, GRETZINGER_ZIP_ACCESSION, GRETZINGER_ZIP_SHA256),),
+    valid_assessments=("Pass", "Questionable"),
+    y_resolution="published ISOGG v15.73 Y label",
+    female_y_codes=DEFAULT_FEMALE_Y_MISSING,
+)
 PANEL_EXTERNAL_SOURCES = {
     "roman_iberia": (CARRION_SOURCE,),
     "oceania_isea": (FELDMAN_SOURCE,),
     "americas": (SIRAK_SOURCE,),
     "sarmatian_wielbark": (SCHUETZ_SOURCE, GOLUBINSKI_SOURCE),
     "kazakh_elite_nomads": (GHALICHI_SOURCE,),
+    "slavic_period": (GRETZINGER_SOURCE,),
 }
 
 
@@ -471,7 +490,7 @@ def build(files, main, rosters, merged, table, tsv):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets == SWAHILI_COAST_NETWORKS:
+    if nets in (SWAHILI_COAST_NETWORKS, SLAVIC_PERIOD_NETWORKS):
         pin = SWAHILI_COAST_SHA256
     elif nets in (OCEANIA_ISEA_NETWORKS, AMERICAS_NETWORKS, SARMATIAN_WIELBARK_NETWORKS, KAZAKH_ELITE_NOMADS_NETWORKS):
         pin = OCEANIA_AMERICAS_SHA256

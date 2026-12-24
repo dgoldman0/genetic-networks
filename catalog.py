@@ -16,7 +16,7 @@ import regional_lineages as lineages
 import combined_lineages as combined
 import supplemental_lineages as supplemental
 from schema_v1 import Panel, decode, encode, number, require
-from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, AMERICAS, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, KAZAKH_ELITE_NOMADS, MAGHREB_CANARIES, MEDIEVAL_MED, MEDIEVAL_NW, NUBIA_KULUBNARTI, OCEANIA_ISEA, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SARMATIAN_WIELBARK, SILK_ROAD,
+from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, AMERICAS, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, KAZAKH_ELITE_NOMADS, MAGHREB_CANARIES, MEDIEVAL_MED, MEDIEVAL_NW, NUBIA_KULUBNARTI, OCEANIA_ISEA, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SARMATIAN_WIELBARK, SILK_ROAD, SLAVIC_PERIOD,
                               STEPPE, STEPPE_ALTAI, SWAHILI_COAST, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
@@ -340,7 +340,7 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai", "oceania_isea", "americas", "sarmatian_wielbark", "kazakh_elite_nomads", "swahili_coast"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai", "oceania_isea", "americas", "sarmatian_wielbark", "kazakh_elite_nomads", "swahili_coast", "slavic_period"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -442,6 +442,9 @@ def assemble(files):
     swahili_coast = bool(set(SWAHILI_COAST) & main.keys())
     if swahili_coast:
         require(set(SWAHILI_COAST) <= main.keys() and kazakh_elite_nomads, "Incomplete Swahili Coast panel set")
+    slavic_period = bool(set(SLAVIC_PERIOD) & main.keys())
+    if slavic_period:
+        require(set(SLAVIC_PERIOD) <= main.keys() and swahili_coast, "Incomplete Slavic Period panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -1108,6 +1111,34 @@ def assemble(files):
             "[Mtwapa sensitivity audit](context/swahili_coast/mtwapa_sensitivity.tsv) · "
             "[Distant kinship review](context/swahili_coast/distant_leads.tsv) · "
             "[Swahili Coast clusters](context/swahili_coast/clusters.tsv)", ""])
+    if slavic_period:
+        index = [line.replace("records from all twenty-seven panels.", "records from all twenty-eight panels.")
+                     .replace("all twenty-six regional sources", "all twenty-seven regional sources")
+                     .replace("twenty-six-source regional mapping", "twenty-seven-source regional mapping")
+                     .replace("## Twenty-seven-panel lineage searches", "## Twenty-eight-panel lineage searches")
+                     .replace("the twenty-six regional sources", "the twenty-seven regional sources")
+                     .replace("twenty-seven-source mapping", "twenty-eight-source mapping") for line in index]
+        index.extend(["## Early Medieval Slavic Horizon and Migration Period Central/SE Europe addition", "",
+            "Study 54 (54_slavic_period/) packages 492 deduplicated unique historical profiles from "
+            "Poseidon community-archive 2025_Gretzinger_SlavicPeriod v1.0.0 (Gretzinger et al. Nature "
+            "2025, 221-1553 CE across Germany, Croatia, Poland, Ukraine, and Latvia; 526 >=20k profiles "
+            "collapsed across 27 confirmed 22-autosome duplicate clusters after refuting 4 .janno "
+            "Relation_To=identical typos pointing to unrelated individuals OBM004, NDW039, and NDW118, "
+            "flagging 4 mt-discordant duplicate clusters, and correcting PC2001's inverted date range) "
+            "into [slavic_period.jsonl](slavic_period.jsonl) (335 TV-gated reproducible 12 cM links "
+            "[295 main + 40 pure tv_only-rescued links inside Niederwünsch's R-Y2608 patrilineage], "
+            "339 reviewed family records including 4 Stage-2 validated Niederwünsch-Steuden cross-site "
+            "leads across SP_C008 and SP_C010, 0 cross-panel duplicates or biological kin vs. earlier "
+            "panels, and 190 audited ISOGG v15.73 -> YFull 14 Y-DNA crosswalk placements), bringing the "
+            "twenty-eight-panel union to 8,672 distinct historical profiles, 8,372 historical starts, "
+            "2,714 linked pairs and 5,317 measured intervals.", "",
+            "[Slavic Period families](context/slavic_period/pedigrees.jsonl) · "
+            "[Slavic Period lineages](context/slavic_period/lineages.jsonl) · "
+            "[Cross-panel & Stage-2 validation](context/slavic_period/cross_panel_and_stage2.tsv) · "
+            "[Joint SP_C008/SP_C010 trios](context/slavic_period/sp_c008_c010_trios.tsv) · "
+            "[ISOGG v15.73 Y crosswalk audit](context/slavic_period/y_crosswalk_isogg1573.tsv) · "
+            "[Niederwünsch fold diagnostic](context/slavic_period/niederwuensch_fold_diagnostic.tsv) · "
+            "[Slavic Period clusters](context/slavic_period/clusters.tsv)", ""])
     if levant_modern_alt is not None:
         index.extend(["## Post-0 CE Levant, Arabia, and Nubia modern-entry alternative panel (Study 52)", "",
             "Study 52 (52_levant_palestinian_mesoscale/) adds a standalone alternative panel "
