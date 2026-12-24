@@ -87,6 +87,19 @@ def check_lineages(folder, merged, annotation, exhaustive):
                            if r["finding"] in ("compatible", "label_only")}
                 require("ROQ2" in matched, "Expected projected BAM-recovered mt match R9919.SG -> ROQ2")
                 print(f"Verified live projected search on BAM-recovered mtDNA (R9919.SG: {len(matched)} compatible profiles incl. ROQ2).")
+                if (folder / "context/supplemental/prjeb55223_sb604_y.tsv").exists():
+                    y_probe = report(merged, mappings, sources=sources, start="SB604.SG",
+                                     system="Y", records=families, projection=proj_rows)
+                    y_tree_states = {r["b"] for r in y_probe["comparisons"][0]
+                                     if r["branch_a"] == "J-ZS4306"
+                                     and r["state"] in ("same_branch", "ancestor", "descendant")}
+                    require("ALA035.AG" in y_tree_states and len(y_tree_states) > 0,
+                            "Expected projected BAM-recovered Y tree states for SB604.SG")
+                    require(all(r["finding"] == "review" for r in y_probe["comparisons"][0]),
+                            "Expected conservative review gating for flagged archive Y placeholder on SB604.SG")
+                    print(f"Verified live projected search on BAM-recovered Y-DNA "
+                          f"(SB604.SG J-ZS4306: {len(y_tree_states)} projected tree-state matches, "
+                          f"conservatively gated at review by archive manual-Y flag).")
         replay_labels("combined", merged, mappings, sources, families, union, shared, exhaustive)
         print(f"Verified {len(union.observations)} distinct observations and "
               f"{len(duplicates)} duplicate exports for {len(shared)} reviewed people.")
@@ -104,6 +117,14 @@ def replay_labels(name, merged, mappings, sources, families, evidence, examples,
     for a, b in holds:
         results = report(merged, mappings, sources=sources, start=a)
         require(b not in {r["b"] for r in results["comparisons"][0]}, "Held comparison returned")
+    def archive_blank_pair(left, right):
+        a, b = expected[left], expected[right]
+        return any(x["method"] == "archive" and x["branch"] is None and x["support"] == "uncertain"
+                   and y["method"] == "markers" for x, y in ((a, b), (b, a)))
+
+    reviewed = {(who, sys_name) for (who, sys_name), keys in evidence.calls.items()
+                if len(keys) > 1 and any(blank_archive(expected[x]) == blank_archive(expected[y])
+                                         for i, x in enumerate(keys) for y in keys[i + 1:])}
     # Check direct grouping in both systems against the source labels, including shared profiles.
     pairs = Counter()
     for person in sorted(people):
@@ -111,14 +132,15 @@ def replay_labels(name, merged, mappings, sources, families, evidence, examples,
             continue
         result = report(merged, mappings, sources=sources, start=person, records=families)
         labels = {(r["system"], r["branch"]) for r in expected.values()
-                  if r["person"] == person and r["branch"] and not r["flags"]}
+                  if r["person"] == person and r["branch"] and not r["flags"]
+                  and (r["person"], r["system"]) not in reviewed}
         matches = {(r["person"], r["system"]) for r in expected.values()
-                   if (r["system"], r["branch"]) in labels and not r["flags"] and
+                   if (r["system"], r["branch"]) in labels and not r["flags"]
+                   and (r["person"], r["system"]) not in reviewed and
                    r["person"] != person and tuple(sorted((person, r["person"]))) not in holds}
         actual = {(r["b"], r["system"]) for r in result["comparisons"][0] if r["finding"] == "label_only"}
         grouped = {(other, r["system"]) for r in result["groups"][0] for other in json.loads(r["members"])}
-        bad_reps = [r for r in result["replicates"][0]
-                    if blank_archive(expected[r["left"]]) == blank_archive(expected[r["right"]])]
+        bad_reps = [r for r in result["replicates"][0] if not archive_blank_pair(r["left"], r["right"])]
         require(grouped == actual == matches and not bad_reps,
                 "Changed lineage search for " + person)
         if exhaustive and owners:

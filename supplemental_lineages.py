@@ -25,7 +25,7 @@ def _text(value, label):
     return value.strip()
 
 
-def load(files, panels, table):
+def load(files, panels, table, rosters=None):
     """Validate canonical supplemental lineage TSVs and bind matching rows to owning panels."""
     paths = tables(files)
     if not paths:
@@ -33,6 +33,8 @@ def load(files, panels, table):
     owners = {}
     for name, panel in panels.items():
         for who, profile in panel.people.items():
+            if name == "jewish" and who in owners:
+                continue
             require(who not in owners, "Repeated regional profile " + who)
             owners[who] = (name, profile)
 
@@ -109,7 +111,10 @@ def load(files, panels, table):
             require((gid, system) not in seen_ps, "Conflicting supplemental recovery " + gid)
             seen_ps.add((gid, system))
             owner, profile = owners[gid]
-            require(profile.get("master_id") == mid and profile.get("assay") == assay,
+            owner_mid = profile.get("master_id")
+            if owner_mid is None and rosters and owner in rosters and gid in rosters[owner]:
+                owner_mid = rosters[owner][gid]["master_id"]
+            require(owner_mid == mid and profile.get("assay") == assay,
                     "Supplemental identity or assay mismatch " + gid)
             obs = dict(
                 kind="observation",

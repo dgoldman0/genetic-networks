@@ -1,23 +1,26 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The nineteen panels in this collection cover **6,088 historical people**.
-Researchers reported 4,700 chromosome intervals linking 2,120 pairs.
+The twenty-two panels in this collection cover **6,463 historical people**.
+Researchers reported 4,755 chromosome intervals linking 2,152 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the nineteen-panel release](releases/cd1cc150202b1515f8860c976a29541755f3b283436b996a08c0a5ac684f043a/README.md)
+[Browse the twenty-two-panel release](releases/d9ddd37cd2a9c5d9e5466706c9f0d8bbc1c789629c45fbaa80bf65ef146f8d9c/README.md)
 for the individual files, counts and sources. The release includes
+Iron Age and Early Migration Eurasian Steppe/Altai/Tian Shan, Medieval
+Christian Nubia (Kulubnarti), Maghreb and pre-Hispanic Canary Islands Amazigh,
 Medieval and Early Modern Northwestern Europe, High and Late Medieval
 Mediterranean, Iron Age and Roman-era Northwestern/Central Europe, Bronze Age
 Aegean/Anatolia/Eastern Mediterranean, Early Medieval Carpathian
 Basin/Danube/Volga-Ural migration horizons, Phoenician/Punic/Greek/Etruscan
 Mediterranean, Roman and Byzantine Anatolia/Levant/North Africa, Roman and
 Late Antique Balkans, Roman and Late Antique Italy, Roman and Visigothic
-Iberia, medieval Jewish communities, the Eastern Mediterranean, Armenia,
-the Middle East, the Eurasian Steppe, Xinjiang, Dulan and the Pacific,
-alongside the portable supplemental BAM-recovered lineage standard
-(`context/supplemental/*.tsv`, attaching 117 recovered `PRJEB53564`
-mitochondrial calls across nine regional panels).
+Iberia, medieval Jewish communities (including recovered Norwich burial
+`SB604.SG`), the Eastern Mediterranean, Armenia, the Middle East, Xinjiang,
+Dulan and the Pacific, alongside the portable supplemental BAM-recovered
+lineage standard (`context/supplemental/*.tsv`, attaching 117 recovered
+`PRJEB53564` mitochondrial calls across nine regional panels and `SB604.SG`'s
+direct BAM `YFull` `J-ZS4306*` call).
 
 ## Choose a starting point
 
@@ -43,7 +46,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/cd1cc150202b1515f8860c976a29541755f3b283436b996a08c0a5ac684f043a"
+export COLLECTION="$PWD/releases/d9ddd37cd2a9c5d9e5466706c9f0d8bbc1c789629c45fbaa80bf65ef146f8d9c"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

@@ -19,6 +19,9 @@ AEGEAN_BA_NETWORKS = (*CARPATHIAN_NETWORKS, "aegean_anatolia_ba")
 IRON_AGE_NW_NETWORKS = (*AEGEAN_BA_NETWORKS, "iron_age_nw_europe")
 MEDIEVAL_MED_NETWORKS = (*IRON_AGE_NW_NETWORKS, "medieval_mediterranean")
 MEDIEVAL_NW_NETWORKS = (*MEDIEVAL_MED_NETWORKS, "medieval_nw_europe")
+MAGHREB_CANARIES_NETWORKS = (*MEDIEVAL_NW_NETWORKS, "maghreb_canaries")
+NUBIA_KULUBNARTI_NETWORKS = (*MAGHREB_CANARIES_NETWORKS, "nubia_kulubnarti")
+STEPPE_ALTAI_NETWORKS = (*NUBIA_KULUBNARTI_NETWORKS, "steppe_altai")
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -29,6 +32,7 @@ SHA256 = "4a8e15d0b8d5a8bd6c929ccab7ff83a17091dc91b5e0d8015d9896dd9a5f7f7a"
 CARRION_FILE = "mmc3.xlsx"
 CARRION_ACCESSION = "Carrión et al. Cell 2026 doi:10.1016/j.cell.2026.09.052"
 CARRION_SHA256 = "b5e72b0450c1369665f8e90a4dcc806e32e27d2c2820fa0161d735e24f723511"
+STEPPE_ALTAI_SHA256 = "0f873bc281019e709e780dbe6b660a898f843f6f2623a81ec587f1a8b631d057"
 MEDIEVAL_NW_SHA256 = "e5007611b0afe1192785ca88bbb991774b4f51593e9f84b033eabc38cb82feff"
 IRON_AGE_NW_SHA256 = "fdfe12b043072aaba3ab63752f9664f0a5c1397bcc3adea5236b16cc07082536"
 CARPATHIAN_SHA256 = "27ccd18c5a4386771b4eb2eae99d0114ead0c58775d4087460f7ca798c649052"
@@ -46,6 +50,12 @@ SEX_MAP = {"U": "?", "F": "F", "M": "M", "U (XXY)": "?", "M (XYY)": "?"}
 
 def active_networks(container):
     if hasattr(container, "__truediv__"):
+        if (container / "steppe_altai.jsonl").exists():
+            return STEPPE_ALTAI_NETWORKS
+        if (container / "nubia_kulubnarti.jsonl").exists():
+            return NUBIA_KULUBNARTI_NETWORKS
+        if (container / "maghreb_canaries.jsonl").exists():
+            return MAGHREB_CANARIES_NETWORKS
         if (container / "medieval_nw_europe.jsonl").exists():
             return MEDIEVAL_NW_NETWORKS
         if (container / "medieval_mediterranean.jsonl").exists():
@@ -71,6 +81,12 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for k in ("steppe_altai", "steppe_altai.jsonl", "context/steppe_altai/lineages.jsonl")):
+        return STEPPE_ALTAI_NETWORKS
+    if any(k in container for k in ("nubia_kulubnarti", "nubia_kulubnarti.jsonl", "context/nubia_kulubnarti/lineages.jsonl")):
+        return NUBIA_KULUBNARTI_NETWORKS
+    if any(k in container for k in ("maghreb_canaries", "maghreb_canaries.jsonl", "context/maghreb_canaries/lineages.jsonl")):
+        return MAGHREB_CANARIES_NETWORKS
     if any(k in container for k in ("medieval_nw_europe", "medieval_nw_europe.jsonl", "context/medieval_nw_europe/lineages.jsonl")):
         return MEDIEVAL_NW_NETWORKS
     if any(k in container for k in ("medieval_mediterranean", "medieval_mediterranean.jsonl", "context/medieval_mediterranean/lineages.jsonl")):
@@ -227,7 +243,9 @@ def build(files, main, rosters, merged, table, tsv):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets == MEDIEVAL_NW_NETWORKS:
+    if nets == STEPPE_ALTAI_NETWORKS:
+        pin = STEPPE_ALTAI_SHA256
+    elif nets == MEDIEVAL_NW_NETWORKS:
         pin = MEDIEVAL_NW_SHA256
     elif nets == IRON_AGE_NW_NETWORKS:
         pin = IRON_AGE_NW_SHA256
@@ -256,7 +274,10 @@ def build(files, main, rosters, merged, table, tsv):
     archive = {r["genetic_id"]: r for r in rows}
     seen, seen_aadr, mappings, summaries = set(), set(), [], []
     membership_hash = sha256(files["membership.tsv"]).hexdigest()
-    supp_by_panel, _ = supplemental.load(files, {n: main[n][2] for n in nets}, table)
+    all_panels = {n: main[n][2] for n in nets}
+    if "jewish" in main:
+        all_panels["jewish"] = main["jewish"][2]
+    supp_by_panel, _ = supplemental.load(files, all_panels, table, rosters=rosters)
     for name in nets:
         inputs = table(files[f"context/{name}/inputs.tsv"])
         refs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == ANNOTATION]

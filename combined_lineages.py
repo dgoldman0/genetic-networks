@@ -1,8 +1,8 @@
 """Collect the Jewish handoff and map five primary sources into one historical search."""
 from hashlib import sha256
 import extensions
-
 import regional_lineages as regional
+import supplemental_lineages as supplemental
 from schema_v1 import decode, require
 
 BASE = "context/jewish/"
@@ -18,7 +18,9 @@ SUPP_SOURCE = "PRJEB107193 doi:10.3390/genes17030358 supplement"
 SUPP_HASH = "49cfcf5abde6aedeea2e628beef3883190995ae172f4ccea3438b3b11a8b3ff9"
 EXTRACT = "6c82350ff253145fb790179aa76080df71665d3d4663898d61d34e9a10992298"
 NORWICH_EXTRACT = "8233f1153de6845b0c4d6a64b023e9dc5af32e9863d1cc4fa9ea6648326251ac"
+NORWICH_SB604_EXTRACT = "814fa683bef9b67b5e0cdf238856bf7199d9f67f2ffd3ff3ed6d625b7c43bc75"
 NORWICH_IDS = frozenset({"SB605.SG", "SB676.SG"})
+NORWICH_SB604_IDS = frozenset({"SB604.SG", "SB605.SG", "SB676.SG"})
 
 
 def digest(data):
@@ -26,9 +28,11 @@ def digest(data):
 
 
 def source_calls(files, roster, table):
+    norwich_sb604 = NORWICH_SB604_IDS <= roster.keys()
     norwich = NORWICH_IDS <= roster.keys()
     annotations = files[BASE + "lineage_annotations.tsv"]
-    require(digest(annotations) == (NORWICH_EXTRACT if norwich else EXTRACT), "Changed Jewish lineage extract")
+    expected_extract = NORWICH_SB604_EXTRACT if norwich_sb604 else (NORWICH_EXTRACT if norwich else EXTRACT)
+    require(digest(annotations) == expected_extract, "Changed Jewish lineage extract")
     rows = table(annotations)
     archive = {r["genetic_id"]: r for r in rows}
     require(len(rows) == len(archive) and archive.keys() == roster.keys(), "Jewish lineage roster")
@@ -96,8 +100,9 @@ def check_context(files, table, calls, roster):
             contact = r["evidence"] not in ("measured_only", "time_review") or int(r[mode+"_segments"]) > 0
             require(pair[mode+"_contact"] == str(int(contact)), "Changed Jewish contact")
     labels = table(files[BASE + "erfurt_labels.tsv"])
+    norwich_set = NORWICH_SB604_IDS if (NORWICH_SB604_IDS <= roster.keys()) else NORWICH_IDS
     erfurt = {who for who, r in roster.items()
-              if r["root"] == "1" and r["source"] != "PRJEB107193" and who not in NORWICH_IDS}
+              if r["root"] == "1" and r["source"] != "PRJEB107193" and who not in norwich_set}
     require(len(labels) == len(erfurt) and {r["person"] for r in labels} == erfurt,
             "Erfurt publication inventory")
     archive = {r["genetic_id"]: r for r in table(files[BASE + "lineage_annotations.tsv"])}
@@ -112,10 +117,18 @@ def check_context(files, table, calls, roster):
             and r["continuous"] == "0" and r["chrom"] == "5" for r in overlap), "Erfurt review changed")
 
 
-def build(files, panel, alt, merged, roster, approved, table, tsv):
+def build(files, panel, alt, merged, roster, approved, table, tsv, main_panels=None, rosters=None):
     require(TABLES <= files.keys(), "Incomplete Jewish lineage handoff")
     calls = source_calls(files, roster, table)
     check_context(files, table, calls, roster)
+    supp_jewish = []
+    if main_panels is not None and supplemental.tables(files):
+        supp_by_panel, _ = supplemental.load(files, main_panels, table, rosters=rosters)
+        for obs in supp_by_panel.get("jewish", ()):
+            require(obs["system"] != "Y" or roster[obs["person"]]["sex"] != "F",
+                    "Supplemental Y call on female profile " + obs["person"])
+            supp_jewish.append(obs)
+    all_jewish_calls = calls + supp_jewish
     bindings = table(files[BASE + "lineage_bindings.tsv"])
     require(len(bindings) == len(BINDINGS) and {r["panel"] for r in bindings} == BINDINGS.keys(),
             "Missing lineage binding")
@@ -126,9 +139,9 @@ def build(files, panel, alt, merged, roster, approved, table, tsv):
         require((r["family"], r["lineages"]) == (family, target)
                 and source.digest == r["release"] == digest(files[name])
                 and r["family_sha256"] == digest(files[BASE + family]), "Outdated lineage binding")
-        data = regional.jsonl(source, calls)
-        require(digest(data) == r["lineage_sha256"], "Changed Jewish companion")
-        files[BASE + target] = data
+        arch_data = regional.jsonl(source, calls)
+        require(digest(arch_data) == r["lineage_sha256"], "Changed Jewish companion")
+        files[BASE + target] = regional.jsonl(source, all_jewish_calls) if supp_jewish else arch_data
 
     mapped = [decode(line) for line in files[regional.MAPPING].decode().splitlines()][1:]
     require(panel.people.keys() == {w for w, p in merged.people.items() if "jewish" in p["networks"]}
@@ -154,7 +167,7 @@ def build(files, panel, alt, merged, roster, approved, table, tsv):
         return by_key, archive
 
     first_all, first_arch = index_records(prior)
-    second_all, second_arch = index_records(calls)
+    second_all, second_arch = index_records(all_jewish_calls)
     repeats = first_arch.keys() & second_arch.keys()
     require({who for who, _ in repeats} == approved.keys() and
             all(first_arch[k] == second_arch[k] for k in repeats), "Conflicting shared lineage observation")
@@ -165,17 +178,20 @@ def build(files, panel, alt, merged, roster, approved, table, tsv):
             {r["person"] for r in combined} == merged.people.keys(), "Ambiguous lineage identity")
     summaries = []
     for name, group, held, exports in (("regional", prior, holds, len(prior)),
-                                       ("jewish", calls, [], len(calls)),
-                                       ("combined", combined, holds, len(prior) + len(calls))):
+                                       ("jewish", all_jewish_calls, [], len(all_jewish_calls)),
+                                       ("combined", combined, holds, len(prior) + len(all_jewish_calls))):
         row = regional.coverage(name, {r["person"] for r in group}, group, held)
         summaries.append(dict(row, distinct_records=len(group), exports=exports))
         if name == "jewish":
-            groups = [row]
+            arch_row = regional.coverage(name, {r["person"] for r in calls}, calls, [])
+            groups = [arch_row]
+            norwich_sb604 = NORWICH_SB604_IDS <= roster.keys()
             norwich = NORWICH_IDS <= roster.keys()
+            norwich_set = NORWICH_SB604_IDS if norwich_sb604 else NORWICH_IDS
             parts = ("erfurt", "tarrega", "norwich", "comparison") if norwich else ("erfurt", "tarrega", "comparison")
             for part in parts:
                 ids = {w for w, p in roster.items() if part == ("comparison" if p["root"] == "0" else
-                       "norwich" if w in NORWICH_IDS else
+                       "norwich" if w in norwich_set else
                        "tarrega" if p["source"] == "PRJEB107193" else "erfurt")}
                 groups.append(regional.coverage(part, ids, [r for r in calls if r["person"] in ids], []))
             require(tsv(groups) == files[BASE + "lineage_counts.tsv"], "Jewish lineage counts changed")

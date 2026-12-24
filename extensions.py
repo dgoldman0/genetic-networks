@@ -25,12 +25,15 @@ NORWICH_TREES_PIN = "9bf2a14aef4806808bb24462e9271523e97ebeece5cd6a50ed59ec0a6be
 IRON_AGE_NW_TREES_PIN = "3c8e85722440686f15b442d888d55103c937dd1efd4f1952d37d990f96177390"
 STUDY43_MT_TREES_PIN = "a2f99e557c3a51fd51062c88ebaa9c25b5f5ae4474b90b14f3fa392363f66f4c"
 MEDIEVAL_EUROPE_TREES_PIN = "dc350ee31547a1d970b93a0eed1030c2b56d6a32ffb36ac05bb800aa54ab1b0f"
+STEPPE_ALTAI_TREES_PIN = "b1a94439fa048a2915456839caec728fc2e36146dd78e6ef28fd0c1b770e5028"
 
 
 def extend(files, main, table, tsv):
     med = main["mediterranean"][2]
     _, records, arm = main["lake_sevan"]
-    if "medieval_nw_europe" in main:
+    if "steppe_altai" in main:
+        pins = dict(PINS, **{TREES: STEPPE_ALTAI_TREES_PIN})
+    elif "medieval_nw_europe" in main:
         pins = dict(PINS, **{TREES: MEDIEVAL_EUROPE_TREES_PIN})
     elif supplemental.tables(files):
         pins = dict(PINS, **{TREES: STUDY43_MT_TREES_PIN})

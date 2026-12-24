@@ -16,8 +16,8 @@ import regional_lineages as lineages
 import combined_lineages as combined
 import supplemental_lineages as supplemental
 from schema_v1 import Panel, decode, encode, number, require
-from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, MEDIEVAL_MED, MEDIEVAL_NW, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SILK_ROAD,
-                              STEPPE, active_regions, regional_rosters, check_family, check_intervals)
+from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, MAGHREB_CANARIES, MEDIEVAL_MED, MEDIEVAL_NW, NUBIA_KULUBNARTI, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SILK_ROAD,
+                              STEPPE, STEPPE_ALTAI, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
 SCHEMA_DIGEST = "0680c270b959ffd3d4cb77ac1096dd1285f406315de160e00c09784136123f96"
@@ -301,7 +301,7 @@ def merge(panels, approved, evidence, rosters=None):
                       root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -377,6 +377,15 @@ def assemble(files):
     medieval_nw = bool(set(MEDIEVAL_NW) & main.keys())
     if medieval_nw:
         require(set(MEDIEVAL_NW) <= main.keys() and medieval_med, "Incomplete Medieval NW Europe panel set")
+    maghreb_canaries = bool(set(MAGHREB_CANARIES) & main.keys())
+    if maghreb_canaries:
+        require(set(MAGHREB_CANARIES) <= main.keys() and medieval_nw, "Incomplete Maghreb/Canaries panel set")
+    nubia_kulubnarti = bool(set(NUBIA_KULUBNARTI) & main.keys())
+    if nubia_kulubnarti:
+        require(set(NUBIA_KULUBNARTI) <= main.keys() and maghreb_canaries, "Incomplete Nubia/Kulubnarti panel set")
+    steppe_altai = bool(set(STEPPE_ALTAI) & main.keys())
+    if steppe_altai:
+        require(set(STEPPE_ALTAI) <= main.keys() and nubia_kulubnarti, "Incomplete Steppe/Altai panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -397,8 +406,10 @@ def assemble(files):
         require(alternative is not None and len(old_je.people) == 379 and len(old_je.links) == 144 and
                 all(lk in alternative.links for lk in old_je.links), "Jewish pre-Norwich exploratory baseline")
         leads = {r["genetic_id"]: r["disposition"] for r in table(files["context/jewish/norwich_leads.tsv"])}
+        sb604_admitted = "SB604.SG" in j_panel.people
+        expected_sb604 = "admitted" if sb604_admitted else "outstanding_recovery"
         require(leads == {"SB605.SG": "admitted", "SB676.SG": "admitted",
-                          "SB696.SG": "retained_research_lead", "SB604.SG": "outstanding_recovery",
+                          "SB696.SG": "retained_research_lead", "SB604.SG": expected_sb604,
                           "SB606.SG": "excluded_archived_duplicate", "SB671.SG": "excluded_archived_duplicate"},
                 "Review Norwich cohort leads")
     if extended:
@@ -520,7 +531,10 @@ def assemble(files):
                       "a family relationship or a shared autosomal segment.", ""])
     if combined.TABLES & files.keys():
         require(lineages.MAPPING in files, "Missing regional lineage sources")
-        combined.build(files, main["jewish"][2], alternative, panel, rosters["jewish"], approved, table, tsv)
+        all_panels = {n: main[n][2] for n in lineages.active_networks(main)}
+        all_panels["jewish"] = main["jewish"][2]
+        combined.build(files, main["jewish"][2], alternative, panel, rosters["jewish"], approved, table, tsv,
+                       main_panels=all_panels, rosters=rosters)
         index.extend(["## Five-panel lineage searches", "",
                       "Use the [Jewish main file](context/jewish/lineages.jsonl) with jewish.jsonl "
                       "or its [exploratory counterpart](context/jewish/exploratory_lineages.jsonl) "
@@ -715,24 +729,44 @@ def assemble(files):
             "[Stage 3 raw-BAM diploid validation](context/carpathian_migration/stage3_validation_summary.tsv) · "
             "[Distant kinship review](context/carpathian_migration/distant_leads.tsv)", ""])
     if norwich_jewish:
-        index.extend(["## Medieval Norwich Jewish network update", "",
-            "Study 14 and network_registry/norwich_release promote the Norwich-inclusive 12 cM panel "
-            "([jewish.jsonl](jewish.jsonl): 381 profiles, 30 medieval roots, 164 measured links across "
-            "84 pairs) to the primary Jewish panel and the expanded Norwich-inclusive 8 cM panel "
-            "([alternatives/jewish-exploratory.jsonl](alternatives/jewish-exploratory.jsonl): 318 measured "
-            "links across 149 pairs, combining Study 13's 110 calibrated 8-12 cM Erfurt/Tàrrega links "
-            "with 64 Norwich links) to its exploratory counterpart, bringing the fifteen-panel union to "
-            "3,723 distinct historical profiles, 3,330 historical starts, 1,893 linked pairs and 4,473 "
-            "measured intervals. The pre-Norwich 379-profile primary "
-            "([archive/jewish-erfurt-tarrega.jsonl](archive/jewish-erfurt-tarrega.jsonl)) and exploratory "
-            "([archive/jewish-exploratory-erfurt-tarrega.jsonl](archive/jewish-exploratory-erfurt-tarrega.jsonl)) "
-            "panels remain archived alongside earlier releases. In the Norwich cohort table, SB696.SG "
-            "(Questionable AADR assessment) is retained as a documented research lead pending separate "
-            "investigation, SB604.SG remains outstanding for recovery, and SB606.SG/SB671.SG remain "
-            "excluded following Study 05's archived-genome duplication finding against SB605.SG.", "",
-            "[Norwich cohort leads](context/jewish/norwich_leads.tsv) · "
-            "[Archived pre-Norwich primary](archive/jewish-erfurt-tarrega.jsonl) · "
-            "[Archived pre-Norwich exploratory](archive/jewish-exploratory-erfurt-tarrega.jsonl)", ""])
+        if sb604_admitted:
+            index.extend(["## Medieval Norwich Jewish network update (including SB604.SG)", "",
+                "Studies 14 and 17 and network_registry/norwich_release promote the three-Norwich-root "
+                "12 cM panel ([jewish.jsonl](jewish.jsonl): 382 profiles, 31 medieval roots adding "
+                "SB604.SG alongside SB605.SG and SB676.SG, 197 measured links across 94 pairs) to the "
+                "primary Jewish panel and the expanded three-Norwich-root 8 cM panel "
+                "([alternatives/jewish-exploratory.jsonl](alternatives/jewish-exploratory.jsonl): 367 "
+                "measured links across 161 pairs) to its exploratory counterpart, alongside SB604.SG's "
+                "direct BAM YFull J-ZS4306* supplemental lineage record "
+                "([prjeb55223_sb604_y.tsv](context/supplemental/prjeb55223_sb604_y.tsv)). The pre-Norwich "
+                "379-profile primary ([archive/jewish-erfurt-tarrega.jsonl](archive/jewish-erfurt-tarrega.jsonl)) "
+                "and exploratory ([archive/jewish-exploratory-erfurt-tarrega.jsonl](archive/jewish-exploratory-erfurt-tarrega.jsonl)) "
+                "panels remain archived alongside earlier releases. In the Norwich cohort table, SB696.SG "
+                "(Questionable AADR assessment) remains retained as a documented research lead pending "
+                "separate investigation, and SB606.SG/SB671.SG remain excluded following Study 05's "
+                "archived-genome duplication finding against SB605.SG.", "",
+                "[Norwich cohort leads](context/jewish/norwich_leads.tsv) · "
+                "[Archived pre-Norwich primary](archive/jewish-erfurt-tarrega.jsonl) · "
+                "[Archived pre-Norwich exploratory](archive/jewish-exploratory-erfurt-tarrega.jsonl)", ""])
+        else:
+            index.extend(["## Medieval Norwich Jewish network update", "",
+                "Study 14 and network_registry/norwich_release promote the Norwich-inclusive 12 cM panel "
+                "([jewish.jsonl](jewish.jsonl): 381 profiles, 30 medieval roots, 164 measured links across "
+                "84 pairs) to the primary Jewish panel and the expanded Norwich-inclusive 8 cM panel "
+                "([alternatives/jewish-exploratory.jsonl](alternatives/jewish-exploratory.jsonl): 318 measured "
+                "links across 149 pairs, combining Study 13's 110 calibrated 8-12 cM Erfurt/Tàrrega links "
+                "with 64 Norwich links) to its exploratory counterpart, bringing the fifteen-panel union to "
+                "3,723 distinct historical profiles, 3,330 historical starts, 1,893 linked pairs and 4,473 "
+                "measured intervals. The pre-Norwich 379-profile primary "
+                "([archive/jewish-erfurt-tarrega.jsonl](archive/jewish-erfurt-tarrega.jsonl)) and exploratory "
+                "([archive/jewish-exploratory-erfurt-tarrega.jsonl](archive/jewish-exploratory-erfurt-tarrega.jsonl)) "
+                "panels remain archived alongside earlier releases. In the Norwich cohort table, SB696.SG "
+                "(Questionable AADR assessment) is retained as a documented research lead pending separate "
+                "investigation, SB604.SG remains outstanding for recovery, and SB606.SG/SB671.SG remain "
+                "excluded following Study 05's archived-genome duplication finding against SB605.SG.", "",
+                "[Norwich cohort leads](context/jewish/norwich_leads.tsv) · "
+                "[Archived pre-Norwich primary](archive/jewish-erfurt-tarrega.jsonl) · "
+                "[Archived pre-Norwich exploratory](archive/jewish-exploratory-erfurt-tarrega.jsonl)", ""])
     if aegean_ba:
         index = [line.replace("records from all fifteen panels.", "records from all sixteen panels.")
                      .replace("all fourteen regional sources", "all fifteen regional sources")
@@ -809,6 +843,68 @@ def assemble(files):
             "[Medieval NW Europe families](context/medieval_nw_europe/pedigrees.jsonl) · "
             "[Medieval NW Europe lineages](context/medieval_nw_europe/lineages.jsonl) · "
             "[Distant kinship review](context/medieval_nw_europe/distant_leads.tsv)", ""])
+    if maghreb_canaries:
+        index = [line.replace("records from all nineteen panels.", "records from all twenty panels.")
+                     .replace("all eighteen regional sources", "all nineteen regional sources")
+                     .replace("eighteen-source regional mapping", "nineteen-source regional mapping")
+                     .replace("## Nineteen-panel lineage searches", "## Twenty-panel lineage searches")
+                     .replace("the eighteen regional sources", "the nineteen regional sources")
+                     .replace("nineteen-source mapping", "twenty-source mapping") for line in index]
+        index.extend(["## Maghreb and Canary Islands Amazigh addition", "",
+            "Study 47A (47_north_africa/maghreb_canaries/) adds 47 disjoint North African and pre-Hispanic "
+            "Canary Islands Amazigh burials (AADR v66.p1: Canary Islands 21, Morocco 17, Tunisia 8, "
+            "Algeria 1; 0 reproducible 12 cM panel links, 3 sparse <22-autosome identity holds with 0 "
+            "duplicate skeletons, and 1 Stage 3 raw-BAM diploid-validated Gran Canaria founder/community "
+            "lead gun005.SG × gun008.SG at 380.1 cM >=4 cM / 169.4 cM >=8 cM / 85.5 cM >=12 cM vs. "
+            "36.5-69.4 cM inter-island Tenerife controls; one arm-free profile gun011.SG overlaps the "
+            "Jewish comparison set).", "",
+            "[Maghreb/Canaries families](context/maghreb_canaries/pedigrees.jsonl) · "
+            "[Maghreb/Canaries lineages](context/maghreb_canaries/lineages.jsonl) · "
+            "[Stage 3 raw-BAM diploid validation](context/maghreb_canaries/stage3_pair_summary.tsv) · "
+            "[Distant kinship review](context/maghreb_canaries/distant_leads.tsv)", ""])
+    if nubia_kulubnarti:
+        index = [line.replace("records from all twenty panels.", "records from all twenty-one panels.")
+                     .replace("all nineteen regional sources", "all twenty regional sources")
+                     .replace("nineteen-source regional mapping", "twenty-source regional mapping")
+                     .replace("## Twenty-panel lineage searches", "## Twenty-one-panel lineage searches")
+                     .replace("the nineteen regional sources", "the twenty regional sources")
+                     .replace("twenty-source mapping", "twenty-one-source mapping") for line in index]
+        index.extend(["## Medieval Christian Nubia (Kulubnarti) addition", "",
+            "Study 47B (47_north_africa/nubia_kulubnarti/) adds 65 UDG-treated Medieval Christian Nubian "
+            "burials from Kulubnarti (711-960 CE, Sudan, Sirak et al. Nat Commun 2021; 4 reproducible "
+            "12 cM links, 18 reviewed family records including three Stage 3 raw-BAM diploid-validated "
+            "21-S-46 leads I6324.AG × I6336.AG [390.2 cM >=8 cM], I18521.AG × I18522.AG [292.1 cM], and "
+            "I18518.AG × I6336.AG [254.5 cM] exceeding all 22 cemetery background pairs [max 166.7 cM], "
+            "and 0 identity holds; zero overlap with earlier panels).", "",
+            "[Kulubnarti Nubia families](context/nubia_kulubnarti/pedigrees.jsonl) · "
+            "[Kulubnarti Nubia lineages](context/nubia_kulubnarti/lineages.jsonl) · "
+            "[Stage 3 raw-BAM diploid validation](context/nubia_kulubnarti/stage3_pair_summary.tsv) · "
+            "[Distant kinship review](context/nubia_kulubnarti/distant_leads.tsv)", ""])
+    if steppe_altai:
+        index = [line.replace("records from all twenty-one panels.", "records from all twenty-two panels.")
+                     .replace("all twenty regional sources", "all twenty-one regional sources")
+                     .replace("twenty-source regional mapping", "twenty-one-source regional mapping")
+                     .replace("## Twenty-one-panel lineage searches", "## Twenty-two-panel lineage searches")
+                     .replace("the twenty regional sources", "the twenty-one regional sources")
+                     .replace("twenty-one-source mapping", "twenty-two-source mapping") for line in index]
+        index.extend(["## Iron Age and Early Migration Eurasian Steppe, Altai, and Tian Shan addition", "",
+            "Study 48 (48_steppe_altai/) adds 280 unowned Iron Age and Early Migration Steppe, Altai, "
+            "and Tian Shan burials (1200 BCE-600 CE, AADR v66.p1, across 8 countries) in "
+            "[steppe_altai.jsonl](steppe_altai.jsonl) (18 measured 12 cM links including the 5-person "
+            "Boz-Barmak Saka kindred and two-publication Omsk Sargat link BGD001.AG × I30387.TW, 21 "
+            "reviewed family records, 0 focal identity holds, and 17 arm-free profiles overlapping the "
+            "Jewish comparison set). Stage 3 raw-BAM diploid validation resolves the 160.5 km cross-border "
+            "Kazakhstan-Russia seam bridge BSB002.AG (iron_age_kazakhstan) × MJ-56.SG (steppe_altai) as a "
+            "2nd-degree pair (1,622.5 cM >=8 cM, 43 tracts >=12 cM, max 105.2 cM) and classifies the "
+            "385.3 km Yenisei pair RISE497.SG × RISE554_alt.SG as sub-12 cM Cisbaikal_LNBA founder IBD "
+            "(112.3 cM >=4 cM, 19.5 cM >=8 cM, 0 >=12 cM), bringing the twenty-two-panel union to 6,463 "
+            "distinct historical profiles, 6,163 historical starts, 2,152 linked pairs and 4,755 measured "
+            "intervals.", "",
+            "[Steppe/Altai families](context/steppe_altai/pedigrees.jsonl) · "
+            "[Steppe/Altai lineages](context/steppe_altai/lineages.jsonl) · "
+            "[Stage 3 raw-BAM diploid validation](context/steppe_altai/stage3_pair_summary.tsv) · "
+            "[Cross-panel Steppe seam bridges](context/steppe_altai/seam_bridges.tsv) · "
+            "[Distant kinship review](context/steppe_altai/distant_leads.tsv)", ""])
     supp_files = supplemental.tables(files)
     if supp_files:
         links = " · ".join(f"[{Path(p).stem}]({p})" for p in supp_files)
