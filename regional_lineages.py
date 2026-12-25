@@ -29,6 +29,7 @@ SARMATIAN_WIELBARK_NETWORKS = (*AMERICAS_NETWORKS, "sarmatian_wielbark")
 KAZAKH_ELITE_NOMADS_NETWORKS = (*SARMATIAN_WIELBARK_NETWORKS, "kazakh_elite_nomads")
 SWAHILI_COAST_NETWORKS = (*KAZAKH_ELITE_NOMADS_NETWORKS, "swahili_coast")
 SLAVIC_PERIOD_NETWORKS = (*SWAHILI_COAST_NETWORKS, "slavic_period")
+VIKING_SCANDINAVIA_NETWORKS = (*SLAVIC_PERIOD_NETWORKS, "viking_scandinavia")
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -66,6 +67,7 @@ GHALICHI_ZIP_SHA256 = "a49443b449c26e043d12df169383e3a484473f2133ffdbdddb545041b
 GRETZINGER_ZIP_FILE = "2025_Gretzinger_SlavicPeriod.zip"
 GRETZINGER_ZIP_ACCESSION = "Poseidon community-archive 2025_Gretzinger_SlavicPeriod v1.0.0 (doi:10.1038/s41586-025-09437-6)"
 GRETZINGER_ZIP_SHA256 = "15c4fd6f91e4c19a3d10573ea3ab6394a20fee3a083370dc3336ef2f84963749"
+VIKING_SCANDINAVIA_SHA256 = "32c0d667b0d77a10f252770622c629b44ea74254abcebbb42dfeb823ca821726"
 SWAHILI_COAST_SHA256 = "a9aaea2248682b04f3f946ea5afc7a179ce532a7bfde5914a0d4b6eacfc1449d"
 OCEANIA_AMERICAS_SHA256 = "c47daa0764fb3c6118ca5243fc0d2dc5bc4cda0674858fa17db6c2d05bd1e469"
 STEPPE_ALTAI_SHA256 = "0f873bc281019e709e780dbe6b660a898f843f6f2623a81ec587f1a8b631d057"
@@ -92,6 +94,8 @@ AADR_V66P1_LIBRARY_Y_MANUAL = frozenset({
 
 def active_networks(container):
     if hasattr(container, "__truediv__"):
+        if (container / "viking_scandinavia.jsonl").exists():
+            return VIKING_SCANDINAVIA_NETWORKS
         if (container / "slavic_period.jsonl").exists():
             return SLAVIC_PERIOD_NETWORKS
         if (container / "swahili_coast.jsonl").exists():
@@ -135,6 +139,8 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for k in ("viking_scandinavia", "viking_scandinavia.jsonl", "context/viking_scandinavia/lineages.jsonl")):
+        return VIKING_SCANDINAVIA_NETWORKS
     if any(k in container for k in ("slavic_period", "slavic_period.jsonl", "context/slavic_period/lineages.jsonl")):
         return SLAVIC_PERIOD_NETWORKS
     if any(k in container for k in ("swahili_coast", "swahili_coast.jsonl", "context/swahili_coast/lineages.jsonl")):
@@ -486,11 +492,13 @@ def coverage(name, people, calls, holds):
                 missing_calls=len(systems_present - systems_reported), held_pairs=len(holds))
 
 
-def build(files, main, rosters, merged, table, tsv, *, standalone=False):
+def build(files, main, rosters, merged, table, tsv, *, standalone=False, extra_holds=()):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets in (SWAHILI_COAST_NETWORKS, SLAVIC_PERIOD_NETWORKS):
+    if nets == VIKING_SCANDINAVIA_NETWORKS:
+        pin = VIKING_SCANDINAVIA_SHA256
+    elif nets in (SWAHILI_COAST_NETWORKS, SLAVIC_PERIOD_NETWORKS):
         pin = SWAHILI_COAST_SHA256
     elif nets in (OCEANIA_ISEA_NETWORKS, AMERICAS_NETWORKS, SARMATIAN_WIELBARK_NETWORKS, KAZAKH_ELITE_NOMADS_NETWORKS):
         pin = OCEANIA_AMERICAS_SHA256
@@ -577,6 +585,12 @@ def build(files, main, rosters, merged, table, tsv, *, standalone=False):
                              source="membership.tsv", source_sha256=membership_hash))
     require(len(rows) == len(archive) and seen_aadr == archive.keys(), "Unexpected regional annotation")
     if standalone:
+        seen_holds = {tuple(sorted((h["a"], h["b"]))) for h in all_holds}
+        for h in extra_holds:
+            pair = tuple(sorted((h["a"], h["b"])))
+            if h["a"] in seen and h["b"] in seen and pair not in seen_holds:
+                seen_holds.add(pair)
+                all_holds.append(h)
         sorted_calls = sorted(all_calls, key=lambda r: (r["person"], r["system"], r["id"]))
         sorted_holds = sorted(all_holds, key=lambda r: (min(r["a"], r["b"]), max(r["a"], r["b"]), r["source"]))
         files[MAPPING] = jsonl(merged, sorted_calls + sorted_holds)

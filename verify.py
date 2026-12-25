@@ -34,11 +34,17 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
         sources[name] = panel, records
         expected.update(original.observations)
         holds.update(blocked)
+    families = read(folder / MERGED_ROLES)
     reg_sources = None if canonical else sources
     combined = Evidence(merged, mappings, reg_sources)
     owners = {who: name for name, (panel, _) in sources.items() for who in panel.people}
     people = set(owners)
-    require(combined.observations == expected and combined.holds == holds and
+    expected_reg_holds = set(holds)
+    if canonical:
+        for r in families:
+            if r.get("evidence") == "hold" and r["a"] in people and r["b"] in people:
+                expected_reg_holds.add(tuple(sorted((r["a"], r["b"]))))
+    require(combined.observations == expected and combined.holds == expected_reg_holds and
             {who for who, _ in combined.calls} == people and
             all(sum(expected[k]["method"] == "archive" for k in keys) == 1
                 for keys in combined.calls.values()), "Changed regional lineage evidence")
@@ -47,7 +53,6 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
         raw = tsv(lineages.extract(annotation, aadr_people))
         require(raw == (folder / lineages.ARCHIVE).read_bytes(), "Archive extract mismatch")
         print(f"Reproduced {len(aadr_people)} records from the public annotation file.")
-    families = read(folder / MERGED_ROLES)
     shared = {w for w in people if len(person_networks(merged.people[w])) > 1}
     replay_labels("regional", merged, mappings, reg_sources, families, combined, shared, exhaustive, owners, workers=workers)
     if (folder / full.MAPPING).exists():
@@ -197,7 +202,7 @@ def _replay_chunk(chunk):
             (other, sys_name)
             for label in by_person[person]
             for other, sys_name in by_label[label]
-            if other != person and tuple(sorted((person, other))) not in holds
+            if other != person and tuple(sorted((person, other))) not in blocked
         }
         actual = {(r["b"], r["system"]) for r in res if r["finding"] == "label_only"}
         grouped_set = {(other, r["system"]) for r in grps for other in json.loads(r["members"])}
@@ -328,6 +333,9 @@ def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
         if (folder / "roman_balkans.jsonl").exists():
             deferred_jewish[("I33810.TW", "I33886.TW")] = "roman_balkans"
             deferred_jewish[("I33886.TW", "I33888.TW")] = "roman_balkans"
+        manifest_rows = table((folder / "manifest.tsv").read_bytes())
+        evidence_prefixes = tuple(r["name"] + "/" for r in manifest_rows if r["role"] == "evidence")
+        has_evidence = bool(evidence_prefixes)
         for network, name in contexts:
             source = Panel.read(folder / (network+".jsonl"))
             original = layer(source, name)
@@ -338,13 +346,21 @@ def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
             expected_births.update(original.births)
             expected_pairs.update(own_evidence)
             for person in source.people:
-                # A reviewed shared person may also have contacts in a different source.
+                # A reviewed shared person or evidence layer may also add contacts across or within sources.
                 contacts = combined.adj[person]
-                if len(person_networks(merged.people[person])) > 1 or any(
-                    r["role"] == "evidence" for r in table((folder / "manifest.tsv").read_bytes())
-                ):
+                if len(person_networks(merged.people[person])) > 1 or has_evidence:
                     contacts = contacts & source.people.keys()
-                require(original.adj[person] == contacts, "Changed family contacts")
+                if has_evidence:
+                    extra = contacts - original.adj[person]
+                    require(
+                        original.adj[person] <= contacts and all(
+                            combined.evidence[tuple(sorted((person, other)))]["source"].startswith(evidence_prefixes)
+                            for other in extra
+                        ),
+                        "Changed family contacts",
+                    )
+                else:
+                    require(original.adj[person] == contacts, "Changed family contacts")
             for before, after in ((original.births, combined.births),
                                   (own_evidence, combined.evidence)):
                 for key, record in before.items():
@@ -359,15 +375,18 @@ def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
                             "Deferred shared family record changed")
             print(f"Verified {len(original.births)} {network} birth ranges and "
                   f"{len(original.evidence)} comparisons in both releases.")
-        has_evidence = any(r["role"] == "evidence" for r in table((folder / "manifest.tsv").read_bytes()))
+        extra_pairs = combined.evidence.keys() - expected_pairs
         require(expected_births == combined.births.keys() and
-                (expected_pairs <= combined.evidence.keys() if has_evidence else expected_pairs == combined.evidence.keys()),
+                (expected_pairs <= combined.evidence.keys()
+                 and all(combined.evidence[k]["source"].startswith(evidence_prefixes) for k in extra_pairs)
+                 if has_evidence else expected_pairs == combined.evidence.keys()),
                 "Unexpected evidence in union")
     observed = {(r.entry, r.people, r.span, r.references)
                 for r in routes(merged, {}, all_entries=True)}
     expected, starts, registered, tested = set(), set(), set(), 0
     rows = table((folder / "manifest.tsv").read_bytes())
-    has_evidence = any(r["role"] == "evidence" for r in rows)
+    evidence_prefixes = tuple(r["name"] + "/" for r in rows if r["role"] == "evidence")
+    has_evidence = bool(evidence_prefixes)
     for row in rows:
         if row["role"] in ("context", "evidence"):
             continue
@@ -380,10 +399,25 @@ def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
         for r in routes(panel, {}, all_entries=True):
             expected.add((r.entry, r.people, r.span, tuple(prefix + x for x in r.references)))
         for who in panel.roots:
-            before = {(r.people, tuple(prefix + x for x in r.references))
-                      for r in routes(panel, {}, root=who)}
-            after = {(r.people, r.references) for r in routes(merged, {}, root=who)}
-            require(before <= after if has_evidence else before == after, f"Historical reach changed at {who}")
+            before_r = list(routes(panel, {}, root=who))
+            after_r = list(routes(merged, {}, root=who))
+            before = {(r.people, tuple(prefix + x for x in r.references)) for r in before_r}
+            after = {(r.people, r.references) for r in after_r}
+            if has_evidence:
+                b_dist = {r.last: len(r.people) - 1 for r in before_r}
+                a_dist = {r.last: len(r.people) - 1 for r in after_r}
+                a_by_target = {r.last: r for r in after_r}
+                require(
+                    all(t in a_dist and a_dist[t] <= d for t, d in b_dist.items())
+                    and all(
+                        (a_by_target[t].people, a_by_target[t].references) in before
+                        or any(ref.startswith(evidence_prefixes) for ref in a_by_target[t].references)
+                        for t in b_dist
+                    ),
+                    f"Historical reach changed at {who}",
+                )
+            else:
+                require(before == after, f"Historical reach changed at {who}")
             starts.add(who)
     require(starts == merged.roots and registered == merged.modern, "Starting people changed")
     require(expected <= observed if has_evidence else observed == expected, "Placement routes changed")

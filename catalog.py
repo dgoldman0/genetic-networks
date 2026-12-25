@@ -17,7 +17,7 @@ import combined_lineages as combined
 import supplemental_lineages as supplemental
 from schema_v1 import Panel, Span, decode, encode, label, number, require
 from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, AMERICAS, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, KAZAKH_ELITE_NOMADS, MAGHREB_CANARIES, MEDIEVAL_MED, MEDIEVAL_NW, NUBIA_KULUBNARTI, OCEANIA_ISEA, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SARMATIAN_WIELBARK, SILK_ROAD, SLAVIC_PERIOD,
-                              STEPPE, STEPPE_ALTAI, SWAHILI_COAST, active_regions, regional_rosters, check_family, check_intervals)
+                              STEPPE, STEPPE_ALTAI, SWAHILI_COAST, VIKING_SCANDINAVIA, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
 SCHEMA_DIGEST = "7e65fb357155cbf81542014e707918566a1d093a482b2cab79a3f7395f0a9c4b"
@@ -485,7 +485,7 @@ def merge(panels, approved, evidence, rosters=None, *, maps=None, evidence_layer
                           root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai", "oceania_isea", "americas", "sarmatian_wielbark", "kazakh_elite_nomads", "swahili_coast", "slavic_period"):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai", "oceania_isea", "americas", "sarmatian_wielbark", "kazakh_elite_nomads", "swahili_coast", "slavic_period", "viking_scandinavia"):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -560,7 +560,8 @@ CURATED_CONTEXT = (
     "mtwapa_sensitivity.tsv", "cross_panel_and_stage2.tsv", "sp_c008_c010_trios.tsv",
     "niederwuensch_fold_diagnostic.tsv", "y_crosswalk_isogg1573.tsv",
     "stage2_official_haproh_summary.tsv", "stage2_tract_audit.tsv",
-    "placements_summary.tsv", "concordance_summary.tsv", "clusters.tsv",
+    "placements_summary.tsv", "concordance_summary.tsv",
+    "within_site_baselines.tsv", "stage2_audit.tsv", "stage2_tracts.tsv", "clusters.tsv",
 )
 
 
@@ -786,6 +787,9 @@ def assemble(files, *, legacy_index=False):
     slavic_period = bool(set(SLAVIC_PERIOD) & main.keys())
     if slavic_period:
         require(set(SLAVIC_PERIOD) <= main.keys() and swahili_coast, "Incomplete Slavic Period panel set")
+    viking_scandinavia = bool(set(VIKING_SCANDINAVIA) & main.keys())
+    if viking_scandinavia:
+        require(set(VIKING_SCANDINAVIA) <= main.keys() and slavic_period, "Incomplete Viking Scandinavia panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files
@@ -922,7 +926,7 @@ def assemble(files, *, legacy_index=False):
     if lineages.PACIFIC_INPUTS in files or lineages.ARCHIVE in files:
         require(expanded and lineages.PACIFIC_INPUTS in files and lineages.ARCHIVE in files,
                 "Incomplete regional lineage inputs")
-        lineages.build(files, main, rosters, panel, table, tsv, standalone=canonical)
+        lineages.build(files, main, rosters, panel, table, tsv, standalone=canonical, extra_holds=extra_holds)
         index.extend(["## Regional Y and mitochondrial searches", "",
                       "[Pacific](context/pacific/lineages.jsonl) · "
                       "[Mediterranean](context/mediterranean/lineages.jsonl) · "

@@ -25,6 +25,7 @@ SARMATIAN_WIELBARK = ("sarmatian_wielbark",)
 KAZAKH_ELITE_NOMADS = ("kazakh_elite_nomads",)
 SWAHILI_COAST = ("swahili_coast",)
 SLAVIC_PERIOD = ("slavic_period",)
+VIKING_SCANDINAVIA = ("viking_scandinavia",)
 SILK_ROAD_REGIONS = (*REGIONS, *SILK_ROAD)
 STEPPE_REGIONS = (*SILK_ROAD_REGIONS, *STEPPE)
 IBERIA_REGIONS = (*STEPPE_REGIONS, *IBERIA)
@@ -45,7 +46,8 @@ AMERICAS_REGIONS = (*OCEANIA_ISEA_REGIONS, *AMERICAS)
 SARMATIAN_WIELBARK_REGIONS = (*AMERICAS_REGIONS, *SARMATIAN_WIELBARK)
 KAZAKH_ELITE_NOMADS_REGIONS = (*SARMATIAN_WIELBARK_REGIONS, *KAZAKH_ELITE_NOMADS)
 SWAHILI_COAST_REGIONS = (*KAZAKH_ELITE_NOMADS_REGIONS, *SWAHILI_COAST)
-ALL_REGIONS = (*SWAHILI_COAST_REGIONS, *SLAVIC_PERIOD)
+SLAVIC_PERIOD_REGIONS = (*SWAHILI_COAST_REGIONS, *SLAVIC_PERIOD)
+ALL_REGIONS = (*SLAVIC_PERIOD_REGIONS, *VIKING_SCANDINAVIA)
 REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in REGIONS}
 ALL_REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in ALL_REGIONS}
 SEVAN_ROOTS = {"I15731", "I18166", "I18276", "I18483", "I19326"}
@@ -283,11 +285,17 @@ STEPPE_ALTAI_JEWISH_REVIEW = {
 SARMATIAN_WIELBARK_SHARED_LOTS = frozenset({
     ("masłomęcz", "masłomęcz stan. 15 gr. 20"),
 })
+# Reviewed Trelleborg pit/well 121 shared by two unrelated males with distinct Y haplogroups (R-L151 vs G-CTS4803; 0.1518 mismatch over 508k SNPs).
+VIKING_SCANDINAVIA_SHARED_LOTS = frozenset({
+    ("trelleborg (zealand)", "grube/brønd 121"),
+})
 
 
 def active_regions(mapping):
-    if any(n in mapping for n in SLAVIC_PERIOD) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in SLAVIC_PERIOD):
+    if any(n in mapping for n in VIKING_SCANDINAVIA) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in VIKING_SCANDINAVIA):
         return ALL_REGIONS
+    if any(n in mapping for n in SLAVIC_PERIOD) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in SLAVIC_PERIOD):
+        return SLAVIC_PERIOD_REGIONS
     if any(n in mapping for n in SWAHILI_COAST) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in SWAHILI_COAST):
         return SWAHILI_COAST_REGIONS
     if any(n in mapping for n in KAZAKH_ELITE_NOMADS) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in KAZAKH_ELITE_NOMADS):
@@ -338,7 +346,7 @@ def primary(name, r):
         return r["group"] in ("sevan", "outside")
     if name in CARPATHIAN:
         return r["group"] in ("focal", "steppe_bridge") and r["genetic_id"] not in CARPATHIAN_JEWISH_ARMS
-    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA or name in IRON_AGE_NW or name in MEDIEVAL_MED or name in MEDIEVAL_NW or name in MAGHREB_CANARIES or name in NUBIA_KULUBNARTI or name in STEPPE_ALTAI or name in OCEANIA_ISEA or name in AMERICAS or name in SARMATIAN_WIELBARK or name in KAZAKH_ELITE_NOMADS or name in SWAHILI_COAST or name in SLAVIC_PERIOD:
+    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA or name in IRON_AGE_NW or name in MEDIEVAL_MED or name in MEDIEVAL_NW or name in MAGHREB_CANARIES or name in NUBIA_KULUBNARTI or name in STEPPE_ALTAI or name in OCEANIA_ISEA or name in AMERICAS or name in SARMATIAN_WIELBARK or name in KAZAKH_ELITE_NOMADS or name in SWAHILI_COAST or name in SLAVIC_PERIOD or name in VIKING_SCANDINAVIA:
         return r["group"] == "focal"
     if name == "xinjiang":
         return True
@@ -547,6 +555,15 @@ def slavic_period_flags(r, held_people):
     return ", ".join(items) or "none"
 
 
+def viking_scandinavia_flags(r, held_people):
+    items = [] if r["assessment"] == "Pass" else [r["assessment"]]
+    if r["warnings"] not in ("", "..", "n/a"):
+        items.append("archive warning")
+    if r["master_id"] in held_people:
+        items.append("identity hold on pairwise check")
+    return ", ".join(items) or "none"
+
+
 def flags(r):
     items = [] if r["assessment"] == "Pass" else [r["assessment"]]
     if r["warnings"] not in ("", ".."):
@@ -578,7 +595,8 @@ def regional_rosters(files, main, approved, table):
                 specimen = (site.casefold(), code.casefold())
                 if not ((name in IRON_AGE_NW and specimen in IRON_AGE_NW_SHARED_LOTS)
                         or (name in MEDIEVAL_NW and specimen in MEDIEVAL_NW_SHARED_LOTS)
-                        or (name in SARMATIAN_WIELBARK and specimen in SARMATIAN_WIELBARK_SHARED_LOTS)):
+                        or (name in SARMATIAN_WIELBARK and specimen in SARMATIAN_WIELBARK_SHARED_LOTS)
+                        or (name in VIKING_SCANDINAVIA and specimen in VIKING_SCANDINAVIA_SHARED_LOTS)):
                     require(specimens.setdefault(specimen, who) == who, "Repeated specimen " + who)
             shared[who][name] = r
             if name not in regions:
@@ -766,6 +784,10 @@ def regional_rosters(files, main, approved, table):
                 require(p["archive_assessment"]==r["assessment"] and p["review"]==slavic_period_flags(r, set()),
                         f"{name} review {who}")
                 root = True
+            elif name in VIKING_SCANDINAVIA:
+                require(p["archive_assessment"]==r["assessment"] and p["review"]==viking_scandinavia_flags(r, set()),
+                        f"{name} review {who}")
+                root = True
             elif name == "lake_sevan":
                 root = key in SEVAN_ROOTS or r.get("group") == "outside"
             else:
@@ -920,6 +942,34 @@ def check_family(name, files, bound, roster, table):
         for sr in table(files[f"context/{name}/cross_panel_and_stage2.tsv"]):
             if sr["verdict"] == "validated_cross_site_kin" and sr["a"] in ids and sr["b"] in ids:
                 expected.setdefault(tuple(sorted((sr["a"], sr["b"]))), "lead")
+    elif name in VIKING_SCANDINAVIA:
+        gid_to_mid = {who: rr["master_id"] for who, rr in roster.items()}
+        expected = {}
+        wins = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[f"context/{name}/main_windows.tsv"])
+                if r["a"] in gid_to_mid and r["b"] in gid_to_mid}
+        for r in table(files[f"context/{name}/main_leads.tsv"]):
+            if r["a"] not in gid_to_mid or r["b"] not in gid_to_mid:
+                continue
+            gkey = tuple(sorted((r["a"], r["b"])))
+            w = wins.get(gkey)
+            if (w and r["trigger"] == "1" and r["joint"] == "1"
+                    and r["priority_votes_fwd"] != "NA" and r["priority_votes_fwd"] == r["priority_votes_rev"]
+                    and r["priority_window_fwd"] == r["priority_window_rev"]
+                    and int(r["priority_votes_fwd"]) >= 11 and int(r["date_gap_yr"]) <= 100
+                    and w["both_alleles_excess"] == "1"
+                    and Decimal(w["all_observed"]) < Decimal(w["all_expected"])
+                    and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])):
+                expected.setdefault(tuple(sorted((gid_to_mid[gkey[0]], gid_to_mid[gkey[1]]))), "screen_segment")
+        for sr in table(files[f"context/{name}/stage2_audit.tsv"]):
+            if sr["scope"] != "within_cohort" or sr["a"] not in gid_to_mid or sr["b"] not in gid_to_mid:
+                continue
+            mkey = tuple(sorted((gid_to_mid[sr["a"]], gid_to_mid[sr["b"]])))
+            if sr["verdict"] in ("validated_within_cohort_cross_site_link", "validated_within_cohort_4way_link"):
+                expected.setdefault(mkey, "screen_segment")
+            elif sr["verdict"] == "validated_within_cohort_recorded_low_ov":
+                expected.setdefault(mkey, "unknown")
+            elif sr["verdict"] == "validated_within_cohort_lead":
+                expected.setdefault(mkey, "lead")
     elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA:
         held = {tuple(sorted((r["a"], r["b"]))) for r in table(files[f"context/{name}/identity.tsv"])
                 if r["status"] == "hold" and r["group_a"] == "focal" and r["group_b"] == "focal"}
@@ -1079,6 +1129,61 @@ def check_intervals(files, main, rosters, table):
                 require(Decimal(y) - Decimal(x) == 12, f"{name} tv_only window changed")
                 p0, p1 = sorted((ids[a], ids[b]))
                 expect[f"tv_only_windows.tsv/{a}/{b}"] = (p0, p1, [int(c), int(r["start_bp"]), int(r["end_bp"]), x, y])
+        elif name in VIKING_SCANDINAVIA:
+            focal_ids = set(rosters[name])
+            qual = set()
+            for r in rows("main_leads"):
+                if r["a"] not in focal_ids or r["b"] not in focal_ids:
+                    continue
+                if (r["trigger"] == "1" and r["joint"] == "1"
+                        and r["priority_votes_fwd"] != "NA" and r["priority_votes_fwd"] == r["priority_votes_rev"]
+                        and r["priority_window_fwd"] == r["priority_window_rev"]
+                        and int(r["priority_votes_fwd"]) >= 11 and int(r["date_gap_yr"]) <= 100):
+                    qual.add(tuple(sorted((r["a"], r["b"]))))
+            for r in rows("main_windows"):
+                a, b = r["a"], r["b"]
+                key = tuple(sorted((a, b)))
+                if key not in qual or r["both_alleles_excess"] != "1":
+                    continue
+                c, x, y = r["window"].split(":")
+                if Decimal(x) < 0 or any(Decimal(r[m + "_observed"]) >= Decimal(r[m + "_expected"]) for m in ("all", "tv")):
+                    continue
+                require(Decimal(y) - Decimal(x) == 12, f"{name} window changed")
+                expect[f"main_windows.tsv/{a}/{b}"] = (key[0], key[1], [int(c), int(r["start_bp"]), int(r["end_bp"]), x, y])
+            s2_rows = rows("stage2_audit")
+            cs_pairs = {tuple(sorted((r["a"], r["b"]))) for r in s2_rows
+                        if r["scope"] == "within_cohort" and r["verdict"] == "validated_within_cohort_cross_site_link"}
+            for r in rows("tv_only_windows"):
+                a, b = r["a"], r["b"]
+                key = tuple(sorted((a, b)))
+                if key not in cs_pairs:
+                    continue
+                require(r["both_alleles_excess"] == "1" and Decimal(r["tv_observed"]) < Decimal(r["tv_expected"]),
+                        f"{name} tv_only cross-site gate changed")
+                c, x, y = r["window"].split(":")
+                require(Decimal(x) >= 0 and Decimal(y) - Decimal(x) == 12, f"{name} tv_only window changed")
+                expect[f"tv_only_windows.tsv/{a}/{b}"] = (key[0], key[1], [int(c), int(r["start_bp"]), int(r["end_bp"]), x, y])
+            w4_pairs = {tuple(sorted((r["a"], r["b"]))) for r in s2_rows
+                        if r["scope"] == "within_cohort" and r["verdict"] == "validated_within_cohort_4way_link"}
+            tracts = rows("stage2_tracts")
+            best_tract = {}
+            for pool in ("global_non_minus", "nordic_viking_bundle"):
+                for tr in tracts:
+                    if tr["peer_pool"] != pool or int(tr["null_le_pair_tv"]) != 0 or Decimal(tr["length_cm"]) < 12:
+                        continue
+                    key = tuple(sorted((tr["a"], tr["b"])))
+                    if key not in w4_pairs:
+                        continue
+                    if pool == "nordic_viking_bundle" and key in best_tract:
+                        continue
+                    prev = best_tract.get(key)
+                    if prev is None or Decimal(tr["length_cm"]) > Decimal(prev["length_cm"]):
+                        best_tract[key] = tr
+            for key in sorted(w4_pairs):
+                tr = best_tract[key]
+                expect[f"stage2_tracts.tsv/{key[0]}/{key[1]}/chr{tr['chrom']}"] = (
+                    key[0], key[1], [int(tr["chrom"]), int(tr["start_bp"]), int(tr["end_bp"]), tr["start_cm"], tr["end_cm"]]
+                )
         elif name=="lake_sevan":
             shifts = {int(r["chrom"]):Decimal(r["offset_cm"]) for r in rows("map")}
             require(set(shifts)==set(range(1,23)), "Missing map shift")

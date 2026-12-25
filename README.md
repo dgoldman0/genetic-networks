@@ -1,16 +1,19 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The twenty-eight panels in this collection cover **8,672 historical people**.
-Researchers reported 5,317 chromosome intervals linking 2,714 pairs.
+The twenty-nine panels and three cross-panel evidence layers in this collection cover **9,247 historical people**.
+Researchers reported 5,431 chromosome intervals linking 2,776 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the twenty-eight-panel release](releases/1702f433214e1fbc43bfd3131b117a3152ba4c738ca63ac293a4001c9c935037/README.md)
+[Browse the twenty-nine-panel release](releases/0da4119fa5f4ff4be87548b70d832cfb356538c760dfa833c5f0f41da7e56ebd/README.md)
 for the individual files, counts, and companion links. The primary
-panels span Bronze Age through Early Modern Europe and the Mediterranean,
+panels span Bronze Age through Early Modern Europe (including Viking-Age
+Scandinavia and the Baltic) and the Mediterranean,
 medieval Jewish communities (Erfurt, Tàrrega, and Norwich), the Near East and
 Caucasus, Central Asia and the Eurasian Steppe, North and East Africa, Oceania
-and Island Southeast Asia, and the continental Americas. The release also ships
+and Island Southeast Asia, and the continental Americas, bridged by same-map
+`role: evidence` layers (`pan_mediterranean`, `steppe_danube`, and
+`viking_seams`). The release also ships
 standalone alternative panels (the `8 cM` Jewish exploratory network and a
 post-0 CE Levant/Arabia/Nubia modern-entry panel) alongside portable
 BAM-recovered supplemental lineage tables (`context/supplemental/*.tsv`).
@@ -39,7 +42,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/1702f433214e1fbc43bfd3131b117a3152ba4c738ca63ac293a4001c9c935037"
+export COLLECTION="$PWD/releases/0da4119fa5f4ff4be87548b70d832cfb356538c760dfa833c5f0f41da7e56ebd"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

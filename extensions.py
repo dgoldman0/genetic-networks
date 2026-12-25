@@ -35,12 +35,15 @@ POSEIDON_Y_CROSSWALK_PIN = "899f20eb979b9c25bf8f8cbbc66b20cd7ba5a91c28bc159c7f6b
 SWAHILI_COAST_TREES_PIN = "a0589bf82399176b6b7c9a78feded69343d3a0af3f2162da6fdbea0af47a0716"
 SLAVIC_PERIOD_TREES_PIN = "3cdc0ece668af7fd21b027088241d0fbecf1b49cdb7d97a298c7ea906982f57d"
 SLAVIC_PERIOD_Y_CROSSWALK_PIN = "541c00af03c95af41f42aa5cfe107dc651400a556de578d1777afa833b759f23"
+VIKING_SCANDINAVIA_TREES_PIN = "3ac8526d9f22dbf76f41536f82651ed4bb8390c49e76f7de4de52dc54d00f61e"
 
 
 def extend(files, main, table, tsv):
     med = main["mediterranean"][2]
     _, records, arm = main["lake_sevan"]
-    if "slavic_period" in main and Y_CROSSWALK in files:
+    if "viking_scandinavia" in main and Y_CROSSWALK in files:
+        pins = dict(PINS, **{TREES: VIKING_SCANDINAVIA_TREES_PIN, Y_CROSSWALK: SLAVIC_PERIOD_Y_CROSSWALK_PIN})
+    elif "slavic_period" in main and Y_CROSSWALK in files:
         pins = dict(PINS, **{TREES: SLAVIC_PERIOD_TREES_PIN, Y_CROSSWALK: SLAVIC_PERIOD_Y_CROSSWALK_PIN})
     elif "swahili_coast" in main and Y_CROSSWALK in files:
         pins = dict(PINS, **{TREES: SWAHILI_COAST_TREES_PIN, Y_CROSSWALK: POSEIDON_Y_CROSSWALK_PIN})
