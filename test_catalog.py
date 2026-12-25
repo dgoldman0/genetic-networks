@@ -142,7 +142,7 @@ class Collection(unittest.TestCase):
         self.assertEqual({"mediterranean","jewish","pacific","lake_sevan","middle_east",
                           "dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia","punic_greek_med","carpathian_migration","aegean_anatolia_ba","iron_age_nw_europe","medieval_mediterranean","medieval_nw_europe","maghreb_canaries","nubia_kulubnarti","steppe_altai","oceania_isea","americas","sarmatian_wielbark","kazakh_elite_nomads","swahili_coast","slavic_period","viking_scandinavia"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="main"})
-        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams"},
+        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="evidence"})
         by_id = {r["id"]:r for r in table(result["membership.tsv"])}
         self.assertEqual(by_id["I21116.AG"], dict(id="I21116.AG", panels="jewish,middle_east",
@@ -521,15 +521,17 @@ class Collection(unittest.TestCase):
         self.assertEqual(verify(prev28_clean_v1), prev28_clean_v1.name)
         prev28_v1 = HERE / "releases" / "1702f433214e1fbc43bfd3131b117a3152ba4c738ca63ac293a4001c9c935037"
         self.assertEqual(verify(prev28_v1), prev28_v1.name)
+        prev29_v1 = HERE / "releases" / "0da4119fa5f4ff4be87548b70d832cfb356538c760dfa833c5f0f41da7e56ebd"
+        self.assertEqual(verify(prev29_v1), prev29_v1.name)
         result = assemble(self.files)
         index_text = result["README.md"].decode()
         self.assertNotIn(" addition\n", index_text)
         self.assertIn("## Companion files by panel", index_text)
         self.assertIn("canonical-registry-v1", index_text)
         merged = parsed(result["merged.jsonl"])[1]
-        before = parsed((prev28_v1 / "merged.jsonl").read_bytes())[1]
+        before = parsed((prev29_v1 / "merged.jsonl").read_bytes())[1]
         self.assertTrue(all(merged.people[k]["master_id"] == r["master_id"] for k, r in before.people.items()))
-        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots), len(merged.entries)), (9247, 5431, 8947, 1918))
+        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots), len(merged.entries)), (9247, 5885, 8947, 1918))
         self.assertTrue(set(before.links) <= set(merged.links))
         header, *records = map(json.loads, result["context/merged/projection.jsonl"].splitlines())
         self.assertEqual(header["release"], merged.digest)
@@ -1400,6 +1402,45 @@ class Collection(unittest.TestCase):
                           lambda rows: next(r for r in rows if r["a"] == "DAV-A8.SG" and r["b"] == "DAV-A9.SG").update(window="1:10.00:20.00"))
         with self.assertRaisesRegex(ValueError, "viking_scandinavia window"):
             assemble(self.files)
+
+    def test_study57_isolated_connected_sweeps_evidence_layer(self):
+        result = assemble(self.files)
+        merged = parsed(result["merged.jsonl"])[1]
+        counts = {r["name"]: r for r in table(result["counts.tsv"])}
+        s57 = counts["isolated_connected_sweeps"]
+        self.assertEqual(s57["role"], "evidence")
+        self.assertEqual((int(s57["historical"]), int(s57["linked_pairs"]), int(s57["segments"])), (102, 64, 454))
+        link_pairs = {tuple(sorted((l.a, l.b))) for l in merged.links}
+        for pair in (
+            ("CGG_2_018917.SG", "MGS054.AG"),        # Cifer-Pac <-> Modling 94.7 km
+            ("CSP002.AG", "NUR002.AG"),              # Kaspan-6 -> AKB001[11] 566.1 km
+            ("BIY007.AG", "I30387.TW"),              # Omsk Sargat 45.2 km
+            ("BRE001.AG", "BRE020.AG"),              # Berel cross-panel seam
+            ("CGG_2_023659.SG", "CGG_2_023698.SG"),  # Hallstatt Jura merge
+            ("PCA0031.SG", "PCA0059.SG"),            # Kowalewko rescue
+            ("NDW084", "NDW158"),                    # Niederwuensch H1c UDG=minus rescue
+            ("I17412.AG", "I19384.AG"),              # Mtwapa rescue
+        ):
+            self.assertIn(tuple(sorted(pair)), link_pairs)
+        # Arm-only legacy-map and caveat pairs remain in pedigrees.jsonl without merged.jsonl links
+        merged_arms = {
+            tuple(sorted((r["a"], r["b"]))): r
+            for r in (json.loads(l) for l in result[MERGED_ROLES].splitlines())
+            if r["kind"] == "arm"
+        }
+        for pair in (
+            ("QED-2.SG", "QED-4.SG"),
+            ("I18470.AG", "I18481.AG"),
+            ("NDW015", "NDW079"),
+            ("NDW015", "NDW195"),
+            ("DA57.SG", "DA58.SG"),
+            ("I17409.AG", "I19401.AG"),
+        ):
+            pk = tuple(sorted(pair))
+            self.assertNotIn(pk, link_pairs)
+            self.assertIn(pk, merged_arms)
+            self.assertEqual(merged_arms[pk]["evidence"], "lead")
+            self.assertTrue(merged_arms[pk]["source"].startswith("isolated_connected_sweeps/"))
 
 
 if __name__ == "__main__":

@@ -31,3 +31,4 @@ viking_scandinavia	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1
 pan_mediterranean	grch37_1240k_std	adaptive_kinship_12cm_evidence	Study 55 Pan-Mediterranean cross-panel seams and rescued links on GRCh37 1240K/2M map
 steppe_danube	grch37_1240k_std	steppe_danube_evidence	Studies 46/48/51/53 Steppe-Altai-Xinjiang-Sarmatian-Carpathian cross-panel bridges on GRCh37 1240K map
 viking_seams	grch37_1240k_std	viking_seams_evidence	Study 1/56 Viking Scandinavia cross-panel bridges and mixture hold on GRCh37 1240K/2M map
+isolated_connected_sweeps	grch37_1240k_std	topology_sweeps_evidence	Study 57 topology-partitioned cross-site bridges, cross-panel seams, and local-peer within-site rescues on GRCh37 1240K/2M map
