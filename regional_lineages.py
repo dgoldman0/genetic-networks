@@ -36,6 +36,18 @@ EUROPE_STEPPE_PREHISTORIC_NETWORKS = (
     "central_europe_neolithic_ca",
     "pontic_volga_steppe_ba",
 )
+GLOBAL_EXPANSION_NETWORKS = (
+    *EUROPE_STEPPE_PREHISTORIC_NETWORKS,
+    "mainland_se_asia",
+    "oceania_australia_ext",
+    "sub_saharan_africa",
+    "south_caucasus",
+    "east_asia_tibet_sw",
+    "east_asia_plains_ne_jp_kr",
+    "south_asia_himalayas",
+    "siberia_far_east",
+    "central_asia_bmac_steppe",
+)
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -73,6 +85,10 @@ GHALICHI_ZIP_SHA256 = "a49443b449c26e043d12df169383e3a484473f2133ffdbdddb545041b
 GRETZINGER_ZIP_FILE = "2025_Gretzinger_SlavicPeriod.zip"
 GRETZINGER_ZIP_ACCESSION = "Poseidon community-archive 2025_Gretzinger_SlavicPeriod v1.0.0 (doi:10.1038/s41586-025-09437-6)"
 GRETZINGER_ZIP_SHA256 = "15c4fd6f91e4c19a3d10573ea3ab6394a20fee3a083370dc3336ef2f84963749"
+SKOURTANIOTI_JIA_ZIP_FILE = "2025_SkourtaniotiJia_SCaucasus.zip"
+SKOURTANIOTI_JIA_ZIP_ACCESSION = "Poseidon community-archive 2025_SkourtaniotiJia_SCaucasus v1.0.1 PRJEB89747"
+SKOURTANIOTI_JIA_ZIP_SHA256 = "d650c8ec03b1c21a8f3ad224a21a32ba867c7fd1acc93fdfff2bfa94f14cba2b"
+GLOBAL_EXPANSION_SHA256 = "5e33518d155cbb77f42e392764200b3ab5ab1fdd5023f7c115734da22c56582e"
 EUROPE_STEPPE_PREHISTORIC_SHA256 = "ffbaf8a544694dc442451d275d624b0285843b6e3479733438af3a609c531465"
 VIKING_SCANDINAVIA_SHA256 = "32c0d667b0d77a10f252770622c629b44ea74254abcebbb42dfeb823ca821726"
 SWAHILI_COAST_SHA256 = "a9aaea2248682b04f3f946ea5afc7a179ce532a7bfde5914a0d4b6eacfc1449d"
@@ -90,7 +106,7 @@ STEPPE_SHA256 = "0defd71afde14a5326838183e15218528b7ef25d1688c673bd9fda7ed9c9098
 SILK_ROAD_SHA256 = "ed2c251bec3d86aefbf77493349f75f3360e3d4f36e6a9455b5102cd8ec84143"
 EXTENDED_SHA256 = "054e3d845826ece608c0c538663f975b49336702f1dd64c202d8992fd6043269"
 EXTRACT_SHA256 = "677b2731a5f5a5da49dc2b83ff17d5a08c950b992d084b918fdbe8222320339f"
-SEX_MAP = {"U": "?", "F": "F", "M": "M", "U (XXY)": "?", "M (XYY)": "?"}
+SEX_MAP = {"U": "?", "F": "F", "M": "M", "U (XXY)": "?", "M (XYY)": "?", "F (XXX)": "?"}
 # Audited AADR v66.p1 clerical typos where col 36 (y_manual) repeats a verbatim token from col 45 (Libraries).
 # Pinned strictly to SHA256; activated only for opted-in releases and checked against col 45 during --annotation verification.
 AADR_V66P1_LIBRARY_Y_MANUAL = frozenset({
@@ -100,7 +116,14 @@ AADR_V66P1_LIBRARY_Y_MANUAL = frozenset({
 
 
 def active_networks(container):
+    _ge_names = (
+        "mainland_se_asia", "oceania_australia_ext", "sub_saharan_africa",
+        "south_caucasus", "east_asia_tibet_sw", "east_asia_plains_ne_jp_kr",
+        "south_asia_himalayas", "siberia_far_east", "central_asia_bmac_steppe",
+    )
     if hasattr(container, "__truediv__"):
+        if any((container / f"{n}.jsonl").exists() for n in _ge_names):
+            return GLOBAL_EXPANSION_NETWORKS
         if any((container / f"{n}.jsonl").exists() for n in ("central_europe_steppe_ba", "central_europe_neolithic_ca", "pontic_volga_steppe_ba")):
             return EUROPE_STEPPE_PREHISTORIC_NETWORKS
         if (container / "viking_scandinavia.jsonl").exists():
@@ -148,6 +171,8 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for n in _ge_names for k in (n, f"{n}.jsonl", f"context/{n}/lineages.jsonl")):
+        return GLOBAL_EXPANSION_NETWORKS
     if any(k in container for k in (
         "central_europe_steppe_ba", "central_europe_steppe_ba.jsonl", "context/central_europe_steppe_ba/lineages.jsonl",
         "central_europe_neolithic_ca", "central_europe_neolithic_ca.jsonl", "context/central_europe_neolithic_ca/lineages.jsonl",
@@ -447,6 +472,17 @@ GRETZINGER_SOURCE = ExternalSource(
     y_resolution="published ISOGG v15.73 Y label",
     female_y_codes=DEFAULT_FEMALE_Y_MISSING,
 )
+SKOURTANIOTI_JIA_SOURCE = ExternalSource(
+    dataset="2025_SkourtaniotiJia_SCaucasus",
+    label="Skourtanioti/Jia",
+    source=SKOURTANIOTI_JIA_ZIP_ACCESSION,
+    source_sha256=SKOURTANIOTI_JIA_ZIP_SHA256,
+    required_inputs=((SKOURTANIOTI_JIA_ZIP_FILE, SKOURTANIOTI_JIA_ZIP_ACCESSION, SKOURTANIOTI_JIA_ZIP_SHA256),),
+    valid_assessments=("Pass",),
+    y_resolution="published ISOGG Y label",
+    female_y_codes=DEFAULT_FEMALE_Y_MISSING,
+    missing_codes=DEFAULT_MISSING_LINEAGES | {"can't call", "unable to call"},
+)
 PANEL_EXTERNAL_SOURCES = {
     "roman_iberia": (CARRION_SOURCE,),
     "oceania_isea": (FELDMAN_SOURCE,),
@@ -454,6 +490,7 @@ PANEL_EXTERNAL_SOURCES = {
     "sarmatian_wielbark": (SCHUETZ_SOURCE, GOLUBINSKI_SOURCE),
     "kazakh_elite_nomads": (GHALICHI_SOURCE,),
     "slavic_period": (GRETZINGER_SOURCE,),
+    "south_caucasus": (SKOURTANIOTI_JIA_SOURCE,),
 }
 
 
@@ -511,7 +548,9 @@ def build(files, main, rosters, merged, table, tsv, *, standalone=False, extra_h
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets == EUROPE_STEPPE_PREHISTORIC_NETWORKS:
+    if nets == GLOBAL_EXPANSION_NETWORKS:
+        pin = GLOBAL_EXPANSION_SHA256
+    elif nets == EUROPE_STEPPE_PREHISTORIC_NETWORKS:
         pin = EUROPE_STEPPE_PREHISTORIC_SHA256
     elif nets == VIKING_SCANDINAVIA_NETWORKS:
         pin = VIKING_SCANDINAVIA_SHA256

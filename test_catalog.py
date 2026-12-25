@@ -15,10 +15,10 @@ from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, LEVANT_MODERN_ROLES,
 
 # Protocol-milestone snapshots verified on every default run:
 # 3-panel legacy (e4fd8a02 in test_pacific_only_release), 5-panel extended fixture (d59993f6),
-# pre-maps.tsv 28-panel legacy (dc80a7b6), and the immediately preceding canonical-registry-v1 release (ca634257).
+# pre-maps.tsv 28-panel legacy (dc80a7b6), and the immediately preceding canonical-registry-v1 release (c78b7e05).
 CORE_5_PANEL = "d59993f6d77ef741a91fb700c0747d34860d5278f9ede1f77550eba7f4d290c5"
 LEGACY_28_V0 = "dc80a7b6bedb8db195b3ad3a0367a9960c2357a7b09e26de7481b296d172ae5a"
-PREV_CANONICAL = "ca634257abef6cd5e86aad45b3ee1530655a66a6a6e558ba88ae4988dbc09c35"
+PREV_CANONICAL = "c78b7e05cd8e84aa61dad7eb6591f0961ae1ea94de771eab0873a9910d9382c1"
 # Full historical archive inventory; opt in with VERIFY_ALL_ARCHIVES=1 when refactoring legacy compatibility.
 ARCHIVED_RELEASES = (
     "393ff1c403a9613b0b9c4381fd9216e3447b06d8bf5b285e8a927c086eada34c",
@@ -46,6 +46,7 @@ ARCHIVED_RELEASES = (
     "1702f433214e1fbc43bfd3131b117a3152ba4c738ca63ac293a4001c9c935037",
     "0da4119fa5f4ff4be87548b70d832cfb356538c760dfa833c5f0f41da7e56ebd",
     "aeae696a32e0949b0f52783f68877e0758d1001d1138f9ce80976d8256605947",
+    "ca634257abef6cd5e86aad45b3ee1530655a66a6a6e558ba88ae4988dbc09c35",
 )
 
 
@@ -187,7 +188,8 @@ class Collection(unittest.TestCase):
         panel = self.base_merged
         self.assertEqual(len(panel.people),len({r["master_id"] for r in panel.people.values()}))
         self.assertEqual({"mediterranean","jewish","pacific","lake_sevan","middle_east",
-                          "dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia","punic_greek_med","carpathian_migration","aegean_anatolia_ba","iron_age_nw_europe","medieval_mediterranean","medieval_nw_europe","maghreb_canaries","nubia_kulubnarti","steppe_altai","oceania_isea","americas","sarmatian_wielbark","kazakh_elite_nomads","swahili_coast","slavic_period","viking_scandinavia","central_europe_steppe_ba","central_europe_neolithic_ca","pontic_volga_steppe_ba"},
+                          "dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia","punic_greek_med","carpathian_migration","aegean_anatolia_ba","iron_age_nw_europe","medieval_mediterranean","medieval_nw_europe","maghreb_canaries","nubia_kulubnarti","steppe_altai","oceania_isea","americas","sarmatian_wielbark","kazakh_elite_nomads","swahili_coast","slavic_period","viking_scandinavia","central_europe_steppe_ba","central_europe_neolithic_ca","pontic_volga_steppe_ba",
+                          "mainland_se_asia","oceania_australia_ext","sub_saharan_africa","south_caucasus","east_asia_tibet_sw","east_asia_plains_ne_jp_kr","south_asia_himalayas","siberia_far_east","central_asia_bmac_steppe"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="main"})
         self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps", "network_sweep_32panel", "ostorf_tangermunde_diploid"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="evidence"})
@@ -200,7 +202,8 @@ class Collection(unittest.TestCase):
         self.assertEqual(panel.people["I21116.AG"]["archive_assessment"],"Pass")
         self.assertEqual(panel.people["I21116.AG"]["review"],"none")
         records = self.base_merged_peds
-        for name in ("mediterranean","lake_sevan","middle_east","dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia","punic_greek_med","carpathian_migration","aegean_anatolia_ba","iron_age_nw_europe","medieval_mediterranean","medieval_nw_europe","maghreb_canaries","nubia_kulubnarti","steppe_altai","oceania_isea","americas","sarmatian_wielbark","kazakh_elite_nomads","swahili_coast","slavic_period","viking_scandinavia","central_europe_steppe_ba","central_europe_neolithic_ca","pontic_volga_steppe_ba"):
+        for name in ("mediterranean","lake_sevan","middle_east","dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia","punic_greek_med","carpathian_migration","aegean_anatolia_ba","iron_age_nw_europe","medieval_mediterranean","medieval_nw_europe","maghreb_canaries","nubia_kulubnarti","steppe_altai","oceania_isea","americas","sarmatian_wielbark","kazakh_elite_nomads","swahili_coast","slavic_period","viking_scandinavia","central_europe_steppe_ba","central_europe_neolithic_ca","pontic_volga_steppe_ba",
+                     "mainland_se_asia","oceania_australia_ext","sub_saharan_africa","south_caucasus","east_asia_tibet_sw","east_asia_plains_ne_jp_kr","south_asia_himalayas","siberia_far_east","central_asia_bmac_steppe"):
             source = self.files[f"context/{name}/pedigrees.jsonl"]
             self.assertEqual([dict(r,release=panel.digest,source=name+"/"+r["source"])
                               for r in map(json.loads,source.splitlines())],
@@ -303,7 +306,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(header, dict(kind="lineages", schema=1, release=merged.digest))
         self.assertFalse([r for r in reg_rows if r["kind"] == "mapping"])
         seen, keys, blocked = set(), set(), set()
-        for name in lineages.EUROPE_STEPPE_PREHISTORIC_NETWORKS:
+        for name in lineages.GLOBAL_EXPANSION_NETWORKS:
             panel = parsed(result[name+".jsonl"])[1]
             head, *rows = map(json.loads, result[lineages.path(name)].splitlines())
             self.assertEqual(head["release"], panel.digest)
@@ -315,6 +318,7 @@ class Collection(unittest.TestCase):
                            else {lineages.SCHUETZ_ZIP_SHA256, lineages.GOLUBINSKI_ZIP_SHA256} if name == "sarmatian_wielbark"
                            else {lineages.GHALICHI_ZIP_SHA256} if name == "kazakh_elite_nomads"
                            else {lineages.GRETZINGER_ZIP_SHA256} if name == "slavic_period"
+                           else {lineages.SHA256, lineages.SKOURTANIOTI_JIA_ZIP_SHA256} if name == "south_caucasus"
                            else {lineages.SHA256})
             supp_shas = {digest(result[p]) for p in supplemental.tables(result)}
             for r in rows:
@@ -356,9 +360,9 @@ class Collection(unittest.TestCase):
                                    ("I19393.AG", "I24663.AG")})
         self.assertEqual(seen, {k for k, v in merged.people.items() if person_networks(v) != ["jewish"]})
         self.assertTrue(seen.isdisjoint(merged.modern))
-        self.assertEqual(len(seen), 11422)
-        self.assertEqual(len(keys), 17386)
-        self.assertEqual(len([r for r in reg_rows if r["kind"] == "observation"]), 17386)
+        self.assertEqual(len(seen), 13625)
+        self.assertEqual(len(keys), 20741)
+        self.assertEqual(len([r for r in reg_rows if r["kind"] == "observation"]), 20741)
         self.assertEqual({(r["a"], r["b"]) for r in reg_rows if r["kind"] == "hold"},
                          blocked | {("PCA0333.SG", "PCA0386.SG")})
         self.assertEqual({who for who in seen if "jewish" in person_networks(merged.people[who])},
@@ -370,8 +374,8 @@ class Collection(unittest.TestCase):
         totals = [sum(int(r[k]) for r in counts) for k in
                   ("people","any_reported","y_reported","mt_reported","any_unflagged",
                    "y_unflagged","mt_unflagged","missing_calls","held_pairs")]
-        self.assertEqual(totals, [11422,10085,5701,9267,8455,4504,8071,2300,34])
-        calls = {(r["person"],r["system"]): r for name in lineages.EUROPE_STEPPE_PREHISTORIC_NETWORKS
+        self.assertEqual(totals, [13625,11946,6783,10896,9991,5311,9529,2944,34])
+        calls = {(r["person"],r["system"]): r for name in lineages.GLOBAL_EXPANSION_NETWORKS
                  for r in map(json.loads, result[lineages.path(name)].splitlines())
                  if r["kind"] == "observation" and r["method"] == "archive"}
         self.assertNotIn(("QED-7.SG","Y"), calls)
@@ -438,7 +442,7 @@ class Collection(unittest.TestCase):
         target = self.base_merged
         self.assertEqual(c_head, dict(kind="lineages", schema=1, release=target.digest))
         self.assertFalse([r for r in c_rows if r["kind"] == "mapping"])
-        self.assertEqual(len([r for r in c_rows if r["kind"] == "observation"]), 17520)
+        self.assertEqual(len([r for r in c_rows if r["kind"] == "observation"]), 20875)
         self.assertEqual(len([r for r in c_rows if r["kind"] == "hold"]), 35)
         # Legacy mode (without maps.tsv) rejects evidence layers, and without them preserves union mapping rows
         no_maps = {k: v for k, v in self.files.items() if k != "maps.tsv"}
@@ -456,7 +460,7 @@ class Collection(unittest.TestCase):
         reports = table(result[full.COUNTS])
         self.assertEqual([int(reports[-1][k]) for k in
             ("people","any_reported","any_unflagged","distinct_records","exports","held_pairs")],
-            [11510,10165,8525,17520,17972,35])
+            [13713,12026,10061,20875,21327,35])
 
     def test_jewish_companions(self):
         result = self.base_result
@@ -543,11 +547,11 @@ class Collection(unittest.TestCase):
         merged = self.base_merged
         before = parsed((prev29_s57 / "merged.jsonl").read_bytes())[1]
         self.assertTrue(all(merged.people[k]["master_id"] == r["master_id"] for k, r in before.people.items()))
-        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots), len(merged.entries)), (11510, 6600, 11210, 1918))
+        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots), len(merged.entries)), (13713, 6856, 13413, 1918))
         self.assertTrue(set(before.links) <= set(merged.links))
         header, *records = map(json.loads, result["context/merged/projection.jsonl"].splitlines())
         self.assertEqual(header["release"], merged.digest)
-        self.assertEqual(sum(len(r.get("observations", {})) + len(r.get("crosswalk", {})) for r in records), 11809)
+        self.assertEqual(sum(len(r.get("observations", {})) + len(r.get("crosswalk", {})) for r in records), 13832)
         # Verify preserved pre-Norwich archives, ROQ12 + ROQ12xROQ2 arm, direct Norwich entries, and Norwich cohort leads
         old_main = parsed(result["archive/jewish-erfurt-tarrega.jsonl"])[1]
         old_exp = parsed(result["archive/jewish-exploratory-erfurt-tarrega.jsonl"])[1]
@@ -680,10 +684,10 @@ class Collection(unittest.TestCase):
         proj_rows = [json.loads(l) for l in result["context/merged/projection.jsonl"].splitlines()[1:]
                      if json.loads(l)["kind"] == "project"]
         by_sys = {r["system"]: r for r in proj_rows}
-        self.assertEqual(len(by_sys["Y"]["observations"]), 4207)
+        self.assertEqual(len(by_sys["Y"]["observations"]), 4895)
         self.assertEqual(len(by_sys["Y"]["crosswalk"]), 270)
         self.assertEqual(len(by_sys["Y"]["origins"]), 3)
-        self.assertEqual(len(by_sys["mt"]["observations"]), 7332)
+        self.assertEqual(len(by_sys["mt"]["observations"]), 8667)
         self.assertEqual(len(by_sys["mt"]["origins"]), 3)
         # Both Norwich BAM-derived Y calls (SB604.SG J-ZS4306, SB676.SG E-FGC56002) enter Y projection
         self.assertIn("J-ZS4306", by_sys["Y"]["observations"].values())
@@ -697,7 +701,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(fake_y["flags"], ["Review manual Y annotation UNLISTED_MANUAL_Y"])
         # Tampering with supplemental identity, assay, digest, or marker provenance fails verification
         main_panels = {n: parsed(result[f"{n}.jsonl"])[1]
-                       for n in (*lineages.EUROPE_STEPPE_PREHISTORIC_NETWORKS, "jewish")}
+                       for n in (*lineages.GLOBAL_EXPANSION_NETWORKS, "jewish")}
         for i, (mutate, pattern) in enumerate((
             (lambda rows: next(r for r in rows if r["genetic_id"] == "R11109.SG").update(master_id="WRONG"),
              "Supplemental identity or assay mismatch"),
@@ -1166,7 +1170,7 @@ class Collection(unittest.TestCase):
         y_proj = next(r for r in proj_rows if r["system"] == "Y")
         self.assertEqual(y_proj["crosswalk_source"], cw_path)
         self.assertEqual(y_proj["crosswalk_sha256"], digest(result[cw_path]))
-        self.assertEqual(len(y_proj["observations"]), 4207)
+        self.assertEqual(len(y_proj["observations"]), 4895)
         self.assertEqual(len(y_proj["crosswalk"]), 270)
         self.assertTrue(set(y_proj["observations"]).isdisjoint(y_proj["crosswalk"]))
         # Verify origins include exact AADR, exact non-AADR/Poseidon (tree=None), and Norwich BAM markers
@@ -1312,7 +1316,7 @@ class Collection(unittest.TestCase):
         merged = self.base_merged
         vk_panel = parsed(result["viking_scandinavia.jsonl"])[1]
         self.assertEqual((len(vk_panel.people), len(vk_panel.links)), (575, 22))
-        self.assertEqual(len(table(result["context/merged/trees.tsv"])), 6260)
+        self.assertEqual(len(table(result["context/merged/trees.tsv"])), 6914)
         # Disjoint Viking-Age cohort + Trelleborg shared pit lot both present
         for who in ("CGG_2_106832.SG", "CGG_2_106833.SG", "VK279.SG", "wes056.SG"):
             self.assertEqual(person_networks(merged.people[who]), ["viking_scandinavia"])
@@ -1505,6 +1509,80 @@ class Collection(unittest.TestCase):
         ]
         self.assertEqual(len(ost1_obs), 2)
         self.assertTrue(any(r["method"] == "markers" and r["branch"] == "H1" and r["support"] == "reported" for r in ost1_obs))
+
+    def test_study64_global_coverage_expansion_panels_and_safeguards(self):
+        result = self.base_result
+        merged = self.base_merged
+        expected_panels = (
+            ("mainland_se_asia", 60, 5),
+            ("oceania_australia_ext", 61, 0),
+            ("sub_saharan_africa", 74, 0),
+            ("south_caucasus", 336, 49),
+            ("east_asia_tibet_sw", 320, 54),
+            ("east_asia_plains_ne_jp_kr", 351, 52),
+            ("south_asia_himalayas", 203, 26),
+            ("siberia_far_east", 443, 57),
+            ("central_asia_bmac_steppe", 355, 13),
+        )
+        for pname, n_people, n_links in expected_panels:
+            p = parsed(result[f"{pname}.jsonl"])[1]
+            self.assertEqual((len(p.people), len(p.links)), (n_people, n_links))
+            self.assertIn(f"context/{pname}/distant_leads.tsv", result)
+            self.assertIn(f"context/{pname}/seam_leads.tsv", result)
+            # Surface-pass panels must contain strictly within-site links (0 cross-site links)
+            roster = {r["genetic_id"]: r for r in table(result[f"context/{pname}/people.tsv"]) if r["group"] == "focal"}
+            for lk in p.links:
+                self.assertEqual(roster[lk.a]["site"], roster[lk.b]["site"])
+        # Package-scoped Poseidon NAT002_ss (south_caucasus) and AADR NAT002.SG (east_asia_plains_ne_jp_kr) coexist cleanly
+        self.assertEqual(person_networks(merged.people["NAT002_ss"]), ["south_caucasus"])
+        self.assertEqual(person_networks(merged.people["NAT002.SG"]), ["east_asia_plains_ne_jp_kr"])
+        self.assertEqual(merged.people["NAT002_ss"]["master_id"], "NAT002_ss")
+        self.assertEqual(merged.people["NAT002.SG"]["master_id"], "NAT002")
+        # Audited shared lots and empty skeletal codes (Zana.SG, TSV018_ss) are retained
+        for who, owner in (
+            ("KLD011_ss", "south_caucasus"), ("KLD016_ss", "south_caucasus"),
+            ("TRB009_ss", "south_caucasus"), ("TRB013_ss", "south_caucasus"),
+            ("TSH006_ss", "south_caucasus"), ("TSH007_ss", "south_caucasus"),
+            ("Zana.SG", "south_caucasus"), ("TSV018_ss", "south_caucasus"),
+            ("M21.TW", "east_asia_plains_ne_jp_kr"), ("M21_Wd.TW", "east_asia_plains_ne_jp_kr"),
+        ):
+            self.assertEqual(person_networks(merged.people[who]), [owner])
+        # Aneuploid F (XXX) YPN020.SG is conservatively flagged without automatic grouping and sex="?" in pedigrees
+        msea_calls = {
+            (r["person"], r["system"]): r
+            for r in map(json.loads, result[lineages.path("mainland_se_asia")].splitlines()[1:])
+            if r["kind"] == "observation"
+        }
+        self.assertNotIn(("YPN020.SG", "Y"), msea_calls)
+        self.assertIn("Archive sex annotation F (XXX)", msea_calls["YPN020.SG", "mt"]["flags"])
+        msea_peds = [json.loads(l) for l in result["context/mainland_se_asia/pedigrees.jsonl"].splitlines()]
+        self.assertEqual(next(r for r in msea_peds if r.get("person") == "YPN020.SG")["sex"], "?")
+        # Poseidon Skourtanioti/Jia "can't call" / "unable to call" Y records stay conservatively unresolved
+        sc_calls = {
+            (r["person"], r["system"]): r
+            for r in map(json.loads, result[lineages.path("south_caucasus")].splitlines()[1:])
+            if r["kind"] == "observation"
+        }
+        for who in ("MUK001_ss", "TSV006_ss"):
+            self.assertIsNone(sc_calls[who, "Y"]["branch"])
+            self.assertEqual(sc_calls[who, "Y"]["support"], "uncertain")
+        # Representative within-site links from Study 64 panels enter merged.jsonl
+        link_pairs = {tuple(sorted((l.a, l.b))) for l in merged.links}
+        for pair in (
+            ("YPN003.SG", "YPN007.SG"),
+            ("AG3001_ss", "AG3012-AG3013_ss"),
+            ("C050.AG", "C208.AG"),
+            ("95JJLM09.AG", "95JJLM10.AG"),
+            ("I10000.AG", "I6554.AG"),
+            ("DA334.SG", "DA335.SG"),
+            ("I11519.AG", "I5604.AG"),
+        ):
+            self.assertIn(tuple(sorted(pair)), link_pairs)
+        # Representative tamper check on a Study 64 window fails verification
+        self.change_table("context/south_caucasus/main_windows.tsv",
+                          lambda rows: next(r for r in rows if r["a"] == "AG3001_ss" and r["b"] == "AG3012-AG3013_ss").update(window="2:185.23:195.23"))
+        with self.assertRaisesRegex(ValueError, "south_caucasus window"):
+            assemble(self.files)
 
 
 if __name__ == "__main__":

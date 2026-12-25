@@ -27,6 +27,17 @@ SWAHILI_COAST = ("swahili_coast",)
 SLAVIC_PERIOD = ("slavic_period",)
 VIKING_SCANDINAVIA = ("viking_scandinavia",)
 EUROPE_STEPPE_PREHISTORIC = ("central_europe_steppe_ba", "central_europe_neolithic_ca", "pontic_volga_steppe_ba")
+GLOBAL_EXPANSION = (
+    "mainland_se_asia",
+    "oceania_australia_ext",
+    "sub_saharan_africa",
+    "south_caucasus",
+    "east_asia_tibet_sw",
+    "east_asia_plains_ne_jp_kr",
+    "south_asia_himalayas",
+    "siberia_far_east",
+    "central_asia_bmac_steppe",
+)
 SILK_ROAD_REGIONS = (*REGIONS, *SILK_ROAD)
 STEPPE_REGIONS = (*SILK_ROAD_REGIONS, *STEPPE)
 IBERIA_REGIONS = (*STEPPE_REGIONS, *IBERIA)
@@ -49,7 +60,8 @@ KAZAKH_ELITE_NOMADS_REGIONS = (*SARMATIAN_WIELBARK_REGIONS, *KAZAKH_ELITE_NOMADS
 SWAHILI_COAST_REGIONS = (*KAZAKH_ELITE_NOMADS_REGIONS, *SWAHILI_COAST)
 SLAVIC_PERIOD_REGIONS = (*SWAHILI_COAST_REGIONS, *SLAVIC_PERIOD)
 VIKING_SCANDINAVIA_REGIONS = (*SLAVIC_PERIOD_REGIONS, *VIKING_SCANDINAVIA)
-ALL_REGIONS = (*VIKING_SCANDINAVIA_REGIONS, *EUROPE_STEPPE_PREHISTORIC)
+EUROPE_STEPPE_PREHISTORIC_REGIONS = (*VIKING_SCANDINAVIA_REGIONS, *EUROPE_STEPPE_PREHISTORIC)
+ALL_REGIONS = (*EUROPE_STEPPE_PREHISTORIC_REGIONS, *GLOBAL_EXPANSION)
 REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in REGIONS}
 ALL_REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in ALL_REGIONS}
 SEVAN_ROOTS = {"I15731", "I18166", "I18276", "I18483", "I19326"}
@@ -291,11 +303,24 @@ SARMATIAN_WIELBARK_SHARED_LOTS = frozenset({
 VIKING_SCANDINAVIA_SHARED_LOTS = frozenset({
     ("trelleborg (zealand)", "grube/brønd 121"),
 })
+# Audited collective graves / tomb lots shared by distinct, non-duplicate individuals in Study 64 panels:
+# Klde Grave No83 (III) (KLD011_ss M X2i vs KLD016_ss F U5a1a2a),
+# Taribana Kurgan 1 (TRB009_ss F HV2a, TRB010_ss M H13a1a2, TRB011_ss M W3b, TRB013_ss F R0a1a),
+# Tsaishi Pit Grave No2 (TSH006_ss F T2i 1292-1395 calCE vs TSH007_ss F U5a1f 900-700 BCE),
+# Wadian M21 (M21.TW M O-M1706 vs M21_Wd.TW M C-M407, unrelated autosomal p0 = 0.15381).
+GLOBAL_EXPANSION_SHARED_LOTS = frozenset({
+    ("klde (akhaltsikhe municipality)", "2748;grave no83 (iii)"),
+    ("taribana (dedoplistkaro municipality, kakheti)", "mmvas8;kurgan 1"),
+    ("tsaishi (tsatskhvi, zugdidi municipality, samegrelo)", "mmvas11;pit grave no2"),
+    ("wadian (henan, yuzhou)", "2021wd6t0824m21"),
+})
 
 
 def active_regions(mapping):
-    if any(n in mapping for n in EUROPE_STEPPE_PREHISTORIC) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in EUROPE_STEPPE_PREHISTORIC):
+    if any(n in mapping for n in GLOBAL_EXPANSION) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in GLOBAL_EXPANSION):
         return ALL_REGIONS
+    if any(n in mapping for n in EUROPE_STEPPE_PREHISTORIC) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in EUROPE_STEPPE_PREHISTORIC):
+        return EUROPE_STEPPE_PREHISTORIC_REGIONS
     if any(n in mapping for n in VIKING_SCANDINAVIA) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in VIKING_SCANDINAVIA):
         return VIKING_SCANDINAVIA_REGIONS
     if any(n in mapping for n in SLAVIC_PERIOD) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in SLAVIC_PERIOD):
@@ -350,7 +375,7 @@ def primary(name, r):
         return r["group"] in ("sevan", "outside")
     if name in CARPATHIAN:
         return r["group"] in ("focal", "steppe_bridge") and r["genetic_id"] not in CARPATHIAN_JEWISH_ARMS
-    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA or name in IRON_AGE_NW or name in MEDIEVAL_MED or name in MEDIEVAL_NW or name in MAGHREB_CANARIES or name in NUBIA_KULUBNARTI or name in STEPPE_ALTAI or name in OCEANIA_ISEA or name in AMERICAS or name in SARMATIAN_WIELBARK or name in KAZAKH_ELITE_NOMADS or name in SWAHILI_COAST or name in SLAVIC_PERIOD or name in VIKING_SCANDINAVIA or name in EUROPE_STEPPE_PREHISTORIC:
+    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA or name in IRON_AGE_NW or name in MEDIEVAL_MED or name in MEDIEVAL_NW or name in MAGHREB_CANARIES or name in NUBIA_KULUBNARTI or name in STEPPE_ALTAI or name in OCEANIA_ISEA or name in AMERICAS or name in SARMATIAN_WIELBARK or name in KAZAKH_ELITE_NOMADS or name in SWAHILI_COAST or name in SLAVIC_PERIOD or name in VIKING_SCANDINAVIA or name in EUROPE_STEPPE_PREHISTORIC or name in GLOBAL_EXPANSION:
         return r["group"] == "focal"
     if name == "xinjiang":
         return True
@@ -581,6 +606,106 @@ def europe_steppe_prehistoric_flags(name, r):
     return ", ".join(items) or "none"
 
 
+def global_expansion_flags(r):
+    items = [] if r["assessment"] == "Pass" else [r["assessment"]]
+    if r["warnings"] not in ("", "..", "n/a"):
+        items.append("archive warning")
+    if r["dup_cluster"]:
+        items.append(f"collapsed within-cohort duplicate cluster {r['dup_cluster']}")
+    if "mt_discordant" in r["qc_flags"]:
+        items.append("mt-discordant duplicate cluster")
+    return ", ".join(items) or "none"
+
+
+def _global_expansion_links(name, files, roster, table):
+    """Reconstruct strict within-site Study 64 surface links (Tier 1 main + Tier 2 tv_only rescue)."""
+    base = f"context/{name}/"
+    focal_ids = set(roster)
+    ml = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[base + "main_leads.tsv"])
+          if r["a"] in focal_ids and r["b"] in focal_ids}
+    mw = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[base + "main_windows.tsv"])
+          if r["a"] in focal_ids and r["b"] in focal_ids}
+    tl = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[base + "tv_only_leads.tsv"])
+          if r["a"] in focal_ids and r["b"] in focal_ids}
+    tw = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[base + "tv_only_windows.tsv"])
+          if r["a"] in focal_ids and r["b"] in focal_ids}
+    comp_main, comp_tv, med_main, med_tv = set(), set(), {}, {}
+    for r in table(files[base + "within_site_baselines.tsv"]):
+        sk = (r["country"], r["site"])
+        if int(r["main_compressed_lt_099"]):
+            comp_main.add(sk)
+        if int(r["tv_compressed_lt_099"]):
+            comp_tv.add(sk)
+        if r["main_median_ratio_all"] not in ("", "NA"):
+            med_main[sk] = float(r["main_median_ratio_all"])
+        if r["tv_only_median_ratio"] not in ("", "NA"):
+            med_tv[sk] = float(r["tv_only_median_ratio"])
+
+    def votes_ok(r):
+        vf, vr = r["priority_votes_fwd"], r["priority_votes_rev"]
+        return (vf not in ("NA", "", "-") and vf == vr
+                and r["priority_window_fwd"] == r["priority_window_rev"]
+                and int(vf) >= 11)
+
+    def tv_ok_12cm(pk):
+        rt, wt = tl.get(pk), tw.get(pk)
+        return (rt is not None and wt is not None and votes_ok(rt)
+                and wt["both_alleles_excess"] == "1"
+                and Decimal(wt["tv_observed"]) < Decimal(wt["tv_expected"]))
+
+    cs_trig = {u for pk, r in ml.items() if r["geo"] == "cross_site" and r["trigger"] == "1" for u in pk}
+
+    def pocket_trips(pk, rv, rtv):
+        pa, pb = roster[pk[0]], roster[pk[1]]
+        if not (int(pa["mean_ce"]) < -6000 or int(pb["mean_ce"]) < -6000 or pk[0] in cs_trig or pk[1] in cs_trig):
+            return False
+        return not (rv <= 0.85 and rtv <= 0.85)
+
+    expect, linked = {}, set()
+    for pk, r in sorted(ml.items()):
+        w = mw.get(pk)
+        if not (w and r["geo"] == "within_site" and r["trigger"] == "1" and r["joint"] == "1"
+                and votes_ok(r) and int(r["date_gap_yr"]) <= 100 and w["both_alleles_excess"] == "1"
+                and Decimal(w["all_observed"]) < Decimal(w["all_expected"])
+                and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])):
+            continue
+        pa = roster[pk[0]]
+        sk = (pa["country"], pa["site"])
+        both_near = (sk in comp_main and sk in comp_tv
+                     and (float(r["ratio"]) > med_main.get(sk, 1.0) - 0.05
+                          or float(r["ratio_tv"]) > med_tv.get(sk, 1.0) - 0.05))
+        if pocket_trips(pk, float(r["ratio"]), float(r["ratio_tv"])) or both_near:
+            continue
+        if sk in comp_main and not tv_ok_12cm(pk):
+            continue
+        require(roster[pk[0]]["site"] == roster[pk[1]]["site"], f"{name} surface link crosses site")
+        c, x, y = w["window"].split(":")
+        require(Decimal(x) >= 0 and Decimal(y) - Decimal(x) == 12, f"{name} window changed")
+        expect[f"main_windows.tsv/{w['a']}/{w['b']}"] = (pk[0], pk[1], [int(c), int(w["start_bp"]), int(w["end_bp"]), x, y])
+        linked.add(pk)
+    for pk, rt in sorted(tl.items()):
+        if pk in linked:
+            continue
+        rm, wt = ml.get(pk), tw.get(pk)
+        pa = roster[pk[0]]
+        sk = (pa["country"], pa["site"])
+        main_q = (rm is None) or (rm["trigger"] == "1") or (rm["original"] == "quarantine")
+        if not (wt and rt["geo"] == "within_site" and main_q and rt["trigger"] == "1"
+                and rt["joint"] == "1" and rt["reproducible"] == "1" and votes_ok(rt)
+                and int(rt["date_gap_yr"]) <= 100 and sk not in comp_tv
+                and wt["both_alleles_excess"] == "1"
+                and Decimal(wt["tv_observed"]) < Decimal(wt["tv_expected"])):
+            continue
+        if pocket_trips(pk, float(rt["ratio"]), float(rt["ratio_tv"])):
+            continue
+        require(roster[pk[0]]["site"] == roster[pk[1]]["site"], f"{name} surface tv_only link crosses site")
+        c, x, y = wt["window"].split(":")
+        require(Decimal(x) >= 0 and Decimal(y) - Decimal(x) == 12, f"{name} tv_only window changed")
+        expect[f"tv_only_windows.tsv/{wt['a']}/{wt['b']}"] = (pk[0], pk[1], [int(c), int(wt["start_bp"]), int(wt["end_bp"]), x, y])
+        linked.add(pk)
+    return expect, linked, ml, tl
+
+
 def flags(r):
     items = [] if r["assessment"] == "Pass" else [r["assessment"]]
     if r["warnings"] not in ("", ".."):
@@ -613,7 +738,8 @@ def regional_rosters(files, main, approved, table):
                 if not ((name in IRON_AGE_NW and specimen in IRON_AGE_NW_SHARED_LOTS)
                         or (name in MEDIEVAL_NW and specimen in MEDIEVAL_NW_SHARED_LOTS)
                         or (name in SARMATIAN_WIELBARK and specimen in SARMATIAN_WIELBARK_SHARED_LOTS)
-                        or (name in VIKING_SCANDINAVIA and specimen in VIKING_SCANDINAVIA_SHARED_LOTS)):
+                        or (name in VIKING_SCANDINAVIA and specimen in VIKING_SCANDINAVIA_SHARED_LOTS)
+                        or (name in GLOBAL_EXPANSION and specimen in GLOBAL_EXPANSION_SHARED_LOTS)):
                     require(specimens.setdefault(specimen, who) == who, "Repeated specimen " + who)
             shared[who][name] = r
             if name not in regions:
@@ -621,7 +747,8 @@ def regional_rosters(files, main, approved, table):
             require((code not in ("", "..", "NA")
                      or (name in IBERIA and r["publication"] == "Rodríguez-VarelaGötherströmSciAdv2024")
                      or (name in IRON_AGE_NW and key == "CGG_2_106734")
-                     or (name in MEDIEVAL_NW and key in ("KOS032", "KOS034", "KOS035A")))
+                     or (name in MEDIEVAL_NW and key in ("KOS032", "KOS034", "KOS035A"))
+                     or (name == "south_caucasus" and key in ("Zana", "TSV018_unresolved_origin")))
                     and p["master_id"] == key, "Regional identity " + who)
             require(p["site"]==site and p["date"]==r["date"] and p["mean_ce"]==r["mean_ce"],
                     "Regional site or date "+who)
@@ -807,6 +934,10 @@ def regional_rosters(files, main, approved, table):
                 root = True
             elif name in EUROPE_STEPPE_PREHISTORIC:
                 require(p["archive_assessment"]==r["assessment"] and p["review"]==europe_steppe_prehistoric_flags(name, r),
+                        f"{name} review {who}")
+                root = True
+            elif name in GLOBAL_EXPANSION:
+                require(p["archive_assessment"]==r["assessment"] and p["review"]==global_expansion_flags(r),
                         f"{name} review {who}")
                 root = True
             elif name == "lake_sevan":
@@ -1071,6 +1202,34 @@ def check_family(name, files, bound, roster, table):
                 expected[mkey] = "unknown"
             elif sr["verdict"] in ("validated_within_site_lead_arm", "validated_cross_site_lead_arm"):
                 expected[mkey] = "lead"
+    elif name in GLOBAL_EXPANSION:
+        gid_to_mid = {who: rr["master_id"] for who, rr in roster.items()}
+        focal_ids = set(gid_to_mid)
+        rep_map = {r["genetic_id"]: r["primary_rep"] for r in table(files[f"context/{name}/people.tsv"])}
+        _, linked_g, ml, tl = _global_expansion_links(name, files, roster, table)
+        expected = {
+            tuple(sorted((gid_to_mid[gkey[0]], gid_to_mid[gkey[1]]))): "screen_segment"
+            for gkey in linked_g
+        }
+        fam_pairs = set()
+        for r in table(files[f"context/{name}/aadr_family_edges.tsv"]):
+            ra, rb = rep_map.get(r["a"], r["a"]), rep_map.get(r["b"], r["b"])
+            if ra != rb and ra in focal_ids and rb in focal_ids:
+                fam_pairs.add(tuple(sorted((ra, rb))))
+        for gkey in fam_pairs:
+            mkey = tuple(sorted((gid_to_mid[gkey[0]], gid_to_mid[gkey[1]])))
+            if mkey in expected:
+                continue
+            rm, rt = ml.get(gkey), tl.get(gkey)
+            if ((rm is not None and (rm["trigger"] == "1" or rm["reproducible"] == "1"))
+                    or (rt is not None and (rt["trigger"] == "1" or rt["reproducible"] == "1"))):
+                expected[mkey] = "unknown"
+        for dr in table(files[f"context/{name}/distant_leads.tsv"]):
+            gkey = tuple(sorted((dr["a"], dr["b"])))
+            require(gkey[0] in focal_ids and gkey[1] in focal_ids and gkey not in linked_g,
+                    f"{name} invalid distant_leads pair {gkey}")
+            mkey = tuple(sorted((gid_to_mid[gkey[0]], gid_to_mid[gkey[1]])))
+            expected.setdefault(mkey, "lead")
     elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA:
         held = {tuple(sorted((r["a"], r["b"]))) for r in table(files[f"context/{name}/identity.tsv"])
                 if r["status"] == "hold" and r["group_a"] == "focal" and r["group_b"] == "focal"}
@@ -1370,6 +1529,8 @@ def check_intervals(files, main, rosters, table):
                 expect[f"stage2_tracts.tsv/{key[0]}/{key[1]}/{pool}/chr{tr['chrom']}"] = (
                     key[0], key[1], [int(tr["chrom"]), int(tr["start_bp"]), int(tr["end_bp"]), tr["start_cm"], tr["end_cm"]]
                 )
+        elif name in GLOBAL_EXPANSION:
+            expect, _, _, _ = _global_expansion_links(name, files, rosters[name], table)
         elif name=="lake_sevan":
             shifts = {int(r["chrom"]):Decimal(r["offset_cm"]) for r in rows("map")}
             require(set(shifts)==set(range(1,23)), "Missing map shift")

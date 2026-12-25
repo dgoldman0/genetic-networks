@@ -31,6 +31,15 @@ viking_scandinavia	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1
 central_europe_steppe_ba	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
 central_europe_neolithic_ca	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
 pontic_volga_steppe_ba	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+mainland_se_asia	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+oceania_australia_ext	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+sub_saharan_africa	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+south_caucasus	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M and Poseidon 2025_SkourtaniotiJia_SCaucasus 1240K genetic map
+east_asia_tibet_sw	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+east_asia_plains_ne_jp_kr	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+south_asia_himalayas	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+siberia_far_east	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+central_asia_bmac_steppe	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
 pan_mediterranean	grch37_1240k_std	adaptive_kinship_12cm_evidence	Study 55 Pan-Mediterranean cross-panel seams and rescued links on GRCh37 1240K/2M map
 steppe_danube	grch37_1240k_std	steppe_danube_evidence	Studies 46/48/51/53 Steppe-Altai-Xinjiang-Sarmatian-Carpathian cross-panel bridges on GRCh37 1240K map
 viking_seams	grch37_1240k_std	viking_seams_evidence	Study 1/56 Viking Scandinavia cross-panel bridges and mixture hold on GRCh37 1240K/2M map

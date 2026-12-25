@@ -21,7 +21,7 @@ Keep three interpretive rules in mind before running any search:
 Every release sits in an immutable directory under `releases/<SHA>/`. Set `COLLECTION` once per analysis and verify the snapshot offline before querying it:
 
 ```sh
-export COLLECTION="$PWD/releases/c78b7e05cd8e84aa61dad7eb6591f0961ae1ea94de771eab0873a9910d9382c1"
+export COLLECTION="$PWD/releases/a165601a485027b7ff3e443fe09cb8cd09b209a40a74c68fa9187f77eada8f4e"
 python3 -B catalog.py --verify "$COLLECTION"
 ```
 
@@ -29,11 +29,11 @@ In a locally refreshed checkout, `COLLECTION="$(readlink -f current)"` resolves 
 
 ## 2. Choose a panel
 
-- **Use `merged.jsonl`** for cross-study exploration, intermediary searches, and whole-collection lineage lookups (`11,510` historical people across `32` primary panels and `6` same-map `role: evidence` layers). Pending proposals are stripped so the union stays read-only.
+- **Use `merged.jsonl`** for cross-study exploration, intermediary searches, and whole-collection lineage lookups (`13,713` historical people across `41` primary panels and `6` same-map `role: evidence` layers). Pending proposals are stripped so the union stays read-only.
 - **Use a single `<panel>.jsonl`** when working inside one study's original register or inspecting pending measurement proposals.
 - **Use `alternatives/`** for sensitivity or specialized panels outside the union (the `8 cM` Jewish exploratory panel and the post-0 CE Levant/Arabia/Nubia modern-entry panel). Keep `archive/` baselines separate to avoid duplicating profiles.
 
-Browse [PANELS.md](PANELS.md) or the [release index](releases/c78b7e05cd8e84aa61dad7eb6591f0961ae1ea94de771eab0873a9910d9382c1/README.md) to pick a specific panel.
+Browse [PANELS.md](PANELS.md) or the [release index](releases/a165601a485027b7ff3e443fe09cb8cd09b209a40a74c68fa9187f77eada8f4e/README.md) to pick a specific panel.
 
 ## 3. Find a family intermediary
 
@@ -90,6 +90,6 @@ Two built-in safeguards apply automatically. First, Discovery excludes flagged, 
 
 ## Where to go next
 
-- **[PANELS.md](PANELS.md)** — browse the 32 primary panels, 6 evidence layers, cross-panel overlaps, regional coordinate conventions, upstream lineage archives, and sample-level exclusions.
+- **[PANELS.md](PANELS.md)** — browse the 41 primary panels, 6 evidence layers, cross-panel overlaps, regional coordinate conventions, upstream lineage archives, and sample-level exclusions.
 - **[OPERATIONS.md](OPERATIONS.md)** — full release directory layout, 21-column supplemental BAM lineage schema, exact archive-flagging rules, and how to refresh, verify, or replay a collection.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — public-data policy, merge invariants, and PR checks for adding or updating panels.
