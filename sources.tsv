@@ -35,6 +35,7 @@ pan_mediterranean	evidence	adna-cross-site-kinship	55_pan_mediterranean/outputs/
 steppe_danube	evidence	adna-cross-site-kinship	53_network_sweep_27panel/outputs/evidence_layer.jsonl	evidence/steppe_danube.jsonl
 viking_seams	evidence	adna-cross-site-kinship	56_viking_scandinavia/outputs/seam_evidence_layer.jsonl	evidence/viking_seams.jsonl
 isolated_connected_sweeps	evidence	adna-cross-site-kinship	57_isolated_connected_sweeps/outputs/evidence_layer.jsonl	evidence/isolated_connected_sweeps.jsonl
+network_sweep_32panel	evidence	adna-cross-site-kinship	61_network_sweep_32panel/outputs/evidence_layer.jsonl	evidence/network_sweep_32panel.jsonl
 mediterranean-original	archive	adna-cross-site-kinship	04_eastern_mediterranean/network/outputs/panel.jsonl	archive/mediterranean-original.jsonl
 jewish-exploratory	alternative	jewish-genetics	network_registry/norwich_release/outputs/panels/exploratory.jsonl	alternatives/jewish-exploratory.jsonl
 levant_modern	alternative	adna-cross-site-kinship	52_levant_palestinian_mesoscale/outputs/levant_modern.jsonl	alternatives/levant_modern.jsonl

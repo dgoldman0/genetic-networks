@@ -15,10 +15,10 @@ from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, LEVANT_MODERN_ROLES,
 
 # Protocol-milestone snapshots verified on every default run:
 # 3-panel legacy (e4fd8a02 in test_pacific_only_release), 5-panel extended fixture (d59993f6),
-# pre-maps.tsv 28-panel legacy (dc80a7b6), and the immediately preceding canonical-registry-v1 release (aeae696a).
+# pre-maps.tsv 28-panel legacy (dc80a7b6), and the immediately preceding canonical-registry-v1 release (ca634257).
 CORE_5_PANEL = "d59993f6d77ef741a91fb700c0747d34860d5278f9ede1f77550eba7f4d290c5"
 LEGACY_28_V0 = "dc80a7b6bedb8db195b3ad3a0367a9960c2357a7b09e26de7481b296d172ae5a"
-PREV_CANONICAL = "aeae696a32e0949b0f52783f68877e0758d1001d1138f9ce80976d8256605947"
+PREV_CANONICAL = "ca634257abef6cd5e86aad45b3ee1530655a66a6a6e558ba88ae4988dbc09c35"
 # Full historical archive inventory; opt in with VERIFY_ALL_ARCHIVES=1 when refactoring legacy compatibility.
 ARCHIVED_RELEASES = (
     "393ff1c403a9613b0b9c4381fd9216e3447b06d8bf5b285e8a927c086eada34c",
@@ -45,6 +45,7 @@ ARCHIVED_RELEASES = (
     "7348bc78c18b3d22ea4973e31ac9ca85fe36ea3d7542bf6155cc271c2b821c49",
     "1702f433214e1fbc43bfd3131b117a3152ba4c738ca63ac293a4001c9c935037",
     "0da4119fa5f4ff4be87548b70d832cfb356538c760dfa833c5f0f41da7e56ebd",
+    "aeae696a32e0949b0f52783f68877e0758d1001d1138f9ce80976d8256605947",
 )
 
 
@@ -188,7 +189,7 @@ class Collection(unittest.TestCase):
         self.assertEqual({"mediterranean","jewish","pacific","lake_sevan","middle_east",
                           "dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia","punic_greek_med","carpathian_migration","aegean_anatolia_ba","iron_age_nw_europe","medieval_mediterranean","medieval_nw_europe","maghreb_canaries","nubia_kulubnarti","steppe_altai","oceania_isea","americas","sarmatian_wielbark","kazakh_elite_nomads","swahili_coast","slavic_period","viking_scandinavia","central_europe_steppe_ba","central_europe_neolithic_ca","pontic_volga_steppe_ba"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="main"})
-        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps"},
+        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps", "network_sweep_32panel"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="evidence"})
         by_id = {r["id"]:r for r in table(result["membership.tsv"])}
         self.assertEqual(by_id["I21116.AG"], dict(id="I21116.AG", panels="jewish,middle_east",
@@ -542,7 +543,7 @@ class Collection(unittest.TestCase):
         merged = self.base_merged
         before = parsed((prev29_s57 / "merged.jsonl").read_bytes())[1]
         self.assertTrue(all(merged.people[k]["master_id"] == r["master_id"] for k, r in before.people.items()))
-        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots), len(merged.entries)), (11510, 6476, 11210, 1918))
+        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots), len(merged.entries)), (11510, 6556, 11210, 1918))
         self.assertTrue(set(before.links) <= set(merged.links))
         header, *records = map(json.loads, result["context/merged/projection.jsonl"].splitlines())
         self.assertEqual(header["release"], merged.digest)
@@ -1428,6 +1429,48 @@ class Collection(unittest.TestCase):
                           lambda rows: next(r for r in rows if r["a"] == "I11840.AG" and r["b"] == "I6728.SG").update(window="1:10.00:20.00"))
         with self.assertRaisesRegex(ValueError, "pontic_volga_steppe_ba window"):
             assemble(self.files)
+
+    def test_study61_network_sweep_32panel_evidence_layer(self):
+        result = self.base_result
+        merged = self.base_merged
+        counts = {r["name"]: r for r in table(result["counts.tsv"])}
+        s61 = counts["network_sweep_32panel"]
+        self.assertEqual(s61["role"], "evidence")
+        self.assertEqual((int(s61["historical"]), int(s61["linked_pairs"]), int(s61["segments"])), (65, 32, 80))
+        link_pairs = {tuple(sorted((l.a, l.b))) for l in merged.links}
+        for pair in (
+            ("OST003.AG", "TGM009.AG"),              # Ostorf <-> Tangermuende 125.2 km WHG/LN
+            ("ATS001.AG", "DA39.SG"),                # Atsyn-Am <-> Gol Mod 2 348.4 km Xiongnu
+            ("CGG_2_023678.SG", "CGG_2_023691.SG"),  # Hallstatt Jura expansion
+            ("I19117.AG", "I25535.AG"),              # Uelgi <-> Karanayevo 205.1 km Urals
+            ("C3314.AG", "C3315.AG"),                # Caishichang 1st-degree
+            ("PCA0051.SG", "PCA0059.SG"),            # Kowalewko 3-sister triad
+            ("I7249.SG", "I7278.SG"),                # Brandýsek 160-yr C14
+            ("Aes1.AG", "Aes12.AG"),                 # Aesch dolmen merge
+            ("I11933.AG", "I21843.AG"),              # Polgár-Ferenci-hát merge
+            ("I32851.TW", "I32868.TW"),              # Evdyk-1 Yamnaya
+            ("BRC004_Brucken", "BRC025_Brucken"),    # Brücken UDG=minus
+        ):
+            self.assertIn(tuple(sorted(pair)), link_pairs)
+        # Collapsed local-peer false positive (Barc) stays excluded from merged links and arms
+        merged_arms = {
+            tuple(sorted((r["a"], r["b"]))): r
+            for r in self.base_merged_peds
+            if r["kind"] == "arm"
+        }
+        self.assertNotIn(("I13833.AG.TW", "I13836.AG.TW"), link_pairs)
+        # Arm-only legacy-map and caveat pairs remain in pedigrees.jsonl without merged.jsonl links
+        for pair in (
+            ("I19117.AG", "I32779.TW"),
+            ("MK5001.AG", "VS5001.AG"),
+            ("I14618.AG", "I14620.AG"),
+            ("I19323.AG", "R11536.SG"),
+        ):
+            pk = tuple(sorted(pair))
+            self.assertNotIn(pk, link_pairs)
+            self.assertIn(pk, merged_arms)
+            self.assertEqual(merged_arms[pk]["evidence"], "lead")
+            self.assertTrue(merged_arms[pk]["source"].startswith("network_sweep_32panel/"))
 
 
 if __name__ == "__main__":
