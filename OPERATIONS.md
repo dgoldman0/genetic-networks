@@ -78,7 +78,7 @@ Each release is built in a temporary directory and verified byte-for-byte before
 | `python3 -B verify.py` | Replay lineage mappings, shared identities, holds, historical starts, and modern placement routes in Discovery |
 | `python3 -B verify.py --all-lineages` | Replay every regional, Jewish, and combined lineage search and check pair counts |
 | `python3 -B verify.py --annotation "$ANNOTATION"` | Reproduce `regional_annotations.tsv` from the public AADR v66.p1 annotation file after checking its SHA-256 |
-| `python3 -B -m unittest -v` | Run unit tests covering source isolation, overlap guards, candidate exclusion, recovery, and documentation links |
+| `python3 -B -m unittest -v` | Run unit tests covering source isolation, overlap guards, candidate exclusion, recovery, protocol-milestone archives, and documentation links (set `VERIFY_ALL_ARCHIVES=1` to also replay every frozen historical release) |
 
 [schema_v1.py](schema_v1.py) tracks `genetic_network/model.py` at commit `d470ee36b59c4b7b9c0366ac9c1606432d56f385` of `dgoldman0/genetic-network-discovery`, verified via `SCHEMA_DIGEST` in `catalog.py`.
 
