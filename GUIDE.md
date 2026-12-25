@@ -13,7 +13,7 @@ Every published release contains three layers of data:
 Keep three interpretive rules in mind before running any search:
 
 1. **Shared study membership is not a genetic link.** When the same burial appears in multiple studies (for example, `I21116.AG` on Soqotra, included in both the Jewish comparison set and the Middle East panel), `merged.jsonl` deduplicates it after metadata review. Panel tags record study participation, not ancestry or relatedness.
-2. **Panels do not share one genetic map or threshold.** Each segment keeps its source panel's coordinates and evidence reference. The `4 cM` path rule governs graph traversal, not acceptance of a new relative.
+2. **Panels do not share one genetic map or threshold.** Each segment carries its coordinate map (`map_id`), source coordinates, and evidence reference; incompatible maps never join on a shared person. The `4 cM` path rule governs graph traversal, not acceptance of a new relative.
 3. **Proposals, review tables, and lineage matches are not measured segments.** Only measured intervals carry modern placements. A shared Y or mitochondrial label—exact or tree-projected—establishes neither recent kinship nor a shared autosomal segment.
 
 ## 1. Point your shell at a release
@@ -21,7 +21,7 @@ Keep three interpretive rules in mind before running any search:
 Every release sits in an immutable directory under `releases/<SHA>/`. Set `COLLECTION` once per analysis and verify the snapshot offline before querying it:
 
 ```sh
-export COLLECTION="$PWD/releases/7348bc78c18b3d22ea4973e31ac9ca85fe36ea3d7542bf6155cc271c2b821c49"
+export COLLECTION="$PWD/releases/1702f433214e1fbc43bfd3131b117a3152ba4c738ca63ac293a4001c9c935037"
 python3 -B catalog.py --verify "$COLLECTION"
 ```
 
@@ -29,11 +29,11 @@ In a locally refreshed checkout, `COLLECTION="$(readlink -f current)"` resolves 
 
 ## 2. Choose a panel
 
-- **Use `merged.jsonl`** for cross-study exploration, intermediary searches, and whole-collection lineage lookups (`8,672` historical people across `28` primary panels). Pending proposals are stripped so the union stays read-only.
+- **Use `merged.jsonl`** for cross-study exploration, intermediary searches, and whole-collection lineage lookups (`8,672` historical people across `28` primary panels, plus any validated same-map cohort layers). Pending proposals are stripped so the union stays read-only.
 - **Use a single `<panel>.jsonl`** when working inside one study's original register or inspecting pending measurement proposals.
 - **Use `alternatives/`** for sensitivity or specialized panels outside the union (the `8 cM` Jewish exploratory panel and the post-0 CE Levant/Arabia/Nubia modern-entry panel). Keep `archive/` baselines separate to avoid duplicating profiles.
 
-Browse [PANELS.md](PANELS.md) or the [release index](releases/7348bc78c18b3d22ea4973e31ac9ca85fe36ea3d7542bf6155cc271c2b821c49/README.md) to pick a specific panel.
+Browse [PANELS.md](PANELS.md) or the [release index](releases/1702f433214e1fbc43bfd3131b117a3152ba4c738ca63ac293a4001c9c935037/README.md) to pick a specific panel.
 
 ## 3. Find a family intermediary
 
@@ -68,17 +68,11 @@ python3 -B -m genetic_network.lineages "$COLLECTION/middle_east.jsonl" \
 
 ### Whole-collection search
 
-Build the `--source` list from `counts.tsv` so the command works across all primary panels without hardcoding panel names:
+Under `canonical-registry-v1`, `context/merged/lineages.jsonl` is standalone—no per-panel `--source` flags are needed:
 
 ```sh
-SOURCES=()
-while IFS=$'\t' read -r panel role _; do
-  [ "$role" = "main" ] && SOURCES+=(--source "$panel" "$COLLECTION/$panel.jsonl" "$COLLECTION/context/$panel/lineages.jsonl")
-done < "$COLLECTION/counts.tsv"
-
 python3 -B -m genetic_network.lineages "$COLLECTION/merged.jsonl" \
   "$COLLECTION/context/merged/lineages.jsonl" \
-  "${SOURCES[@]}" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \
   --start I7003.AG --system Y --out work/regional-y
 ```

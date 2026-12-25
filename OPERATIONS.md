@@ -8,31 +8,33 @@ Every release lives in an immutable folder under `releases/<SHA>/`, named by the
 
 | Path inside a release | Role |
 |---|---|
-| `merged.jsonl` | Read-only union of all primary (`main`) panels: supported historical segments and modern starting observations, with pending proposals stripped |
+| `merged.jsonl` | Read-only `canonical-registry-v1` (`schema: 1`) union of all `main` panels and same-map `evidence` layers, with pending proposals stripped |
 | `<panel>.jsonl` | Individual primary panels; retain pending nominations (`candidate` rows) for study-specific work |
+| `evidence/<name>.jsonl` | Optional `role: evidence` cohort layers adding validated same-map links, pedigree arms, or holds over existing canonical people |
 | `alternatives/<name>.jsonl` | Standalone sensitivity or specialized panels kept outside the union (`jewish-exploratory.jsonl`, `levant_modern.jsonl`) |
 | `archive/<name>.jsonl` | Preserved earlier baselines and replays kept separate from primary panels |
 | `context/<panel>/pedigrees.jsonl` | Digest-bound birth bounds, recorded family arms, screened contacts, and holds for one panel (`context/jewish/exploratory.jsonl` for the exploratory Jewish panel) |
 | `context/merged/pedigrees.jsonl` | Combined family evidence and holds rebound to `merged.jsonl` |
 | `context/<panel>/lineages.jsonl` | Reported and BAM-recovered Y and mitochondrial observations for one panel (`context/jewish/exploratory_lineages.jsonl` for the exploratory Jewish panel) |
-| `context/merged/lineages.jsonl` | Combined lineage mapping across all historical people (`regional_lineages.jsonl` excludes Jewish-only profiles) |
+| `context/merged/lineages.jsonl` | Standalone deduplicated lineage observations and holds for all historical people (`regional_lineages.jsonl` covers regional panels only) |
 | `context/merged/projection.jsonl` | Optional release-bound tree projection (`Yleaf YFull 14` and `PhyloTree RSRS 17.2`) built from `trees.tsv` and `y_crosswalk.tsv` |
 | `context/supplemental/*.tsv` | Canonical 21-column BAM-recovered marker lineage tables attached alongside archive records |
-| `counts.tsv`, `membership.tsv`, `identities.tsv`, `manifest.tsv`, `checksums.tsv` | Exact counts, panel participation and active-interval ownership, reviewed shared identities, source tree revisions, and file digests |
+| `counts.tsv`, `membership.tsv`, `identities.tsv`, `maps.tsv`, `manifest.tsv`, `checksums.tsv` | Exact counts, panel participation and `map_id` ownership, reviewed shared identities, coordinate-map declarations, source tree revisions, and file digests |
 
 Provenance stays separated by design. The network builder supplies measured intervals and modern starting observations, while study repositories supply family records, lineage exports, and review tables. Editing a study report leaves both inputs intact. Local SQLite work histories and raw genomes remain in their originating workspaces.
 
 ## Merge invariants and evidence boundaries
 
-- **Explicit identity reconciliation:** Matching ID spelling never merges profiles automatically. Every individual appearing in more than one `main` panel must have an explicit row in [identities.tsv](identities.tsv) agreeing across sources on `master_id`, `skeletal_code`, `assay`, `site`, `date`, `mean_ce`, `review`, and `reserved`. In `merged.jsonl`, each merged person receives one record listing source memberships (`networks`) and starting roles (`root_in`), while `membership.tsv` records which panel supplied active intervals.
-- **Coordinate preservation and cross-map guards:** Each measured segment retains its original bounds and a source-prefixed evidence reference. `min_cm: "4"` controls the minimum overlap propagated during graph traversal; it is not a universal threshold for accepting new kin. No shared person may carry active intervals or modern entries from two different `main` panels; any new cross-map overlap aborts publication until map compatibility and thresholds are reviewed.
-- **Pedigree rebinding and review tables:** During refresh, [catalog.py](catalog.py) verifies source panel digests, reviewed identities, assays, and membership before rebinding `pedigrees.jsonl` records (`birth`, `recorded`, `parent_child`, `screen_segment`, `lead`, and `hold` arms) to the merged digest. Auxiliary review tables under `context/` (distant-kinship audits, sensitivity fits, Stage 2/Stage 3 validation summaries, and external queries) stay outside the measured graph and never add edges or support interval placement on their own.
+- **Explicit identity reconciliation:** Matching ID spelling never merges profiles automatically. Every individual appearing in more than one `main` panel must have an explicit row in [identities.tsv](identities.tsv) agreeing across sources on `master_id`, `skeletal_code`, `assay`, `site`, `date`, `mean_ce`, `review`, and `reserved`. Under `canonical-registry-v1`, each merged person carries `source_networks` and `root_in`, while `membership.tsv` records `panels`, `roots`, `segment_or_entry_source`, and `map_id` (allowing `select_cohort.py` to slice by panel membership unchanged).
+- **Map-ID compatibility guard (`maps.tsv`):** Every `main` and `evidence` source declares a `map_id` in [maps.tsv](maps.tsv) (for example, `grch37_1240k_std` for standard GRCh37 AADR/Poseidon 1240K/2M screens vs. `grch37_pacific_offset`, `grch37_armenia_offset`, `grch37_mediterranean_legacy`, and `grch37_jewish_imputed`). Each segment keeps its original bounds, `map_id`, and source-prefixed reference. `min_cm: "4"` controls traversal overlap, not acceptance of new kin. Overlapping sources on the **same** `map_id` may contribute segments touching the same person; any endpoint carrying active intervals or entries from two different `map_id`s aborts publication.
+- **Overlapping cohort layers (`role: evidence`):** Slices over already-registered canonical people register as `role: evidence` JSONL files (`kind: "evidence_layer"`, `schema: 1`, `build: "GRCh37"`, `min_cm: "4"`, matching `map_id`). Records may include optional `person_check` assertions (`id`, `master_id`, `assay`), `link` segments (deduplicated cleanly if identical to an existing `(pair, span)`), and pedigree `arm` records (including `hold` arms). No `link` in `merged.jsonl` may cross any held pair.
+- **Pedigree rebinding, legacy compatibility, and review tables:** During refresh, [catalog.py](catalog.py) verifies source panel digests, reviewed identities, assays, and membership before rebinding `pedigrees.jsonl` records (`birth`, `recorded`, `parent_child`, `screen_segment`, `lead`, and `hold` arms) to the merged digest. Archived snapshots predating `maps.tsv` remain verifiable offline under the legacy `source-labelled-union-v1` protocol. Auxiliary review tables under `context/` stay outside the measured graph and never add edges on their own.
 
 ## Lineage gating, supplemental BAM standard, and tree projection
 
 ### Automatic-grouping eligibility
 
-When a shared person's observation appears in both the Jewish and regional exports, `context/merged/lineages.jsonl` preserves both origins and counts the observation once. Modern participants have no lineage records here.
+When a shared person's observation appears in both the Jewish and regional exports, [combined_lineages.py](combined_lineages.py) verifies exact agreement across exports and emits the deduplicated observation once in standalone `context/merged/lineages.jsonl` (requiring zero `--source` arguments in Discovery). Modern participants have no lineage records here.
 
 To enter automatic grouping in Discovery, an observation must carry a reported label, a passing archive assessment (`Pass`, or curated inclusion on Poseidon panels), and zero archive warnings. The registry flags and withholds observations from automatic grouping when any of these conditions hold (even if a warning concerns a different measurement):
 
@@ -65,7 +67,7 @@ supporting_ref  conflicting_ref  missing_ref  callable_ref  qc_tier
 
 From the repository root, run `python3 -B catalog.py` to refresh the local collection from committed `main` branches in the three sibling workspaces (`genetic-network-discovery`, `adna-cross-site-kinship`, `jewish-genetics`). The refresh makes no network requests, submits no jobs, mutates no sibling repositories, executes no sibling code, and creates no Git commits.
 
-[sources.tsv](sources.tsv) assigns each registered input one of five roles (`main`, `alternative`, `archive`, `replay`, `context`). Newly committed `*/outputs/panel.jsonl` files in sibling repositories (excluding baseline and work directories) are staged under `additional/` pending review; variants at other paths must be registered explicitly.
+[sources.tsv](sources.tsv) assigns each registered input one of six roles (`main`, `evidence`, `alternative`, `archive`, `replay`, `context`). Newly committed `*/outputs/panel.jsonl` files in sibling repositories (excluding baseline and work directories) are staged under `additional/` pending review; variants at other paths must be registered explicitly.
 
 Each release is built in a temporary directory and verified byte-for-byte before the relative `current` symlink swaps atomically. Identical refreshes leave `current` unchanged, earlier directories under `releases/` remain verifiable, and any malformed panel, build mismatch, unreviewed duplicate, or cross-map active overlap aborts publication with the last valid snapshot intact.
 
@@ -78,7 +80,7 @@ Each release is built in a temporary directory and verified byte-for-byte before
 | `python3 -B verify.py --annotation "$ANNOTATION"` | Reproduce `regional_annotations.tsv` from the public AADR v66.p1 annotation file after checking its SHA-256 |
 | `python3 -B -m unittest -v` | Run unit tests covering source isolation, overlap guards, candidate exclusion, recovery, and documentation links |
 
-[schema_v1.py](schema_v1.py) tracks `genetic_network/model.py` at commit `19d26cbef83d5f78c41d077c21509c993d71fb00` of `dgoldman0/genetic-network-discovery`, verified via `SCHEMA_DIGEST` in `catalog.py`.
+[schema_v1.py](schema_v1.py) tracks `genetic_network/model.py` at commit `d470ee36b59c4b7b9c0366ac9c1606432d56f385` of `dgoldman0/genetic-network-discovery`, verified via `SCHEMA_DIGEST` in `catalog.py`.
 
 Explicit manual refresh (`python3 -B catalog.py`) is the standard workflow. An optional systemd user timer (`python3 -B refresh_timer.py`) can poll local sibling `main` branches on a Linux host; inspect or disable it with `systemctl --user status genetic-networks-refresh.service`, `journalctl --user -u genetic-networks-refresh.service`, and `systemctl --user disable --now genetic-networks-refresh.timer`. Copied releases require no background service.
 

@@ -5,7 +5,7 @@ The twenty-eight panels in this collection cover **8,672 historical people**.
 Researchers reported 5,317 chromosome intervals linking 2,714 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the twenty-eight-panel release](releases/7348bc78c18b3d22ea4973e31ac9ca85fe36ea3d7542bf6155cc271c2b821c49/README.md)
+[Browse the twenty-eight-panel release](releases/1702f433214e1fbc43bfd3131b117a3152ba4c738ca63ac293a4001c9c935037/README.md)
 for the individual files, counts, and companion links. The primary
 panels span Bronze Age through Early Modern Europe and the Mediterranean,
 medieval Jewish communities (Erfurt, Tàrrega, and Norwich), the Near East and
@@ -39,7 +39,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/7348bc78c18b3d22ea4973e31ac9ca85fe36ea3d7542bf6155cc271c2b821c49"
+export COLLECTION="$PWD/releases/1702f433214e1fbc43bfd3131b117a3152ba4c738ca63ac293a4001c9c935037"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

@@ -11,14 +11,14 @@ Maintenance is best-effort. Independent forks, mirrors, and standalone collectio
 
 1. **Schema and build:** Panels must validate cleanly under [`schema_v1.py`](schema_v1.py) (`schema: 1`, `build: "GRCh37"`, and `min_cm: "4"` to enter `merged.jsonl`). Keep pending work nominations (`candidate` rows) in the source panel; they are excluded from the union.
 2. **Context files:** Supply companion roster metadata (`people.tsv` with `master_id` and `skeletal_code`), document any shifted genetic coordinates (`map.tsv`), and pin any optional `pedigrees.jsonl` context to the exact canonical panel SHA-256 digest.
-3. **Registration:** Register approved inputs in [`sources.tsv`](sources.tsv) with role `main` (enters `merged.jsonl`), `alternative`, `archive`, `replay`, or `context`. Unreviewed panels stage under `additional/` outside the union.
+3. **Registration:** Register approved inputs in [`sources.tsv`](sources.tsv) with role `main` (adds canonical people and evidence to `merged.jsonl`), `evidence` (adds validated same-map links, pedigree arms, or holds over existing canonical people without duplicating profiles), `alternative`, `archive`, `replay`, or `context`, and declare each `main` or `evidence` source's `map_id` in [`maps.tsv`](maps.tsv). Unreviewed panels stage under `additional/` outside the union.
 
 ## Identity and Map Safeguards
 
 [`catalog.py`](catalog.py) rejects merges automatically unless these invariants hold:
 
 - **Reviewed shared identities:** Matching ID spelling never merges profiles automatically. Every individual present in more than one `main` panel requires an explicit row in [`identities.tsv`](identities.tsv) with exact agreement across sources on `master_id`, `skeletal_code`, `assay`, `site`, `date`, `mean_ce`, `review`, and `reserved`.
-- **Cross-map boundary:** No shared individual may carry active segments or modern entries from two different `main` panels until genetic-map compatibility and thresholds are explicitly reviewed.
+- **Cross-map boundary (`maps.tsv`):** Every `main` and `evidence` source carries an explicit `map_id` in [`maps.tsv`](maps.tsv). Overlapping cohorts on the same verified `map_id` may contribute segments touching the same canonical person; no shared individual may carry active segments or modern entries from two different `map_id`s, and no measured link may cross a reviewed `hold` pair.
 - **Disjoint modern IDs:** Modern participant IDs and entry seed IDs must not collide across panels without review.
 - **Schema pin:** `catalog.py` checks `schema_v1.py` against `SCHEMA_DIGEST`; coordinate schema changes with `genetic-network-discovery` (`genetic_network/model.py`) before updating the reader here.
 
@@ -36,7 +36,7 @@ Before changing AADR-backed membership, regenerate `regional_annotations.tsv` fo
 
 ## Combined, supplemental, and projected lineages
 
-[combined_lineages.py](combined_lineages.py) checks the Jewish lineage tables against the historical roster, the public extract, both Jewish panel digests, and the family files. The Jewish roster's `mt` column records quality; only the separately sourced lineage table supplies mitochondrial calls. The exploratory Jewish panel keeps its own companion outside the union. Keep the regional-only mapping independently usable, preserve both origins on repeated exports so each observation counts once, and verify changes with `python3 -B verify.py --all-lineages`.
+[combined_lineages.py](combined_lineages.py) checks the Jewish lineage tables against the historical roster, the public extract, both Jewish panel digests, and the family files. The Jewish roster's `mt` column records quality; only the separately sourced lineage table supplies mitochondrial calls. The exploratory Jewish panel keeps its own companion outside the union. Under `canonical-registry-v1`, both `context/merged/lineages.jsonl` and `context/merged/regional_lineages.jsonl` emit standalone deduplicated observations and holds (while preserving legacy mapping assembly for archived releases); verify changes with `python3 -B verify.py --all-lineages`.
 
 [supplemental_lineages.py](supplemental_lineages.py) validates canonical 21-column BAM-recovered marker tables under `context/supplemental/*.tsv`, cross-checking `master_id`, `assay`, and sex against owning panels and attaching `method="markers"` calls without altering archive records.
 

@@ -1,0 +1,91 @@
+# Portable genetic networks
+
+Open [merged.jsonl](merged.jsonl) for supported historical links and modern starting observations. Use individual panels for pending proposals and measurement requests. A shared profile alone creates no connection.
+
+| Panel | Role | Historical people | Linked pairs | Segments | Proposals |
+|---|---|---:|---:|---:|---:|
+| [jewish](jewish.jsonl) | main | 383 | 94 | 197 | 912 |
+| [pacific](pacific.jsonl) | main | 120 | 109 | 2335 | 0 |
+| [mediterranean](mediterranean.jsonl) | main | 85 | 5 | 21 | 0 |
+| [lake_sevan](lake_sevan.jsonl) | main | 121 | 12 | 270 | 0 |
+| [middle_east](middle_east.jsonl) | main | 137 | 16 | 16 | 0 |
+| [dulan](dulan.jsonl) | main | 10 | 1 | 1 | 0 |
+| [xinjiang](xinjiang.jsonl) | main | 153 | 13 | 13 | 0 |
+| [xiongnu_mongolia](xiongnu_mongolia.jsonl) | main | 77 | 11 | 11 | 0 |
+| [iron_age_kazakhstan](iron_age_kazakhstan.jsonl) | main | 86 | 11 | 11 | 0 |
+| [roman_iberia](roman_iberia.jsonl) | main | 296 | 36 | 36 | 0 |
+| [roman_italy](roman_italy.jsonl) | main | 187 | 22 | 22 | 0 |
+| [roman_balkans](roman_balkans.jsonl) | main | 186 | 12 | 12 | 0 |
+| [roman_anatolia](roman_anatolia.jsonl) | main | 79 | 3 | 3 | 0 |
+| [punic_greek_med](punic_greek_med.jsonl) | main | 396 | 26 | 26 | 0 |
+| [carpathian_migration](carpathian_migration.jsonl) | main | 1611 | 1532 | 1532 | 0 |
+| [aegean_anatolia_ba](aegean_anatolia_ba.jsonl) | main | 203 | 30 | 30 | 0 |
+| [iron_age_nw_europe](iron_age_nw_europe.jsonl) | main | 1188 | 136 | 136 | 0 |
+| [medieval_mediterranean](medieval_mediterranean.jsonl) | main | 170 | 11 | 11 | 0 |
+| [medieval_nw_europe](medieval_nw_europe.jsonl) | main | 879 | 50 | 50 | 0 |
+| [maghreb_canaries](maghreb_canaries.jsonl) | main | 47 | 0 | 0 | 0 |
+| [nubia_kulubnarti](nubia_kulubnarti.jsonl) | main | 65 | 4 | 4 | 0 |
+| [steppe_altai](steppe_altai.jsonl) | main | 280 | 18 | 18 | 0 |
+| [oceania_isea](oceania_isea.jsonl) | main | 182 | 55 | 55 | 0 |
+| [americas](americas.jsonl) | main | 1223 | 159 | 159 | 0 |
+| [sarmatian_wielbark](sarmatian_wielbark.jsonl) | main | 192 | 7 | 7 | 0 |
+| [kazakh_elite_nomads](kazakh_elite_nomads.jsonl) | main | 43 | 1 | 1 | 0 |
+| [swahili_coast](swahili_coast.jsonl) | main | 76 | 5 | 5 | 0 |
+| [slavic_period](slavic_period.jsonl) | main | 492 | 335 | 335 | 0 |
+| [mediterranean-original](archive/mediterranean-original.jsonl) | archive | 12 | 1 | 17 | 0 |
+| [jewish-exploratory](alternatives/jewish-exploratory.jsonl) | alternative | 383 | 161 | 367 | 912 |
+| [levant_modern](alternatives/levant_modern.jsonl) | alternative | 10 | 2 | 60 | 0 |
+| [jewish-erfurt-tarrega](archive/jewish-erfurt-tarrega.jsonl) | archive | 379 | 70 | 139 | 912 |
+| [jewish-exploratory-erfurt-tarrega](archive/jewish-exploratory-erfurt-tarrega.jsonl) | archive | 379 | 74 | 144 | 912 |
+| [jewish-original](archive/jewish-original.jsonl) | archive | 365 | 69 | 122 | 921 |
+| [jewish-replay](archive/jewish-replay.jsonl) | replay | 26 | 0 | 0 | 325 |
+| [lake-sevan-original](archive/lake-sevan-original.jsonl) | archive | 52 | 7 | 146 | 0 |
+| [mediterranean-bronze](archive/mediterranean-bronze.jsonl) | archive | 80 | 5 | 21 | 0 |
+| [merged](merged.jsonl) | union | 8672 | 2714 | 5317 | 0 |
+
+This release uses `canonical-registry-v1` (`schema: 1`): `merged.jsonl` combines `main` panels and any same-map `evidence` layers, guarding on `map_id` (`maps.tsv`) rather than panel exclusivity, and `context/merged/lineages.jsonl` is standalone (no `--source` flags required). Historical counts include unlinked profiles.
+
+[Full counts](counts.tsv) · [Membership](membership.tsv) · [Reviewed identities](identities.tsv) · [Coordinate maps](maps.tsv) · [Sources](manifest.tsv) · [File checksums](checksums.tsv)
+
+## Merged companions
+
+- **Pedigrees and holds:** [context/merged/pedigrees.jsonl](context/merged/pedigrees.jsonl)
+- **Lineages:** [combined](context/merged/lineages.jsonl) · [combined counts](context/merged/lineage_counts.tsv) · [regional only](context/merged/regional_lineages.jsonl) · [regional counts](context/lineage_counts.tsv) · [AADR extract](regional_annotations.tsv)
+- **Optional tree projection:** [projection.jsonl](context/merged/projection.jsonl) · [trees.tsv](context/merged/trees.tsv) · [y_crosswalk.tsv](context/merged/y_crosswalk.tsv) (270 mapped, 46 unmapped)
+- **Supplemental BAM lineages:** [prjeb53564_mt](context/supplemental/prjeb53564_mt.tsv) · [prjeb55223_norwich_y](context/supplemental/prjeb55223_norwich_y.tsv)
+- **Review tables (outside the graph):** [steppe_audits](context/merged/steppe_audits.tsv) · [hazor_placements](context/merged/hazor_placements.tsv) · [external_runs](context/merged/external_runs.tsv)
+
+## Companion files by panel
+
+| Panel | Pedigrees | Lineages | Key context and audits |
+|---|---|---|---|
+| `jewish` | [pedigrees](context/jewish/pedigrees.jsonl) | [lineages](context/jewish/lineages.jsonl) | [relationships](context/jewish/relationships.tsv) · [norwich_leads](context/jewish/norwich_leads.tsv) · [reviews](context/jewish/reviews.tsv) · [intersection](context/jewish/intersection.tsv) · [all](context/jewish/) |
+| `pacific` | [pedigrees](context/pacific/pedigrees.jsonl) | [lineages](context/pacific/lineages.jsonl) | [map](context/pacific/map.tsv) · [all](context/pacific/) |
+| `mediterranean` | [pedigrees](context/mediterranean/pedigrees.jsonl) | [lineages](context/mediterranean/lineages.jsonl) | [additions](context/mediterranean/additions.tsv) · [all](context/mediterranean/) |
+| `lake_sevan` | [pedigrees](context/lake_sevan/pedigrees.jsonl) | [lineages](context/lake_sevan/lineages.jsonl) | [map](context/lake_sevan/map.tsv) · [review](context/lake_sevan/review.tsv) · [all](context/lake_sevan/) |
+| `middle_east` | [pedigrees](context/middle_east/pedigrees.jsonl) | [lineages](context/middle_east/lineages.jsonl) | [mediterranean_summary](context/middle_east/mediterranean_summary.tsv) · [hajji_firuz](context/middle_east/hajji_firuz.tsv) · [iran_lineages](context/middle_east/iran_lineages.tsv) · [all](context/middle_east/) |
+| `dulan` | [pedigrees](context/dulan/pedigrees.jsonl) | [lineages](context/dulan/lineages.jsonl) | [all](context/dulan/) |
+| `xinjiang` | [pedigrees](context/xinjiang/pedigrees.jsonl) | [lineages](context/xinjiang/lineages.jsonl) | [targeted_audit](context/xinjiang/targeted_audit.tsv) · [all](context/xinjiang/) |
+| `xiongnu_mongolia` | [pedigrees](context/xiongnu_mongolia/pedigrees.jsonl) | [lineages](context/xiongnu_mongolia/lineages.jsonl) | [all](context/xiongnu_mongolia/) |
+| `iron_age_kazakhstan` | [pedigrees](context/iron_age_kazakhstan/pedigrees.jsonl) | [lineages](context/iron_age_kazakhstan/lineages.jsonl) | [all](context/iron_age_kazakhstan/) |
+| `roman_iberia` | [pedigrees](context/roman_iberia/pedigrees.jsonl) | [lineages](context/roman_iberia/lineages.jsonl) | [distant_leads](context/roman_iberia/distant_leads.tsv) · [lucena_f4_contrasts](context/roman_iberia/lucena_f4_contrasts.tsv) · [carrion_coverage_audit](context/roman_iberia/carrion_coverage_audit.tsv) · [all](context/roman_iberia/) |
+| `roman_italy` | [pedigrees](context/roman_italy/pedigrees.jsonl) | [lineages](context/roman_italy/lineages.jsonl) | [distant_leads](context/roman_italy/distant_leads.tsv) · [all](context/roman_italy/) |
+| `roman_balkans` | [pedigrees](context/roman_balkans/pedigrees.jsonl) | [lineages](context/roman_balkans/lineages.jsonl) | [distant_leads](context/roman_balkans/distant_leads.tsv) · [all](context/roman_balkans/) |
+| `roman_anatolia` | [pedigrees](context/roman_anatolia/pedigrees.jsonl) | [lineages](context/roman_anatolia/lineages.jsonl) | [distant_leads](context/roman_anatolia/distant_leads.tsv) · [all](context/roman_anatolia/) |
+| `punic_greek_med` | [pedigrees](context/punic_greek_med/pedigrees.jsonl) | [lineages](context/punic_greek_med/lineages.jsonl) | [distant_leads](context/punic_greek_med/distant_leads.tsv) · [all](context/punic_greek_med/) |
+| `carpathian_migration` | [pedigrees](context/carpathian_migration/pedigrees.jsonl) | [lineages](context/carpathian_migration/lineages.jsonl) | [distant_leads](context/carpathian_migration/distant_leads.tsv) · [stage3_validation_summary](context/carpathian_migration/stage3_validation_summary.tsv) · [all](context/carpathian_migration/) |
+| `aegean_anatolia_ba` | [pedigrees](context/aegean_anatolia_ba/pedigrees.jsonl) | [lineages](context/aegean_anatolia_ba/lineages.jsonl) | [distant_leads](context/aegean_anatolia_ba/distant_leads.tsv) · [all](context/aegean_anatolia_ba/) |
+| `iron_age_nw_europe` | [pedigrees](context/iron_age_nw_europe/pedigrees.jsonl) | [lineages](context/iron_age_nw_europe/lineages.jsonl) | [distant_leads](context/iron_age_nw_europe/distant_leads.tsv) · [stage3_validation_summary](context/iron_age_nw_europe/stage3_validation_summary.tsv) · [all](context/iron_age_nw_europe/) |
+| `medieval_mediterranean` | [pedigrees](context/medieval_mediterranean/pedigrees.jsonl) | [lineages](context/medieval_mediterranean/lineages.jsonl) | [distant_leads](context/medieval_mediterranean/distant_leads.tsv) · [all](context/medieval_mediterranean/) |
+| `medieval_nw_europe` | [pedigrees](context/medieval_nw_europe/pedigrees.jsonl) | [lineages](context/medieval_nw_europe/lineages.jsonl) | [distant_leads](context/medieval_nw_europe/distant_leads.tsv) · [all](context/medieval_nw_europe/) |
+| `maghreb_canaries` | [pedigrees](context/maghreb_canaries/pedigrees.jsonl) | [lineages](context/maghreb_canaries/lineages.jsonl) | [distant_leads](context/maghreb_canaries/distant_leads.tsv) · [stage3_pair_summary](context/maghreb_canaries/stage3_pair_summary.tsv) · [all](context/maghreb_canaries/) |
+| `nubia_kulubnarti` | [pedigrees](context/nubia_kulubnarti/pedigrees.jsonl) | [lineages](context/nubia_kulubnarti/lineages.jsonl) | [distant_leads](context/nubia_kulubnarti/distant_leads.tsv) · [stage3_pair_summary](context/nubia_kulubnarti/stage3_pair_summary.tsv) · [all](context/nubia_kulubnarti/) |
+| `steppe_altai` | [pedigrees](context/steppe_altai/pedigrees.jsonl) | [lineages](context/steppe_altai/lineages.jsonl) | [distant_leads](context/steppe_altai/distant_leads.tsv) · [seam_bridges](context/steppe_altai/seam_bridges.tsv) · [stage3_pair_summary](context/steppe_altai/stage3_pair_summary.tsv) · [all](context/steppe_altai/) |
+| `oceania_isea` | [pedigrees](context/oceania_isea/pedigrees.jsonl) | [lineages](context/oceania_isea/lineages.jsonl) | [clusters](context/oceania_isea/clusters.tsv) · [all](context/oceania_isea/) |
+| `americas` | [pedigrees](context/americas/pedigrees.jsonl) | [lineages](context/americas/lineages.jsonl) | [clusters](context/americas/clusters.tsv) · [all](context/americas/) |
+| `sarmatian_wielbark` | [pedigrees](context/sarmatian_wielbark/pedigrees.jsonl) | [lineages](context/sarmatian_wielbark/lineages.jsonl) | [seam_bridges](context/sarmatian_wielbark/seam_bridges.tsv) · [stage3_pair_summary](context/sarmatian_wielbark/stage3_pair_summary.tsv) · [clusters](context/sarmatian_wielbark/clusters.tsv) · [all](context/sarmatian_wielbark/) |
+| `kazakh_elite_nomads` | [pedigrees](context/kazakh_elite_nomads/pedigrees.jsonl) | [lineages](context/kazakh_elite_nomads/lineages.jsonl) | [seam_bridges](context/kazakh_elite_nomads/seam_bridges.tsv) · [stage3_pair_summary](context/kazakh_elite_nomads/stage3_pair_summary.tsv) · [stage3_shi008_c4255_audit](context/kazakh_elite_nomads/stage3_shi008_c4255_audit.tsv) · [clusters](context/kazakh_elite_nomads/clusters.tsv) · [all](context/kazakh_elite_nomads/) |
+| `swahili_coast` | [pedigrees](context/swahili_coast/pedigrees.jsonl) | [lineages](context/swahili_coast/lineages.jsonl) | [distant_leads](context/swahili_coast/distant_leads.tsv) · [mtwapa_sensitivity](context/swahili_coast/mtwapa_sensitivity.tsv) · [clusters](context/swahili_coast/clusters.tsv) · [all](context/swahili_coast/) |
+| `slavic_period` | [pedigrees](context/slavic_period/pedigrees.jsonl) | [lineages](context/slavic_period/lineages.jsonl) | [cross_panel_and_stage2](context/slavic_period/cross_panel_and_stage2.tsv) · [sp_c008_c010_trios](context/slavic_period/sp_c008_c010_trios.tsv) · [niederwuensch_fold_diagnostic](context/slavic_period/niederwuensch_fold_diagnostic.tsv) · [y_crosswalk_isogg1573](context/slavic_period/y_crosswalk_isogg1573.tsv) · [clusters](context/slavic_period/clusters.tsv) · [all](context/slavic_period/) |
+| `jewish-exploratory` | [pedigrees](context/jewish/exploratory.jsonl) | [lineages](context/jewish/exploratory_lineages.jsonl) | [all](context/jewish/) |
+| `levant_modern` | [pedigrees](context/levant_modern/pedigrees.jsonl) | — | [stage2_official_haproh_summary](context/levant_modern/stage2_official_haproh_summary.tsv) · [stage2_tract_audit](context/levant_modern/stage2_tract_audit.tsv) · [placements_summary](context/levant_modern/placements_summary.tsv) · [concordance_summary](context/levant_modern/concordance_summary.tsv) · [all](context/levant_modern/) |

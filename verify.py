@@ -9,7 +9,7 @@ import sys
 import combined_lineages as full
 import regional_lineages as lineages
 from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, LEVANT_MODERN_ROLES, MERGED_ROLES, PACIFIC_ROLES,
-                     table, tsv, verify)
+                     person_networks, table, tsv, verify)
 from schema_v1 import require
 from regional_sources import ALL_REGIONAL_ROLES
 
@@ -20,6 +20,7 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
     from genetic_network.lineages.projection import project
     from genetic_network.model import Panel
 
+    canonical = (folder / "maps.tsv").exists()
     mappings = read(folder / lineages.MAPPING)
     sources, expected, holds = {}, {}, set()
     for name in lineages.active_networks(folder):
@@ -33,7 +34,8 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
         sources[name] = panel, records
         expected.update(original.observations)
         holds.update(blocked)
-    combined = Evidence(merged, mappings, sources)
+    reg_sources = None if canonical else sources
+    combined = Evidence(merged, mappings, reg_sources)
     owners = {who: name for name, (panel, _) in sources.items() for who in panel.people}
     people = set(owners)
     require(combined.observations == expected and combined.holds == holds and
@@ -46,8 +48,8 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
         require(raw == (folder / lineages.ARCHIVE).read_bytes(), "Archive extract mismatch")
         print(f"Reproduced {len(aadr_people)} records from the public annotation file.")
     families = read(folder / MERGED_ROLES)
-    shared = {w for w in people if len(merged.people[w]["networks"]) > 1}
-    replay_labels("regional", merged, mappings, sources, families, combined, shared, exhaustive, owners, workers=workers)
+    shared = {w for w in people if len(person_networks(merged.people[w])) > 1}
+    replay_labels("regional", merged, mappings, reg_sources, families, combined, shared, exhaustive, owners, workers=workers)
     if (folder / full.MAPPING).exists():
         panel = Panel.read(folder / "jewish.jsonl")
         calls = read(folder / lineages.path("jewish"))
@@ -82,15 +84,25 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
         replay_labels("Jewish", panel, calls, None, read(folder / JEWISH_ROLES), main, shared, exhaustive, workers=workers)
         sources["jewish"] = panel, calls
         mappings = read(folder / full.MAPPING)
-        union = Evidence(merged, mappings, sources)
+        union_sources = None if canonical else sources
+        union = Evidence(merged, mappings, union_sources)
         duplicates = main.observations.keys() & expected.keys()
-        require({expected[k]["person"] for k in duplicates} == shared and
-                all((len(origins) == (2 if k in duplicates else 1)) for k, origins in union.origins.items())
-                and union.observations == (expected | main.observations) and
-                {w for w, _ in union.calls} == merged.people.keys()
-                and all(sum(union.observations[k]["method"] == "archive" for k in v) == 1
-                        for v in union.calls.values()) and union.holds == holds,
-                "Merged lineage records, origins or holds changed")
+        expected_union_holds = {tuple(sorted((r["a"], r["b"]))) for r in families if r.get("evidence") == "hold"}
+        if canonical:
+            require({expected[k]["person"] for k in duplicates} == shared and
+                    union.observations == (expected | main.observations) and
+                    {w for w, _ in union.calls} == merged.people.keys()
+                    and all(sum(union.observations[k]["method"] == "archive" for k in v) == 1
+                            for v in union.calls.values()) and union.holds == expected_union_holds,
+                    "Canonical merged lineage records or holds changed")
+        else:
+            require({expected[k]["person"] for k in duplicates} == shared and
+                    all((len(origins) == (2 if k in duplicates else 1)) for k, origins in union.origins.items())
+                    and union.observations == (expected | main.observations) and
+                    {w for w, _ in union.calls} == merged.people.keys()
+                    and all(sum(union.observations[k]["method"] == "archive" for k in v) == 1
+                            for v in union.calls.values()) and union.holds == holds,
+                    "Merged lineage records, origins or holds changed")
         if (folder / "context/merged/projection.jsonl").exists():
             proj_rows = read(folder / "context/merged/projection.jsonl")
             project(merged, union, proj_rows)
@@ -100,7 +112,7 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
             if (folder / "context/merged/y_crosswalk.tsv").exists():
                 from genetic_network.lineages import report
                 # Live projected search on a crosswalked Poseidon male (KDS-138_MNT -> R-YP1269 vs unflagged AADR R2211.SG)
-                cw_probe = report(merged, mappings, sources=sources, start="KDS-138_MNT",
+                cw_probe = report(merged, mappings, sources=union_sources, start="KDS-138_MNT",
                                   system="Y", records=families, projection=proj_rows)
                 r2211_hits = [r for r in cw_probe["comparisons"][0] if r["b"] == "R2211.SG"]
                 require(len(r2211_hits) == 1 and r2211_hits[0]["state"] == "same_branch"
@@ -108,7 +120,7 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
                         and r2211_hits[0]["branch_b"] == "R-YP1269"
                         and r2211_hits[0]["same_label"] == 0,
                         "Expected crosswalked Y match KDS-138_MNT -> R2211.SG preserving raw labels")
-                roq4_probe = report(merged, mappings, sources=sources, start="ROQ4",
+                roq4_probe = report(merged, mappings, sources=union_sources, start="ROQ4",
                                     system="Y", records=families, projection=proj_rows)
                 roq4_proj = [r for r in roq4_probe["projection"][0]
                              if r["projected_branch"] == "G-PH1944" and r["mapped_via"] == "crosswalk"]
@@ -117,7 +129,7 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
             if (folder / "context/supplemental").exists():
                 from genetic_network.lineages import report
                 # Live projected search on a BAM-recovered mtDNA profile (R9919.SG U4a2 -> ROQ2)
-                probe = report(merged, mappings, sources=sources, start="R9919.SG",
+                probe = report(merged, mappings, sources=union_sources, start="R9919.SG",
                                system="mt", records=families, projection=proj_rows)
                 matched = {r["b"] for r in probe["comparisons"][0]
                            if r["finding"] in ("compatible", "label_only")}
@@ -128,7 +140,7 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
                         ("SB604.SG", "J-ZS4306", "R1549.SG"),
                         ("SB676.SG", "E-FGC56002", "I14847.SG"),
                     ):
-                        y_probe = report(merged, mappings, sources=sources, start=gid,
+                        y_probe = report(merged, mappings, sources=union_sources, start=gid,
                                          system="Y", records=families, projection=proj_rows)
                         y_compat = {r["b"] for r in y_probe["comparisons"][0]
                                     if r["branch_a"] == branch
@@ -142,7 +154,7 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
                               f"({gid} {branch}: {len(y_compat)} compatible profiles across "
                               f"{len(y_probe['groups'][0])} groups).")
                 elif (folder / "context/supplemental/prjeb55223_sb604_y.tsv").exists():
-                    y_probe = report(merged, mappings, sources=sources, start="SB604.SG",
+                    y_probe = report(merged, mappings, sources=union_sources, start="SB604.SG",
                                      system="Y", records=families, projection=proj_rows)
                     y_tree_states = {r["b"] for r in y_probe["comparisons"][0]
                                      if r["branch_a"] == "J-ZS4306"
@@ -154,7 +166,7 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
                     print(f"Verified live projected search on BAM-recovered Y-DNA "
                           f"(SB604.SG J-ZS4306: {len(y_tree_states)} projected tree-state matches, "
                           f"conservatively gated at review by archive manual-Y flag).")
-        replay_labels("combined", merged, mappings, sources, families, union, shared, exhaustive, workers=workers)
+        replay_labels("combined", merged, mappings, union_sources, families, union, shared, exhaustive, workers=workers)
         print(f"Verified {len(union.observations)} distinct observations and "
               f"{len(duplicates)} duplicate exports for {len(shared)} reviewed people.")
     print(f"Verified {len(expected)} regional lineage records for {len(people)} people "
@@ -328,7 +340,9 @@ def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
             for person in source.people:
                 # A reviewed shared person may also have contacts in a different source.
                 contacts = combined.adj[person]
-                if len(merged.people[person]["networks"]) > 1:
+                if len(person_networks(merged.people[person])) > 1 or any(
+                    r["role"] == "evidence" for r in table((folder / "manifest.tsv").read_bytes())
+                ):
                     contacts = contacts & source.people.keys()
                 require(original.adj[person] == contacts, "Changed family contacts")
             for before, after in ((original.births, combined.births),
@@ -345,14 +359,17 @@ def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
                             "Deferred shared family record changed")
             print(f"Verified {len(original.births)} {network} birth ranges and "
                   f"{len(original.evidence)} comparisons in both releases.")
-        require(expected_births == combined.births.keys() and expected_pairs == combined.evidence.keys(),
+        has_evidence = any(r["role"] == "evidence" for r in table((folder / "manifest.tsv").read_bytes()))
+        require(expected_births == combined.births.keys() and
+                (expected_pairs <= combined.evidence.keys() if has_evidence else expected_pairs == combined.evidence.keys()),
                 "Unexpected evidence in union")
     observed = {(r.entry, r.people, r.span, r.references)
                 for r in routes(merged, {}, all_entries=True)}
     expected, starts, registered, tested = set(), set(), set(), 0
     rows = table((folder / "manifest.tsv").read_bytes())
+    has_evidence = any(r["role"] == "evidence" for r in rows)
     for row in rows:
-        if row["role"] == "context":
+        if row["role"] in ("context", "evidence"):
             continue
         panel = Panel.read(folder / row["file"])
         tested += 1
@@ -366,10 +383,10 @@ def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
             before = {(r.people, tuple(prefix + x for x in r.references))
                       for r in routes(panel, {}, root=who)}
             after = {(r.people, r.references) for r in routes(merged, {}, root=who)}
-            require(before == after, f"Historical reach changed at {who}")
+            require(before <= after if has_evidence else before == after, f"Historical reach changed at {who}")
             starts.add(who)
     require(starts == merged.roots and registered == merged.modern, "Starting people changed")
-    require(observed == expected, "Placement routes changed")
+    require(expected <= observed if has_evidence else observed == expected, "Placement routes changed")
     print(f"Verified {tested} source panels, {len(starts)} historical starts, "
           f"{len(registered)} participants and {len(observed)} placement routes.")
 

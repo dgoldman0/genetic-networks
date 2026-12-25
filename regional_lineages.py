@@ -486,7 +486,7 @@ def coverage(name, people, calls, holds):
                 missing_calls=len(systems_present - systems_reported), held_pairs=len(holds))
 
 
-def build(files, main, rosters, merged, table, tsv):
+def build(files, main, rosters, merged, table, tsv, *, standalone=False):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
@@ -523,7 +523,7 @@ def build(files, main, rosters, merged, table, tsv):
     require(sha256(raw).hexdigest() == pin, "Changed regional annotation extract")
     rows = table(raw)
     archive = {r["genetic_id"]: r for r in rows}
-    seen, seen_aadr, mappings, summaries = set(), set(), [], []
+    seen, seen_aadr, mappings, summaries, all_calls, all_holds = set(), set(), [], [], [], []
     membership_hash = sha256(files["membership.tsv"]).hexdigest()
     all_panels = {n: main[n][2] for n in nets}
     if "jewish" in main:
@@ -570,9 +570,16 @@ def build(files, main, rosters, merged, table, tsv):
                  for r in records if r.get("evidence") == "hold"]
         files[path(name)] = jsonl(panel, calls + holds)
         summaries.append(coverage(name, people, calls, holds))
+        all_calls.extend(calls)
+        all_holds.extend(holds)
         mappings.append(dict(kind="mapping", network=name, source_release=panel.digest,
                              target_release=merged.digest, people={who: who for who in people},
                              source="membership.tsv", source_sha256=membership_hash))
     require(len(rows) == len(archive) and seen_aadr == archive.keys(), "Unexpected regional annotation")
-    files[MAPPING] = jsonl(merged, mappings)
+    if standalone:
+        sorted_calls = sorted(all_calls, key=lambda r: (r["person"], r["system"], r["id"]))
+        sorted_holds = sorted(all_holds, key=lambda r: (min(r["a"], r["b"]), max(r["a"], r["b"]), r["source"]))
+        files[MAPPING] = jsonl(merged, sorted_calls + sorted_holds)
+    else:
+        files[MAPPING] = jsonl(merged, mappings)
     files[COUNTS] = tsv(summaries)

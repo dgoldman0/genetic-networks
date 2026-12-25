@@ -15,12 +15,12 @@ import extensions
 import regional_lineages as lineages
 import combined_lineages as combined
 import supplemental_lineages as supplemental
-from schema_v1 import Panel, decode, encode, number, require
+from schema_v1 import Panel, Span, decode, encode, label, number, require
 from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, AMERICAS, ANATOLIA, BALKANS, CARPATHIAN, IBERIA, IRON_AGE_NW, ITALY, KAZAKH_ELITE_NOMADS, MAGHREB_CANARIES, MEDIEVAL_MED, MEDIEVAL_NW, NUBIA_KULUBNARTI, OCEANIA_ISEA, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SARMATIAN_WIELBARK, SILK_ROAD, SLAVIC_PERIOD,
                               STEPPE, STEPPE_ALTAI, SWAHILI_COAST, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
-SCHEMA_DIGEST = "0680c270b959ffd3d4cb77ac1096dd1285f406315de160e00c09784136123f96"
+SCHEMA_DIGEST = "7e65fb357155cbf81542014e707918566a1d093a482b2cab79a3f7395f0a9c4b"
 
 
 def digest(data):
@@ -50,6 +50,10 @@ LEVANT_MODERN_ROLES = "context/levant_modern/pedigrees.jsonl"
 MERGED_ROLES = "context/merged/pedigrees.jsonl"
 
 
+def person_networks(person):
+    return person["source_networks"] if "source_networks" in person else person["networks"]
+
+
 def rebind(data, source, merged, network="pacific", roster=None, deferred=None):
     """Carry reviewed historical context to identical profiles in this particular union."""
     require(network in {"pacific", "jewish"} or network in ALL_REGIONS, "Unknown family context")
@@ -59,9 +63,10 @@ def rebind(data, source, merged, network="pacific", roster=None, deferred=None):
     def eligible(who):
         # Only the reviewed regional source can supply evidence for a shared profile.
         # The Jewish file stays restricted to its own unshared profiles.
+        nets = person_networks(merged.people[who])
         return (who in source.people and who not in source.reserved and who not in merged.reserved
-                and (merged.people[who]["networks"] == [network] or
-                     (regional and merged.people[who]["networks"] == sorted(["jewish", network])
+                and (nets == [network] or
+                     (regional and nets == sorted(["jewish", network])
                       and who in roster))
                 and merged.people[who]["assay"] == source.people[who]["assay"])
 
@@ -95,7 +100,7 @@ def rebind(data, source, merged, network="pacific", roster=None, deferred=None):
             if network == "jewish" and pair in deferred:
                 reg = deferred[pair]
                 require(pair not in arms and row["evidence"] == "recorded" and row["parent"] == "unknown"
-                        and all(w in source.people and merged.people[w]["networks"] == sorted(["jewish", reg])
+                        and all(w in source.people and person_networks(merged.people[w]) == sorted(["jewish", reg])
                                 and merged.people[w]["assay"] == source.people[w]["assay"] for w in pair),
                         "Invalid deferred shared pedigree comparison")
                 arms.add(pair)
@@ -212,7 +217,7 @@ def specifications():
     specs = table((HERE / "sources.tsv").read_bytes())
     require(len({r["file"] for r in specs}) == len(specs), "duplicate destination")
     for r in specs:
-        require(r["role"] in {"main", "alternative", "archive", "replay", "context"}, r)
+        require(r["role"] in {"main", "evidence", "alternative", "archive", "replay", "context"}, r)
         require(Path(r["repository"]).name == r["repository"], r)
         for k in ("path", "file"):
             p = Path(r[k])
@@ -263,6 +268,7 @@ def collect(parent):
         files[dest] = data
     files["manifest.tsv"] = tsv(specs)
     files["identities.tsv"] = (HERE / "identities.tsv").read_bytes()
+    files["maps.tsv"] = (HERE / "maps.tsv").read_bytes()
     require(lineages.PACIFIC_INPUTS in files, "Missing Pacific annotation provenance")
     require(combined.TABLES <= files.keys(), "Missing five-panel lineage sources")
     files[lineages.ARCHIVE] = (HERE / lineages.ARCHIVE).read_bytes()
@@ -300,16 +306,141 @@ def validate_id(who, members, approved, evidence):
                 for x in members.values()), f"Conflicting master ID for {who}")
 
 
-def merge(panels, approved, evidence, rosters=None):
+def load_maps(files, required_sources):
+    """Validate maps.tsv declaring coordinate-map IDs for canonical-registry-v1 sources."""
+    rows = table(files["maps.tsv"])
+    require(rows and tuple(rows[0].keys()) == ("source", "map_id", "method", "notes"), "Invalid maps.tsv header")
+    maps = {}
+    for r in rows:
+        src = label(r["source"]).strip()
+        map_id = label(r["map_id"]).strip()
+        method = label(r["method"]).strip()
+        label(r["notes"])
+        require(src not in maps, "Duplicate maps.tsv source " + src)
+        maps[src] = dict(source=src, map_id=map_id, method=method, notes=r["notes"].strip())
+    missing = sorted(set(required_sources) - maps.keys())
+    require(not missing, "Missing maps.tsv declaration for " + ", ".join(missing))
+    return maps
+
+
+def parse_evidence_layer(name, data, expected_map_id):
+    """Parse and validate a role=evidence cohort layer referencing canonical people."""
+    raw = [decode(line) for line in data.decode().splitlines() if line.strip()]
+    require(raw, "Empty evidence layer " + name)
+    header, *rows = raw
+    require(header.get("kind") == "evidence_layer" and header.get("schema") == 1, "Unknown evidence layer " + name)
+    require(label(header.get("name", "")) and label(header.get("build", "")) == "GRCh37"
+            and number(header.get("min_cm", 0)) == 4, "Incompatible evidence layer build or overlap " + name)
+    require(label(header.get("map_id", "")) == expected_map_id,
+            f"Evidence layer map_id mismatch for {name}: {header.get('map_id')!r} != {expected_map_id!r}")
+    checks, links, arms = [], [], []
+    seen_links, seen_arms = set(), set()
+    for row in rows:
+        kind = row.get("kind")
+        if kind == "person_check":
+            who = label(row.get("id", ""))
+            check = {"id": who}
+            for k in ("master_id", "assay"):
+                if k in row:
+                    check[k] = label(row[k])
+            checks.append(check)
+        elif kind == "link":
+            a, b = label(row.get("a", "")), label(row.get("b", ""))
+            span = Span.parse(row["span"])
+            ref = label(row.get("ref", ""))
+            require(a != b, "Self link in evidence layer " + name)
+            key = (*sorted((a, b)), span)
+            require(key not in seen_links, "Repeated segment in evidence layer " + name)
+            seen_links.add(key)
+            links.append((dict(kind="link", a=a, b=b, span=row["span"], ref=ref), span, key))
+        elif kind == "arm":
+            a, b = label(row.get("a", "")), label(row.get("b", ""))
+            require(a != b, "Self arm in evidence layer " + name)
+            require(row.get("evidence") in {"recorded", "hold", "parent_child", "lead", "screen_segment"},
+                    "Unknown evidence layer arm " + name)
+            require(set(row) == {"kind", "source", "a", "b", "evidence", "copy", "markers", "parent", "detection"}
+                    and row["copy"] == "unknown" and row["detection"] is None
+                    and type(row["markers"]) is int and row["markers"] >= 0
+                    and label(row["source"]), "Invalid evidence layer arm fields " + name)
+            pair = tuple(sorted((a, b)))
+            require(pair not in seen_arms, "Repeated arm pair in evidence layer " + name)
+            require(row["parent"] == "unknown" or (row["evidence"] == "parent_child" and row["parent"] in pair),
+                    "Invalid parental direction in evidence layer " + name)
+            seen_arms.add(pair)
+            arms.append((pair, row))
+        else:
+            raise ValueError(f"Unknown evidence layer record kind {kind!r} in {name}")
+    require(links or arms, "Evidence layer carries no links or arms " + name)
+    return dict(header=header, checks=checks, links=links, arms=arms)
+
+
+def evidence_counts(name, layer):
+    people = set()
+    pairs = set()
+    for row, _, _ in layer["links"]:
+        people.update((row["a"], row["b"]))
+        pairs.add(tuple(sorted((row["a"], row["b"]))))
+    for pair, _ in layer["arms"]:
+        people.update(pair)
+    return dict(name=name, role="evidence", historical=len(people), origins=0,
+                participants=0, entries=0, linked_pairs=len(pairs),
+                segments=len(layer["links"]), proposals=0)
+
+
+def rebind_evidence_layers(evidence_layers, merged, existing_pedigrees):
+    """Append validated role=evidence pedigree arms and verify no merged link crosses a hold."""
+    existing_arms = {}
+    holds = {}
+    out_lines = []
+    for line in existing_pedigrees.decode().splitlines():
+        if not line.strip():
+            continue
+        out_lines.append(line + "\n")
+        row = decode(line)
+        if row["kind"] == "arm":
+            pair = tuple(sorted((row["a"], row["b"])))
+            existing_arms[pair] = row
+            if row["evidence"] == "hold":
+                holds[pair] = row["source"]
+    extra_holds = []
+    for name, (_, layer) in sorted(evidence_layers.items()):
+        for pair, row in layer["arms"]:
+            require(all(w in merged.people and w not in merged.reserved for w in pair),
+                    f"Unknown or reserved person in evidence layer arm {name}: {pair}")
+            rebound = dict(row, release=merged.digest, source=name + "/" + row["source"])
+            if pair in existing_arms:
+                prev = existing_arms[pair]
+                require(prev["evidence"] == row["evidence"] and prev["parent"] == row["parent"],
+                        f"Conflicting evidence layer arm {name}: {pair}")
+                continue
+            existing_arms[pair] = rebound
+            out_lines.append(encode(rebound) + "\n")
+            if row["evidence"] == "hold":
+                holds[pair] = rebound["source"]
+                extra_holds.append(dict(kind="hold", a=pair[0], b=pair[1], source=rebound["source"]))
+    for link in merged.links:
+        pair = tuple(sorted((link.a, link.b)))
+        require(pair not in holds, f"Measured link crosses held pair {pair}")
+    return "".join(out_lines).encode(), extra_holds
+
+
+def merge(panels, approved, evidence, rosters=None, *, maps=None, evidence_layers=None):
+    canonical = maps is not None
+    evidence_layers = {} if evidence_layers is None else evidence_layers
     members = defaultdict(dict)
     modern, seeds = set(), set()
     records, origins, links, provenance = [], [], [], {}
     active = defaultdict(set)
+    active_maps = defaultdict(set)
+    seen_links = set()
     for name, (meta, rows, panel) in panels.items():
         require(panel.build == "GRCh37" and panel.minimum == 4, "incompatible build or overlap")
-        provenance[name] = dict(sha256=meta["sha256"], revision=meta["revision"],
-                                panel=rows[0]["name"], repository=meta["repository"],
-                                source=meta["path"])
+        prov = dict(sha256=meta["sha256"], revision=meta["revision"],
+                    panel=rows[0]["name"], repository=meta["repository"],
+                    source=meta["path"])
+        if canonical:
+            prov["map_id"] = maps[name]["map_id"]
+        provenance[name] = prov
         for who, person in panel.people.items():
             members[who][name] = person
         require(not modern.intersection(panel.modern), "unreviewed modern participant collision")
@@ -317,27 +448,41 @@ def merge(panels, approved, evidence, rosters=None):
         seed_ids = {e.seed for e in panel.entries}
         require(not seeds.intersection(seed_ids), "unreviewed starting interval collision")
         seeds.update(seed_ids)
+        map_id = maps[name]["map_id"] if canonical else name
         for row in rows:
             kind = row["kind"]
             if kind == "participant":
                 records.append(dict(row, network=name))
             elif kind == "entry":
                 active[row["origin"]].add(name)
-                origins.append(dict(row, network=name))
+                active_maps[row["origin"]].add(map_id)
+                entry_row = dict(row, network=name)
+                if canonical:
+                    entry_row["map_id"] = map_id
+                origins.append(entry_row)
             elif kind == "link":
+                span = Span.parse(row["span"])
+                key = (*sorted((row["a"], row["b"])), span)
                 active[row["a"]].add(name)
                 active[row["b"]].add(name)
-                links.append(dict(row, ref=name + "/" + row["ref"], network=name))
-    # Cross-study coordinate equivalence has not been established. Never allow a
-    # new path to silently compare cM from two sources at a common endpoint.
-    for who, sources in active.items():
-        require(len(sources) == 1, f"Review genetic maps before joining evidence at {who}")
+                active_maps[row["a"]].add(map_id)
+                active_maps[row["b"]].add(map_id)
+                seen_links.add(key)
+                link_row = dict(row, ref=name + "/" + row["ref"], network=name)
+                if canonical:
+                    link_row["map_id"] = map_id
+                links.append(link_row)
     people, membership = [], []
+    people_by_id = {}
     for who, group in sorted(members.items()):
         validate_id(who, group, approved, evidence)
         roots = sorted(k for k, v in group.items() if v["root"])
-        person = dict(next(iter(group.values())), networks=sorted(group),
-                      root=bool(roots), root_in=roots)
+        if canonical:
+            person = dict(next(iter(group.values())), source_networks=sorted(group),
+                          root=bool(roots), root_in=roots)
+        else:
+            person = dict(next(iter(group.values())), networks=sorted(group),
+                          root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
             for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai", "oceania_isea", "americas", "sarmatian_wielbark", "kazakh_elite_nomads", "swahili_coast", "slavic_period"):
@@ -346,13 +491,61 @@ def merge(panels, approved, evidence, rosters=None):
         elif len(group) > 1:
             person["master_id"] = approved[who]["master_id"]
         people.append(person)
-        membership.append(dict(id=who, panels=",".join(sorted(group)), roots=",".join(roots),
-                               segment_or_entry_source=",".join(sorted(active[who]))))
-    header = dict(kind="panel", name="Public networks / primary evidence", build="GRCh37",
-                  schema=1, min_cm="4", sources=provenance, protocol="source-labelled-union-v1")
+        people_by_id[who] = person
+    for name, (meta, layer) in sorted(evidence_layers.items()):
+        require(canonical, "Evidence layers require canonical-registry-v1 (maps.tsv)")
+        map_id = maps[name]["map_id"]
+        provenance[name] = dict(sha256=meta["sha256"], revision=meta["revision"],
+                                panel=layer["header"]["name"], repository=meta["repository"],
+                                source=meta["path"], role="evidence", map_id=map_id)
+        for check in layer["checks"]:
+            who = check["id"]
+            require(who in people_by_id, f"Unknown person in evidence layer {name}: {who}")
+            cp = people_by_id[who]
+            if "master_id" in check:
+                require(cp.get("master_id") == check["master_id"],
+                        f"Master ID mismatch in evidence layer {name}: {who}")
+            if "assay" in check:
+                require(cp.get("assay") == check["assay"],
+                        f"Assay mismatch in evidence layer {name}: {who}")
+        for row, _, key in layer["links"]:
+            a, b = row["a"], row["b"]
+            require(a in people_by_id and b in people_by_id
+                    and not people_by_id[a]["reserved"] and not people_by_id[b]["reserved"],
+                    f"Unknown or reserved link endpoint in evidence layer {name}: {a}, {b}")
+            active[a].add(name)
+            active[b].add(name)
+            active_maps[a].add(map_id)
+            active_maps[b].add(map_id)
+            if key in seen_links:
+                continue
+            seen_links.add(key)
+            links.append(dict(row, ref=name + "/" + row["ref"], network=name, map_id=map_id))
+    # Cross-map coordinate equivalence is never assumed: reject incompatible maps at any shared endpoint.
+    for who, used in active_maps.items():
+        require(len(used) == 1, f"Review genetic maps before joining evidence at {who}")
+    for who in sorted(people_by_id):
+        group = members[who]
+        roots = sorted(k for k, v in group.items() if v["root"])
+        row = dict(id=who, panels=",".join(sorted(group)), roots=",".join(roots),
+                   segment_or_entry_source=",".join(sorted(active[who])))
+        if canonical:
+            row["map_id"] = ",".join(sorted(active_maps[who]))
+        membership.append(row)
+    if canonical:
+        map_summary = {k: maps[k]["map_id"] for k in sorted(set(panels) | set(evidence_layers))}
+        header = dict(kind="panel", name="Public networks / primary evidence", build="GRCh37",
+                      schema=1, min_cm="4", sources=provenance, maps=map_summary,
+                      protocol="canonical-registry-v1")
+    else:
+        header = dict(kind="panel", name="Public networks / primary evidence", build="GRCh37",
+                      schema=1, min_cm="4", sources=provenance, protocol="source-labelled-union-v1")
     merged = [header, *people, *records, *origins, *links]
     panel = Panel(merged)
-    require(len(panel.links) == sum(len(p.links) for _, _, p in panels.values()), "lost links")
+    if canonical:
+        require(len(panel.links) == len(seen_links), "lost links")
+    else:
+        require(len(panel.links) == sum(len(p.links) for _, _, p in panels.values()), "lost links")
     require(not panel.candidates, "work requests must stay in the source panels")
     return "".join(encode(r) + "\n" for r in merged).encode(), membership, panel
 
@@ -389,15 +582,28 @@ def release_readme(inventories, paths, files):
             f"| [{item['name']}]({link}) | {item['role']} | {item['historical']} | "
             f"{item['linked_pairs']} | {item['segments']} | {item['proposals']} |"
         )
-    lines.extend([
-        "",
+    meta_links = [
+        "[Full counts](counts.tsv)", "[Membership](membership.tsv)",
+        "[Reviewed identities](identities.tsv)",
+    ]
+    if "maps.tsv" in files:
+        meta_links.append("[Coordinate maps](maps.tsv)")
+    meta_links.extend(["[Sources](manifest.tsv)", "[File checksums](checksums.tsv)"])
+    union_note = (
+        "This release uses `canonical-registry-v1` (`schema: 1`): `merged.jsonl` combines "
+        "`main` panels and any same-map `evidence` layers, guarding on `map_id` (`maps.tsv`) "
+        "rather than panel exclusivity, and `context/merged/lineages.jsonl` is standalone "
+        "(no `--source` flags required). Historical counts include unlinked profiles."
+        if "maps.tsv" in files else
         "The union includes only `main` panels. Each interval retains its source panel's map "
         "and evidence reference, and unreviewed cross-map overlaps halt publication. "
-        "Historical counts include unlinked profiles.",
+        "Historical counts include unlinked profiles."
+    )
+    lines.extend([
         "",
-        "[Full counts](counts.tsv) · [Membership](membership.tsv) · "
-        "[Reviewed identities](identities.tsv) · [Sources](manifest.tsv) · "
-        "[File checksums](checksums.tsv)",
+        union_note,
+        "",
+        " · ".join(meta_links),
         "",
         "## Merged companions",
         "",
@@ -483,23 +689,35 @@ def release_readme(inventories, paths, files):
 def assemble(files, *, legacy_index=False):
     files = dict(files)
     require(digest((HERE / "schema_v1.py").read_bytes()) == SCHEMA_DIGEST, "schema reader changed")
-    inventories, main, alternative, levant_modern_alt = [], {}, None, None
+    canonical = "maps.tsv" in files
+    inventories, main, evidence_raw, alternative, levant_modern_alt = [], {}, {}, None, None
     for meta in table(files["manifest.tsv"]):
         data = files[meta["file"]]
         require(digest(data) == meta["sha256"] and len(data) == int(meta["bytes"]), meta["file"])
         if meta["role"] == "context":
             continue
-        rows, panel = parsed(data)
         name = meta["name"]
+        if meta["role"] == "evidence":
+            require(canonical, "Evidence layers require maps.tsv (canonical-registry-v1)")
+            require(name not in evidence_raw and name not in main, name)
+            evidence_raw[name] = (meta, data)
+            continue
+        rows, panel = parsed(data)
         inventories.append(counts(name, meta["role"], panel))
         if name == "jewish-exploratory" and meta["role"] == "alternative":
             alternative = panel
         if name == "levant_modern" and meta["role"] == "alternative":
             levant_modern_alt = panel
         if meta["role"] == "main":
-            require(name not in main, name)
+            require(name not in main and name not in evidence_raw, name)
             main[name] = (meta, rows, panel)
     require({"pacific", "mediterranean", "jewish"} <= main.keys(), "missing primary panel")
+    maps = load_maps(files, main.keys() | evidence_raw.keys()) if canonical else None
+    evidence_layers = {}
+    for name, (meta, data) in evidence_raw.items():
+        layer = parse_evidence_layer(name, data, maps[name]["map_id"])
+        evidence_layers[name] = (meta, layer)
+        inventories.append(evidence_counts(name, layer))
     rules = table(files["identities.tsv"])
     approved = {r["id"]: r for r in rules}
     require(len(approved) == len(rules), "duplicate identity review")
@@ -611,7 +829,7 @@ def assemble(files, *, legacy_index=False):
     require(not {r["master_id"] for r in pac.values()} & {r["master_id"] for r in med.values()},
             "Review duplicate master IDs across studies")
     evidence = {who:r for name in regions for who,r in rosters[name].items()} if expanded else med
-    merged, people, panel = merge(main, approved, evidence, rosters)
+    merged, people, panel = merge(main, approved, evidence, rosters, maps=maps, evidence_layers=evidence_layers)
     if levant_modern_alt is not None or LEVANT_MODERN_ROLES in files:
         require(levant_modern_alt is not None and LEVANT_MODERN_ROLES in files,
                 "Incomplete Levant modern alternative release")
@@ -697,11 +915,14 @@ def assemble(files, *, legacy_index=False):
                       "source membership. Each family record comes from one source.", "",
                       "The regional comparison and lower-coverage Hajji Firuz tables give "
                       "study results for review. Neither table adds links to the network.", ""])
+    extra_holds = []
+    if canonical and MERGED_ROLES in files:
+        files[MERGED_ROLES], extra_holds = rebind_evidence_layers(evidence_layers, panel, files[MERGED_ROLES])
     # Earlier portable releases predate the fourth archive manifest and lineage extract.
     if lineages.PACIFIC_INPUTS in files or lineages.ARCHIVE in files:
         require(expanded and lineages.PACIFIC_INPUTS in files and lineages.ARCHIVE in files,
                 "Incomplete regional lineage inputs")
-        lineages.build(files, main, rosters, panel, table, tsv)
+        lineages.build(files, main, rosters, panel, table, tsv, standalone=canonical)
         index.extend(["## Regional Y and mitochondrial searches", "",
                       "[Pacific](context/pacific/lineages.jsonl) · "
                       "[Mediterranean](context/mediterranean/lineages.jsonl) · "
@@ -721,7 +942,7 @@ def assemble(files, *, legacy_index=False):
         all_panels = {n: main[n][2] for n in lineages.active_networks(main)}
         all_panels["jewish"] = main["jewish"][2]
         combined.build(files, main["jewish"][2], alternative, panel, rosters["jewish"], approved, table, tsv,
-                       main_panels=all_panels, rosters=rosters)
+                       main_panels=all_panels, rosters=rosters, standalone=canonical, extra_holds=extra_holds)
         index.extend(["## Five-panel lineage searches", "",
                       "Use the [Jewish main file](context/jewish/lineages.jsonl) with jewish.jsonl "
                       "or its [exploratory counterpart](context/jewish/exploratory_lineages.jsonl) "
@@ -1334,6 +1555,8 @@ def verify(folder, files=None):
             raw[row["file"]] = (folder / path).read_bytes()
         if lineages.PACIFIC_INPUTS in raw:
             raw[lineages.ARCHIVE] = (folder / lineages.ARCHIVE).read_bytes()
+        if (folder / "maps.tsv").exists():
+            raw["maps.tsv"] = (folder / "maps.tsv").read_bytes()
         files = assemble(raw)
         if folder.name == LEGACY_28_PANEL_RELEASE and (folder / "README.md").read_bytes() != files["README.md"]:
             files = assemble(raw, legacy_index=True)

@@ -122,7 +122,8 @@ def check_context(files, table, calls, roster):
             and r["continuous"] == "0" and r["chrom"] == "5" for r in overlap), "Erfurt review changed")
 
 
-def build(files, panel, alt, merged, roster, approved, table, tsv, main_panels=None, rosters=None):
+def build(files, panel, alt, merged, roster, approved, table, tsv, main_panels=None, rosters=None,
+          *, standalone=False, extra_holds=()):
     require(TABLES <= files.keys(), "Incomplete Jewish lineage handoff")
     calls = source_calls(files, roster, table)
     check_context(files, table, calls, roster)
@@ -148,17 +149,25 @@ def build(files, panel, alt, merged, roster, approved, table, tsv, main_panels=N
         require(digest(arch_data) == r["lineage_sha256"], "Changed Jewish companion")
         files[BASE + target] = regional.jsonl(source, all_jewish_calls) if supp_jewish else arch_data
 
-    mapped = [decode(line) for line in files[regional.MAPPING].decode().splitlines()][1:]
-    require(panel.people.keys() == {w for w, p in merged.people.items() if "jewish" in p["networks"]}
+    require(panel.people.keys() == {w for w, p in merged.people.items()
+            if "jewish" in p.get("source_networks", p.get("networks", ()))}
             and not panel.reserved, "Jewish lineage membership")
-    mapped.append(dict(kind="mapping", network="jewish", source_release=panel.digest,
-                       target_release=merged.digest, people={w: w for w in roster},
-                       source="membership.tsv", source_sha256=digest(files["membership.tsv"])))
-    files[MAPPING] = regional.jsonl(merged, mapped)
+    if not standalone:
+        mapped = [decode(line) for line in files[regional.MAPPING].decode().splitlines()][1:]
+        mapped.append(dict(kind="mapping", network="jewish", source_release=panel.digest,
+                           target_release=merged.digest, people={w: w for w in roster},
+                           source="membership.tsv", source_sha256=digest(files["membership.tsv"])))
+        files[MAPPING] = regional.jsonl(merged, mapped)
     prior, holds = [], []
     for name in regional.active_networks(files):
         for r in map(decode, files[regional.path(name)].decode().splitlines()[1:]):
             (holds if r["kind"] == "hold" else prior).append(r)
+    seen_holds = {tuple(sorted((h["a"], h["b"]))) for h in holds}
+    for h in extra_holds:
+        pair = tuple(sorted((h["a"], h["b"])))
+        if pair not in seen_holds:
+            seen_holds.add(pair)
+            holds.append(h)
     def index_records(rows):
         by_key, archive = {}, {}
         for r in rows:
@@ -181,6 +190,10 @@ def build(files, panel, alt, merged, roster, approved, table, tsv, main_panels=N
     combined = list((first_all | second_all).values())
     require(len({(r["source_sha256"], r["id"]) for r in combined}) == len(combined) and
             {r["person"] for r in combined} == merged.people.keys(), "Ambiguous lineage identity")
+    if standalone:
+        sorted_combined = sorted(combined, key=lambda r: (r["person"], r["system"], r["id"]))
+        sorted_holds = sorted(holds, key=lambda r: (min(r["a"], r["b"]), max(r["a"], r["b"]), r["source"]))
+        files[MAPPING] = regional.jsonl(merged, sorted_combined + sorted_holds)
     summaries = []
     for name, group, held, exports in (("regional", prior, holds, len(prior)),
                                        ("jewish", all_jewish_calls, [], len(all_jewish_calls)),
