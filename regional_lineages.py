@@ -30,6 +30,12 @@ KAZAKH_ELITE_NOMADS_NETWORKS = (*SARMATIAN_WIELBARK_NETWORKS, "kazakh_elite_noma
 SWAHILI_COAST_NETWORKS = (*KAZAKH_ELITE_NOMADS_NETWORKS, "swahili_coast")
 SLAVIC_PERIOD_NETWORKS = (*SWAHILI_COAST_NETWORKS, "slavic_period")
 VIKING_SCANDINAVIA_NETWORKS = (*SLAVIC_PERIOD_NETWORKS, "viking_scandinavia")
+EUROPE_STEPPE_PREHISTORIC_NETWORKS = (
+    *VIKING_SCANDINAVIA_NETWORKS,
+    "central_europe_steppe_ba",
+    "central_europe_neolithic_ca",
+    "pontic_volga_steppe_ba",
+)
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -67,6 +73,7 @@ GHALICHI_ZIP_SHA256 = "a49443b449c26e043d12df169383e3a484473f2133ffdbdddb545041b
 GRETZINGER_ZIP_FILE = "2025_Gretzinger_SlavicPeriod.zip"
 GRETZINGER_ZIP_ACCESSION = "Poseidon community-archive 2025_Gretzinger_SlavicPeriod v1.0.0 (doi:10.1038/s41586-025-09437-6)"
 GRETZINGER_ZIP_SHA256 = "15c4fd6f91e4c19a3d10573ea3ab6394a20fee3a083370dc3336ef2f84963749"
+EUROPE_STEPPE_PREHISTORIC_SHA256 = "ffbaf8a544694dc442451d275d624b0285843b6e3479733438af3a609c531465"
 VIKING_SCANDINAVIA_SHA256 = "32c0d667b0d77a10f252770622c629b44ea74254abcebbb42dfeb823ca821726"
 SWAHILI_COAST_SHA256 = "a9aaea2248682b04f3f946ea5afc7a179ce532a7bfde5914a0d4b6eacfc1449d"
 OCEANIA_AMERICAS_SHA256 = "c47daa0764fb3c6118ca5243fc0d2dc5bc4cda0674858fa17db6c2d05bd1e469"
@@ -94,6 +101,8 @@ AADR_V66P1_LIBRARY_Y_MANUAL = frozenset({
 
 def active_networks(container):
     if hasattr(container, "__truediv__"):
+        if any((container / f"{n}.jsonl").exists() for n in ("central_europe_steppe_ba", "central_europe_neolithic_ca", "pontic_volga_steppe_ba")):
+            return EUROPE_STEPPE_PREHISTORIC_NETWORKS
         if (container / "viking_scandinavia.jsonl").exists():
             return VIKING_SCANDINAVIA_NETWORKS
         if (container / "slavic_period.jsonl").exists():
@@ -139,6 +148,12 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for k in (
+        "central_europe_steppe_ba", "central_europe_steppe_ba.jsonl", "context/central_europe_steppe_ba/lineages.jsonl",
+        "central_europe_neolithic_ca", "central_europe_neolithic_ca.jsonl", "context/central_europe_neolithic_ca/lineages.jsonl",
+        "pontic_volga_steppe_ba", "pontic_volga_steppe_ba.jsonl", "context/pontic_volga_steppe_ba/lineages.jsonl",
+    )):
+        return EUROPE_STEPPE_PREHISTORIC_NETWORKS
     if any(k in container for k in ("viking_scandinavia", "viking_scandinavia.jsonl", "context/viking_scandinavia/lineages.jsonl")):
         return VIKING_SCANDINAVIA_NETWORKS
     if any(k in container for k in ("slavic_period", "slavic_period.jsonl", "context/slavic_period/lineages.jsonl")):
@@ -496,7 +511,9 @@ def build(files, main, rosters, merged, table, tsv, *, standalone=False, extra_h
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets == VIKING_SCANDINAVIA_NETWORKS:
+    if nets == EUROPE_STEPPE_PREHISTORIC_NETWORKS:
+        pin = EUROPE_STEPPE_PREHISTORIC_SHA256
+    elif nets == VIKING_SCANDINAVIA_NETWORKS:
         pin = VIKING_SCANDINAVIA_SHA256
     elif nets in (SWAHILI_COAST_NETWORKS, SLAVIC_PERIOD_NETWORKS):
         pin = SWAHILI_COAST_SHA256

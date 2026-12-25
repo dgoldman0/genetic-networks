@@ -26,6 +26,7 @@ KAZAKH_ELITE_NOMADS = ("kazakh_elite_nomads",)
 SWAHILI_COAST = ("swahili_coast",)
 SLAVIC_PERIOD = ("slavic_period",)
 VIKING_SCANDINAVIA = ("viking_scandinavia",)
+EUROPE_STEPPE_PREHISTORIC = ("central_europe_steppe_ba", "central_europe_neolithic_ca", "pontic_volga_steppe_ba")
 SILK_ROAD_REGIONS = (*REGIONS, *SILK_ROAD)
 STEPPE_REGIONS = (*SILK_ROAD_REGIONS, *STEPPE)
 IBERIA_REGIONS = (*STEPPE_REGIONS, *IBERIA)
@@ -47,7 +48,8 @@ SARMATIAN_WIELBARK_REGIONS = (*AMERICAS_REGIONS, *SARMATIAN_WIELBARK)
 KAZAKH_ELITE_NOMADS_REGIONS = (*SARMATIAN_WIELBARK_REGIONS, *KAZAKH_ELITE_NOMADS)
 SWAHILI_COAST_REGIONS = (*KAZAKH_ELITE_NOMADS_REGIONS, *SWAHILI_COAST)
 SLAVIC_PERIOD_REGIONS = (*SWAHILI_COAST_REGIONS, *SLAVIC_PERIOD)
-ALL_REGIONS = (*SLAVIC_PERIOD_REGIONS, *VIKING_SCANDINAVIA)
+VIKING_SCANDINAVIA_REGIONS = (*SLAVIC_PERIOD_REGIONS, *VIKING_SCANDINAVIA)
+ALL_REGIONS = (*VIKING_SCANDINAVIA_REGIONS, *EUROPE_STEPPE_PREHISTORIC)
 REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in REGIONS}
 ALL_REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in ALL_REGIONS}
 SEVAN_ROOTS = {"I15731", "I18166", "I18276", "I18483", "I19326"}
@@ -292,8 +294,10 @@ VIKING_SCANDINAVIA_SHARED_LOTS = frozenset({
 
 
 def active_regions(mapping):
-    if any(n in mapping for n in VIKING_SCANDINAVIA) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in VIKING_SCANDINAVIA):
+    if any(n in mapping for n in EUROPE_STEPPE_PREHISTORIC) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in EUROPE_STEPPE_PREHISTORIC):
         return ALL_REGIONS
+    if any(n in mapping for n in VIKING_SCANDINAVIA) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in VIKING_SCANDINAVIA):
+        return VIKING_SCANDINAVIA_REGIONS
     if any(n in mapping for n in SLAVIC_PERIOD) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in SLAVIC_PERIOD):
         return SLAVIC_PERIOD_REGIONS
     if any(n in mapping for n in SWAHILI_COAST) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in SWAHILI_COAST):
@@ -346,7 +350,7 @@ def primary(name, r):
         return r["group"] in ("sevan", "outside")
     if name in CARPATHIAN:
         return r["group"] in ("focal", "steppe_bridge") and r["genetic_id"] not in CARPATHIAN_JEWISH_ARMS
-    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA or name in IRON_AGE_NW or name in MEDIEVAL_MED or name in MEDIEVAL_NW or name in MAGHREB_CANARIES or name in NUBIA_KULUBNARTI or name in STEPPE_ALTAI or name in OCEANIA_ISEA or name in AMERICAS or name in SARMATIAN_WIELBARK or name in KAZAKH_ELITE_NOMADS or name in SWAHILI_COAST or name in SLAVIC_PERIOD or name in VIKING_SCANDINAVIA:
+    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA or name in IRON_AGE_NW or name in MEDIEVAL_MED or name in MEDIEVAL_NW or name in MAGHREB_CANARIES or name in NUBIA_KULUBNARTI or name in STEPPE_ALTAI or name in OCEANIA_ISEA or name in AMERICAS or name in SARMATIAN_WIELBARK or name in KAZAKH_ELITE_NOMADS or name in SWAHILI_COAST or name in SLAVIC_PERIOD or name in VIKING_SCANDINAVIA or name in EUROPE_STEPPE_PREHISTORIC:
         return r["group"] == "focal"
     if name == "xinjiang":
         return True
@@ -561,6 +565,19 @@ def viking_scandinavia_flags(r, held_people):
         items.append("archive warning")
     if r["master_id"] in held_people:
         items.append("identity hold on pairwise check")
+    return ", ".join(items) or "none"
+
+
+def europe_steppe_prehistoric_flags(name, r):
+    items = [] if r["assessment"] == "Pass" else [r["assessment"]]
+    if r["warnings"] not in ("", "..", "n/a"):
+        items.append("archive warning")
+    if name == "central_europe_steppe_ba" and "mt_discordant_across_replicates" in r["qc_flags"]:
+        items.append("cross-site nuclear duplicate AITI_62B (mt/Y/C14 discordant)")
+    elif name == "central_europe_neolithic_ca" and "aadr_uncal_bp_mean_repaired" in r["qc_flags"]:
+        items.append("AADR uncalibrated BP mean repaired to calBCE midpoint")
+    elif name == "pontic_volga_steppe_ba" and r["dup_cluster"]:
+        items.append(f"collapsed within-cohort duplicate cluster {r['dup_cluster']}")
     return ", ".join(items) or "none"
 
 
@@ -788,6 +805,10 @@ def regional_rosters(files, main, approved, table):
                 require(p["archive_assessment"]==r["assessment"] and p["review"]==viking_scandinavia_flags(r, set()),
                         f"{name} review {who}")
                 root = True
+            elif name in EUROPE_STEPPE_PREHISTORIC:
+                require(p["archive_assessment"]==r["assessment"] and p["review"]==europe_steppe_prehistoric_flags(name, r),
+                        f"{name} review {who}")
+                root = True
             elif name == "lake_sevan":
                 root = key in SEVAN_ROOTS or r.get("group") == "outside"
             else:
@@ -970,6 +991,86 @@ def check_family(name, files, bound, roster, table):
                 expected.setdefault(mkey, "unknown")
             elif sr["verdict"] == "validated_within_cohort_lead":
                 expected.setdefault(mkey, "lead")
+    elif name in EUROPE_STEPPE_PREHISTORIC:
+        gid_to_mid = {who: rr["master_id"] for who, rr in roster.items()}
+        focal_ids = set(gid_to_mid)
+        rep_map = {r["genetic_id"]: r["primary_rep"] for r in table(files[f"context/{name}/people.tsv"])}
+        ml = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[f"context/{name}/main_leads.tsv"])
+              if r["a"] in focal_ids and r["b"] in focal_ids}
+        mw = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[f"context/{name}/main_windows.tsv"])
+              if r["a"] in focal_ids and r["b"] in focal_ids}
+        tl = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[f"context/{name}/tv_only_leads.tsv"])
+              if r["a"] in focal_ids and r["b"] in focal_ids}
+        tw = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[f"context/{name}/tv_only_windows.tsv"])
+              if r["a"] in focal_ids and r["b"] in focal_ids}
+        s2_within = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[f"context/{name}/stage2_audit.tsv"])
+                     if r["scope"] == "within_cohort" and r["a"] in focal_ids and r["b"] in focal_ids}
+        expected = {}
+        linked_g = set()
+        for gkey, r in ml.items():
+            w = mw.get(gkey)
+            if (w and r["trigger"] == "1" and r["joint"] == "1"
+                    and r["priority_votes_fwd"] not in ("NA", "", "-")
+                    and r["priority_votes_fwd"] == r["priority_votes_rev"]
+                    and r["priority_window_fwd"] == r["priority_window_rev"]
+                    and int(r["priority_votes_fwd"]) >= 11 and int(r["date_gap_yr"]) <= 100
+                    and w["both_alleles_excess"] == "1"
+                    and Decimal(w["all_observed"]) < Decimal(w["all_expected"])
+                    and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])):
+                linked_g.add(gkey)
+        for gkey, r in tl.items():
+            if gkey in linked_g or gkey in ml:
+                continue
+            if name == "central_europe_steppe_ba" and (r["site_a"] != "Leubingen-1" or r["site_b"] != "Leubingen-1"):
+                continue
+            w = tw.get(gkey)
+            if (w and r["reproducible"] == "1" and w["both_alleles_excess"] == "1"
+                    and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])
+                    and int(r["date_gap_yr"]) <= 100):
+                linked_g.add(gkey)
+        for gkey, rt in tl.items():
+            if gkey in linked_g or gkey not in ml:
+                continue
+            rm = ml[gkey]
+            wt = tw.get(gkey)
+            if (wt and rm["trigger"] == "1" and rm["reproducible"] == "1"
+                    and rt["reproducible"] == "1" and wt["both_alleles_excess"] == "1"
+                    and Decimal(wt["tv_observed"]) < Decimal(wt["tv_expected"])
+                    and int(rt["date_gap_yr"]) <= 100):
+                linked_g.add(gkey)
+        for gkey, sr in s2_within.items():
+            if sr["verdict"] in ("validated_within_site_link", "validated_cross_site_link"):
+                linked_g.add(gkey)
+        for gkey in linked_g:
+            expected[tuple(sorted((gid_to_mid[gkey[0]], gid_to_mid[gkey[1]])))] = "screen_segment"
+        fam_pairs = set()
+        for r in table(files[f"context/{name}/aadr_family_edges.tsv"]):
+            ra, rb = rep_map.get(r["a"], r["a"]), rep_map.get(r["b"], r["b"])
+            if ra != rb and ra in focal_ids and rb in focal_ids:
+                fam_pairs.add(tuple(sorted((ra, rb))))
+        for gkey in fam_pairs:
+            mkey = tuple(sorted((gid_to_mid[gkey[0]], gid_to_mid[gkey[1]])))
+            if mkey in expected:
+                continue
+            rm, rt, sr = ml.get(gkey), tl.get(gkey), s2_within.get(gkey)
+            if name == "central_europe_steppe_ba":
+                is_rec = ((rm is not None and rm["trigger"] == "1")
+                          or (rt is not None and rt["trigger"] == "1")
+                          or (sr is not None and sr["verdict"] == "validated_cross_site_recorded_arm"))
+            else:
+                is_rec = ((rm is not None and (rm["trigger"] == "1" or rm["reproducible"] == "1"))
+                          or (rt is not None and (rt["trigger"] == "1" or rt["reproducible"] == "1"))
+                          or (sr is not None and sr["verdict"] == "validated_aadr_recorded_arm"))
+            if is_rec:
+                expected[mkey] = "unknown"
+        for gkey, sr in s2_within.items():
+            mkey = tuple(sorted((gid_to_mid[gkey[0]], gid_to_mid[gkey[1]])))
+            if mkey in expected:
+                continue
+            if sr["verdict"] == "validated_cross_site_recorded_arm":
+                expected[mkey] = "unknown"
+            elif sr["verdict"] in ("validated_within_site_lead_arm", "validated_cross_site_lead_arm"):
+                expected[mkey] = "lead"
     elif name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA:
         held = {tuple(sorted((r["a"], r["b"]))) for r in table(files[f"context/{name}/identity.tsv"])
                 if r["status"] == "hold" and r["group_a"] == "focal" and r["group_b"] == "focal"}
@@ -1182,6 +1283,91 @@ def check_intervals(files, main, rosters, table):
             for key in sorted(w4_pairs):
                 tr = best_tract[key]
                 expect[f"stage2_tracts.tsv/{key[0]}/{key[1]}/chr{tr['chrom']}"] = (
+                    key[0], key[1], [int(tr["chrom"]), int(tr["start_bp"]), int(tr["end_bp"]), tr["start_cm"], tr["end_cm"]]
+                )
+        elif name in EUROPE_STEPPE_PREHISTORIC:
+            focal_ids = set(rosters[name])
+            ml = {tuple(sorted((r["a"], r["b"]))): r for r in rows("main_leads")
+                  if r["a"] in focal_ids and r["b"] in focal_ids}
+            mw = {tuple(sorted((r["a"], r["b"]))): r for r in rows("main_windows")
+                  if r["a"] in focal_ids and r["b"] in focal_ids}
+            tl = {tuple(sorted((r["a"], r["b"]))): r for r in rows("tv_only_leads")
+                  if r["a"] in focal_ids and r["b"] in focal_ids}
+            tw = {tuple(sorted((r["a"], r["b"]))): r for r in rows("tv_only_windows")
+                  if r["a"] in focal_ids and r["b"] in focal_ids}
+            linked = set()
+            for key, r in ml.items():
+                w = mw.get(key)
+                if (w and r["trigger"] == "1" and r["joint"] == "1"
+                        and r["priority_votes_fwd"] not in ("NA", "", "-")
+                        and r["priority_votes_fwd"] == r["priority_votes_rev"]
+                        and r["priority_window_fwd"] == r["priority_window_rev"]
+                        and int(r["priority_votes_fwd"]) >= 11 and int(r["date_gap_yr"]) <= 100
+                        and w["both_alleles_excess"] == "1"
+                        and Decimal(w["all_observed"]) < Decimal(w["all_expected"])
+                        and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])):
+                    c, x, y = w["window"].split(":")
+                    require(Decimal(x) >= 0 and Decimal(y) - Decimal(x) == 12, f"{name} window changed")
+                    expect[f"main_windows.tsv/{w['a']}/{w['b']}"] = (
+                        key[0], key[1], [int(c), int(w["start_bp"]), int(w["end_bp"]), x, y]
+                    )
+                    linked.add(key)
+            for key, r in tl.items():
+                if key in linked or key in ml:
+                    continue
+                if name == "central_europe_steppe_ba" and (r["site_a"] != "Leubingen-1" or r["site_b"] != "Leubingen-1"):
+                    continue
+                w = tw.get(key)
+                if (w and r["reproducible"] == "1" and w["both_alleles_excess"] == "1"
+                        and Decimal(w["tv_observed"]) < Decimal(w["tv_expected"])
+                        and int(r["date_gap_yr"]) <= 100):
+                    c, x, y = w["window"].split(":")
+                    require(Decimal(x) >= 0 and Decimal(y) - Decimal(x) == 12, f"{name} tv_only window changed")
+                    expect[f"tv_only_windows.tsv/{w['a']}/{w['b']}"] = (
+                        key[0], key[1], [int(c), int(w["start_bp"]), int(w["end_bp"]), x, y]
+                    )
+                    linked.add(key)
+            for key, rt in tl.items():
+                if key in linked or key not in ml:
+                    continue
+                rm = ml[key]
+                wt = tw.get(key)
+                if (wt and rm["trigger"] == "1" and rm["reproducible"] == "1"
+                        and rt["reproducible"] == "1" and wt["both_alleles_excess"] == "1"
+                        and Decimal(wt["tv_observed"]) < Decimal(wt["tv_expected"])
+                        and int(rt["date_gap_yr"]) <= 100):
+                    c, x, y = wt["window"].split(":")
+                    require(Decimal(x) >= 0 and Decimal(y) - Decimal(x) == 12, f"{name} tv_only window changed")
+                    expect[f"tv_only_windows.tsv/{wt['a']}/{wt['b']}"] = (
+                        key[0], key[1], [int(c), int(wt["start_bp"]), int(wt["end_bp"]), x, y]
+                    )
+                    linked.add(key)
+            t3_pairs = {
+                tuple(sorted((r["a"], r["b"]))) for r in rows("stage2_audit")
+                if r["scope"] == "within_cohort" and r["a"] in focal_ids and r["b"] in focal_ids
+                and r["verdict"] in ("validated_within_site_link", "validated_cross_site_link")
+            } - linked
+            pools = (
+                ("pure_neolithic_gac", "local_ce_steppe_ba", "global_non_minus")
+                if name == "central_europe_steppe_ba" else
+                ("local_ce_neo", "global_non_minus")
+                if name == "central_europe_neolithic_ca" else
+                ("local_pv", "global_non_minus")
+            )
+            tracts_by_pool = defaultdict(list)
+            for tr in rows("stage2_tracts"):
+                if int(tr["null_le_pair_tv"]) == 0 and Decimal(tr["length_cm"]) >= 12:
+                    tracts_by_pool[(tr["peer_pool"], tuple(sorted((tr["a"], tr["b"]))))].append(tr)
+            for key in sorted(t3_pairs):
+                chosen = None
+                for pool in pools:
+                    cands = tracts_by_pool.get((pool, key), [])
+                    if cands:
+                        chosen = (pool, max(cands, key=lambda t: Decimal(t["length_cm"])))
+                        break
+                require(chosen is not None, f"{name} missing Stage-2 tract for {key}")
+                pool, tr = chosen
+                expect[f"stage2_tracts.tsv/{key[0]}/{key[1]}/{pool}/chr{tr['chrom']}"] = (
                     key[0], key[1], [int(tr["chrom"]), int(tr["start_bp"]), int(tr["end_bp"]), tr["start_cm"], tr["end_cm"]]
                 )
         elif name=="lake_sevan":
