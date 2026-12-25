@@ -36,3 +36,4 @@ steppe_danube	grch37_1240k_std	steppe_danube_evidence	Studies 46/48/51/53 Steppe
 viking_seams	grch37_1240k_std	viking_seams_evidence	Study 1/56 Viking Scandinavia cross-panel bridges and mixture hold on GRCh37 1240K/2M map
 isolated_connected_sweeps	grch37_1240k_std	topology_sweeps_evidence	Study 57 topology-partitioned cross-site bridges, cross-panel seams, and local-peer within-site rescues on GRCh37 1240K/2M map
 network_sweep_32panel	grch37_1240k_std	network_sweep_32panel_evidence	Study 61 32-panel topology-partitioned cross-site bridges and local-peer within-site merges/rescues on GRCh37 1240K/2M map
+ostorf_tangermunde_diploid	grch37_1240k_std	ostorf_tangermunde_diploid_evidence	Study 62 diploid GLIMPSE2/ancIBD (>=8 cM) Ostorf-Tangermunde WHG Late Neolithic kinship network on GRCh37 1240K map
