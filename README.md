@@ -1,11 +1,11 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The forty-one panels and six `role: evidence` layers in this collection cover **13,713 historical people**.
-Researchers reported 6,856 chromosome intervals linking 3,720 pairs.
+The forty-one panels and seven `role: evidence` layers in this collection cover **13,713 historical people**.
+Researchers reported 7,438 chromosome intervals linking 3,805 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the forty-one-panel release](releases/a165601a485027b7ff3e443fe09cb8cd09b209a40a74c68fa9187f77eada8f4e/README.md)
+[Browse the forty-one-panel release](releases/21ce64963ac7491c5c0cb5ab9e6ee652b8593375a24425775b9a96abd06a3fb0/README.md)
 for the individual files, counts, and companion links. The primary
 panels span Mesolithic through Early Modern Europe (including Neolithic/Copper
 Age and Steppe–Bronze Age Central Europe, and Viking-Age Scandinavia and the
@@ -16,7 +16,7 @@ and BMAC/Oxus corridor), East, South, and Mainland Southeast Asia, North, East,
 and Sub-Saharan Africa, Oceania, Australia, and Island Southeast Asia, and the
 continental Americas, bridged by same-map `role: evidence` layers
 (`pan_mediterranean`, `steppe_danube`, `viking_seams`,
-`isolated_connected_sweeps`, `network_sweep_32panel`, and `ostorf_tangermunde_diploid`). The release also ships standalone alternative
+`isolated_connected_sweeps`, `network_sweep_32panel`, `ostorf_tangermunde_diploid`, and `global_expansion_evidence`). The release also ships standalone alternative
 panels (the `8 cM` Jewish exploratory network and a post-0 CE
 Levant/Arabia/Nubia modern-entry panel) alongside portable BAM-recovered
 supplemental lineage tables (`context/supplemental/*.tsv`).
@@ -45,7 +45,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/a165601a485027b7ff3e443fe09cb8cd09b209a40a74c68fa9187f77eada8f4e"
+export COLLECTION="$PWD/releases/21ce64963ac7491c5c0cb5ab9e6ee652b8593375a24425775b9a96abd06a3fb0"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

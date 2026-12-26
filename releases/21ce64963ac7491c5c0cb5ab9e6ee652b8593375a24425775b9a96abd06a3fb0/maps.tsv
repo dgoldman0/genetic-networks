@@ -1,0 +1,49 @@
+source	map_id	method	notes
+jewish	grch37_jewish_imputed	glimpse_ancibd	Imputed medieval Jewish network and modern starting entries
+pacific	grch37_pacific_offset	shifted_map_segments	Shifted chromosome offsets in context/pacific/map.tsv
+mediterranean	grch37_mediterranean_legacy	legacy_plus_12cm_no_chr18	17 original intervals plus chr18-excluded 12 cM windows
+lake_sevan	grch37_armenia_offset	shifted_map_all_marker_8cm	Shifted nonnegative chromosome offsets in context/lake_sevan/map.tsv
+middle_east	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+dulan	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+xinjiang	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+xiongnu_mongolia	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+iron_age_kazakhstan	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+roman_iberia	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K and Carrión 2026 genetic map
+roman_italy	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+roman_balkans	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+roman_anatolia	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+punic_greek_med	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+carpathian_migration	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+aegean_anatolia_ba	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+iron_age_nw_europe	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+medieval_mediterranean	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+medieval_nw_europe	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+maghreb_canaries	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+nubia_kulubnarti	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+steppe_altai	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+oceania_isea	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K and Feldman 2026 genetic map
+americas	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K and Sirak 2026 genetic map
+sarmatian_wielbark	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 Poseidon 1240K genetic map
+kazakh_elite_nomads	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 Poseidon 1240K genetic map
+swahili_coast	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+slavic_period	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 Poseidon 1240K genetic map
+viking_scandinavia	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+central_europe_steppe_ba	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+central_europe_neolithic_ca	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+pontic_volga_steppe_ba	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+mainland_se_asia	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+oceania_australia_ext	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+sub_saharan_africa	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+south_caucasus	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M and Poseidon 2025_SkourtaniotiJia_SCaucasus 1240K genetic map
+east_asia_tibet_sw	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+east_asia_plains_ne_jp_kr	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+south_asia_himalayas	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+siberia_far_east	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+central_asia_bmac_steppe	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+pan_mediterranean	grch37_1240k_std	adaptive_kinship_12cm_evidence	Study 55 Pan-Mediterranean cross-panel seams and rescued links on GRCh37 1240K/2M map
+steppe_danube	grch37_1240k_std	steppe_danube_evidence	Studies 46/48/51/53 Steppe-Altai-Xinjiang-Sarmatian-Carpathian cross-panel bridges on GRCh37 1240K map
+viking_seams	grch37_1240k_std	viking_seams_evidence	Study 1/56 Viking Scandinavia cross-panel bridges and mixture hold on GRCh37 1240K/2M map
+isolated_connected_sweeps	grch37_1240k_std	topology_sweeps_evidence	Study 57 topology-partitioned cross-site bridges, cross-panel seams, and local-peer within-site rescues on GRCh37 1240K/2M map
+network_sweep_32panel	grch37_1240k_std	network_sweep_32panel_evidence	Study 61 32-panel topology-partitioned cross-site bridges and local-peer within-site merges/rescues on GRCh37 1240K/2M map
+ostorf_tangermunde_diploid	grch37_1240k_std	ostorf_tangermunde_diploid_evidence	Study 62 diploid GLIMPSE2/ancIBD (>=8 cM) Ostorf-Tangermunde WHG Late Neolithic kinship network on GRCh37 1240K map
+global_expansion_evidence	grch37_1240k_std	global_expansion_evidence	Study 64 Wave 5 41-panel global coverage expansion cross-panel reunion, cross-site bridges, pedigree merges/rescues, and bleed holds on GRCh37 1240K/2M map

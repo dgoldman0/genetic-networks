@@ -387,19 +387,28 @@ def evidence_counts(name, layer):
                 segments=len(layer["links"]), proposals=0)
 
 
+EVIDENCE_UPGRADE_FROM = {
+    "screen_segment": {"lead", "recorded"},
+    "hold": {"lead", "recorded"},
+}
+
+
 def rebind_evidence_layers(evidence_layers, merged, existing_pedigrees):
-    """Append validated role=evidence pedigree arms and verify no merged link crosses a hold."""
+    """Append or monotonically upgrade role=evidence pedigree arms and verify no merged link crosses a hold."""
     existing_arms = {}
+    arm_line_idx = {}
     holds = {}
     out_lines = []
     for line in existing_pedigrees.decode().splitlines():
         if not line.strip():
             continue
+        idx = len(out_lines)
         out_lines.append(line + "\n")
         row = decode(line)
         if row["kind"] == "arm":
             pair = tuple(sorted((row["a"], row["b"])))
             existing_arms[pair] = row
+            arm_line_idx[pair] = idx
             if row["evidence"] == "hold":
                 holds[pair] = row["source"]
     extra_holds = []
@@ -410,10 +419,19 @@ def rebind_evidence_layers(evidence_layers, merged, existing_pedigrees):
             rebound = dict(row, release=merged.digest, source=name + "/" + row["source"])
             if pair in existing_arms:
                 prev = existing_arms[pair]
-                require(prev["evidence"] == row["evidence"] and prev["parent"] == row["parent"],
-                        f"Conflicting evidence layer arm {name}: {pair}")
-                continue
+                if prev["evidence"] == row["evidence"] and prev["parent"] == row["parent"]:
+                    continue
+                if (prev["evidence"] in EVIDENCE_UPGRADE_FROM.get(row["evidence"], ())
+                        and prev["parent"] == "unknown" and row["parent"] == "unknown"):
+                    out_lines[arm_line_idx[pair]] = encode(rebound) + "\n"
+                    existing_arms[pair] = rebound
+                    if row["evidence"] == "hold":
+                        holds[pair] = rebound["source"]
+                        extra_holds.append(dict(kind="hold", a=pair[0], b=pair[1], source=rebound["source"]))
+                    continue
+                require(False, f"Conflicting evidence layer arm {name}: {pair}")
             existing_arms[pair] = rebound
+            arm_line_idx[pair] = len(out_lines)
             out_lines.append(encode(rebound) + "\n")
             if row["evidence"] == "hold":
                 holds[pair] = rebound["source"]
@@ -562,6 +580,7 @@ CURATED_CONTEXT = (
     "stage2_official_haproh_summary.tsv", "stage2_tract_audit.tsv",
     "placements_summary.tsv", "concordance_summary.tsv",
     "within_site_baselines.tsv", "stage2_audit.tsv", "stage2_tracts.tsv", "trios.tsv", "clusters.tsv",
+    "final_disposition.tsv", "stage2_global_summary.tsv", "local_sensitivity_summary.tsv", "trios_summary.tsv",
 )
 
 

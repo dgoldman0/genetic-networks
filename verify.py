@@ -352,20 +352,38 @@ def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
                     contacts = contacts & source.people.keys()
                 if has_evidence:
                     extra = contacts - original.adj[person]
+                    dropped = original.adj[person] - contacts
                     require(
-                        original.adj[person] <= contacts and all(
+                        all(
                             combined.evidence[tuple(sorted((person, other)))]["source"].startswith(evidence_prefixes)
                             for other in extra
+                        ) and all(
+                            combined.evidence[tuple(sorted((person, other)))]["evidence"] == "hold"
+                            and combined.evidence[tuple(sorted((person, other)))]["source"].startswith(evidence_prefixes)
+                            for other in dropped
                         ),
                         "Changed family contacts",
                     )
                 else:
                     require(original.adj[person] == contacts, "Changed family contacts")
-            for before, after in ((original.births, combined.births),
-                                  (own_evidence, combined.evidence)):
-                for key, record in before.items():
-                    require(after[key] == dict(record, release=merged.digest,
-                            source=network + "/" + record["source"]), "Changed family record")
+            for key, record in original.births.items():
+                require(combined.births[key] == dict(record, release=merged.digest,
+                        source=network + "/" + record["source"]), "Changed family record")
+            for key, record in own_evidence.items():
+                expected_rec = dict(record, release=merged.digest,
+                                    source=network + "/" + record["source"])
+                cur = combined.evidence[key]
+                if cur == expected_rec:
+                    continue
+                require(
+                    has_evidence
+                    and record["evidence"] in {"lead", "recorded"}
+                    and record["parent"] == "unknown"
+                    and cur["evidence"] in {"screen_segment", "hold"}
+                    and cur["parent"] == "unknown"
+                    and cur["source"].startswith(evidence_prefixes),
+                    "Changed family record",
+                )
             if network == "jewish":
                 for key, owner in deferred_jewish.items():
                     require(key in original.evidence and key in combined.evidence
