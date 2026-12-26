@@ -191,7 +191,7 @@ class Collection(unittest.TestCase):
                           "dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia","punic_greek_med","carpathian_migration","aegean_anatolia_ba","iron_age_nw_europe","medieval_mediterranean","medieval_nw_europe","maghreb_canaries","nubia_kulubnarti","steppe_altai","oceania_isea","americas","sarmatian_wielbark","kazakh_elite_nomads","swahili_coast","slavic_period","viking_scandinavia","central_europe_steppe_ba","central_europe_neolithic_ca","pontic_volga_steppe_ba",
                           "mainland_se_asia","oceania_australia_ext","sub_saharan_africa","south_caucasus","east_asia_tibet_sw","east_asia_plains_ne_jp_kr","south_asia_himalayas","siberia_far_east","central_asia_bmac_steppe"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="main"})
-        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps", "network_sweep_32panel", "ostorf_tangermunde_diploid", "global_expansion_evidence"},
+        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps", "network_sweep_32panel", "ostorf_tangermunde_diploid", "global_expansion_evidence", "seima_turbino_kotias_diploid"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="evidence"})
         by_id = {r["id"]:r for r in table(result["membership.tsv"])}
         self.assertEqual(by_id["I21116.AG"], dict(id="I21116.AG", panels="jewish,middle_east",
@@ -373,8 +373,8 @@ class Collection(unittest.TestCase):
         self.assertEqual(seen, {k for k, v in merged.people.items() if person_networks(v) != ["jewish"]})
         self.assertTrue(seen.isdisjoint(merged.modern))
         self.assertEqual(len(seen), 13625)
-        self.assertEqual(len(keys), 20741)
-        self.assertEqual(len([r for r in reg_rows if r["kind"] == "observation"]), 20741)
+        self.assertEqual(len(keys), 20742)
+        self.assertEqual(len([r for r in reg_rows if r["kind"] == "observation"]), 20742)
         self.assertEqual({(r["a"], r["b"]) for r in reg_rows if r["kind"] == "hold"},
                          blocked | {
                              ("PCA0333.SG", "PCA0386.SG"),
@@ -392,7 +392,7 @@ class Collection(unittest.TestCase):
         totals = [sum(int(r[k]) for r in counts) for k in
                   ("people","any_reported","y_reported","mt_reported","any_unflagged",
                    "y_unflagged","mt_unflagged","missing_calls","held_pairs")]
-        self.assertEqual(totals, [13625,11946,6783,10896,9991,5311,9529,2944,34])
+        self.assertEqual(totals, [13625,11947,6783,10897,9992,5311,9530,2943,34])
         calls = {(r["person"],r["system"]): r for name in lineages.GLOBAL_EXPANSION_NETWORKS
                  for r in map(json.loads, result[lineages.path(name)].splitlines())
                  if r["kind"] == "observation" and r["method"] == "archive"}
@@ -460,7 +460,7 @@ class Collection(unittest.TestCase):
         target = self.base_merged
         self.assertEqual(c_head, dict(kind="lineages", schema=1, release=target.digest))
         self.assertFalse([r for r in c_rows if r["kind"] == "mapping"])
-        self.assertEqual(len([r for r in c_rows if r["kind"] == "observation"]), 20875)
+        self.assertEqual(len([r for r in c_rows if r["kind"] == "observation"]), 20876)
         self.assertEqual(len([r for r in c_rows if r["kind"] == "hold"]), 39)
         # Legacy mode (without maps.tsv) rejects evidence layers, and without them preserves union mapping rows
         no_maps = {k: v for k, v in self.files.items() if k != "maps.tsv"}
@@ -478,7 +478,7 @@ class Collection(unittest.TestCase):
         reports = table(result[full.COUNTS])
         self.assertEqual([int(reports[-1][k]) for k in
             ("people","any_reported","any_unflagged","distinct_records","exports","held_pairs")],
-            [13713,12026,10061,20875,21327,39])
+            [13713,12027,10062,20876,21328,39])
 
     def test_jewish_companions(self):
         result = self.base_result
@@ -565,11 +565,11 @@ class Collection(unittest.TestCase):
         merged = self.base_merged
         before = parsed((prev29_s57 / "merged.jsonl").read_bytes())[1]
         self.assertTrue(all(merged.people[k]["master_id"] == r["master_id"] for k, r in before.people.items()))
-        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots), len(merged.entries)), (13713, 7438, 13413, 1918))
+        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots), len(merged.entries)), (13713, 7490, 13413, 1918))
         self.assertTrue(set(before.links) <= set(merged.links))
         header, *records = map(json.loads, result["context/merged/projection.jsonl"].splitlines())
         self.assertEqual(header["release"], merged.digest)
-        self.assertEqual(sum(len(r.get("observations", {})) + len(r.get("crosswalk", {})) for r in records), 13832)
+        self.assertEqual(sum(len(r.get("observations", {})) + len(r.get("crosswalk", {})) for r in records), 13833)
         # Verify preserved pre-Norwich archives, ROQ12 + ROQ12xROQ2 arm, direct Norwich entries, and Norwich cohort leads
         old_main = parsed(result["archive/jewish-erfurt-tarrega.jsonl"])[1]
         old_exp = parsed(result["archive/jewish-exploratory-erfurt-tarrega.jsonl"])[1]
@@ -705,7 +705,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(len(by_sys["Y"]["observations"]), 4895)
         self.assertEqual(len(by_sys["Y"]["crosswalk"]), 270)
         self.assertEqual(len(by_sys["Y"]["origins"]), 3)
-        self.assertEqual(len(by_sys["mt"]["observations"]), 8667)
+        self.assertEqual(len(by_sys["mt"]["observations"]), 8668)
         self.assertEqual(len(by_sys["mt"]["origins"]), 3)
         # Both Norwich BAM-derived Y calls (SB604.SG J-ZS4306, SB676.SG E-FGC56002) enter Y projection
         self.assertIn("J-ZS4306", by_sys["Y"]["observations"].values())
@@ -1691,6 +1691,55 @@ class Collection(unittest.TestCase):
         ))
         with self.assertRaisesRegex(ValueError, "Conflicting evidence layer arm"):
             assemble(bad_downgrade)
+
+    def test_study65_seima_turbino_kotias_diploid_evidence_layer(self):
+        result = self.base_result
+        merged = self.base_merged
+        counts = {r["name"]: r for r in table(result["counts.tsv"])}
+        s65 = counts["seima_turbino_kotias_diploid"]
+        self.assertEqual(s65["role"], "evidence")
+        self.assertEqual((int(s65["historical"]), int(s65["linked_pairs"]), int(s65["segments"])), (3, 3, 52))
+        for ctx in (
+            "context/seima_turbino_kotias_diploid/stage3_small_deme_ne_calibration.tsv",
+            "context/seima_turbino_kotias_diploid/lead1_stage3_pair_summary.tsv",
+            "context/seima_turbino_kotias_diploid/lead1_stage3_negctrl_raw_verification.tsv",
+            "context/seima_turbino_kotias_diploid/lead2_stage3_pair_summary.tsv",
+            "context/seima_turbino_kotias_diploid/lead2_stage3_direct_diploid_king_ibs0.tsv",
+        ):
+            self.assertIn(ctx, result)
+        link_pairs = {tuple(sorted((l.a, l.b))) for l in merged.links}
+        # Newly promoted diploid Tatarka-Hill link I10998.AG x I20305.AG plus diploid refinements of triad edges
+        i10998_20305 = [l for l in merged.links if tuple(sorted((l.a, l.b))) == ("I10998.AG", "I20305.AG")]
+        i20305_20549 = [l for l in merged.links if tuple(sorted((l.a, l.b))) == ("I20305.AG", "I20549.AG")]
+        i10998_20549 = [l for l in merged.links if tuple(sorted((l.a, l.b))) == ("I10998.AG", "I20549.AG")]
+        self.assertEqual(len(i10998_20305), 16)
+        self.assertEqual(len(i20305_20549), 24)  # 4 Study 64 4-way + 20 Study 65 diploid >=12 cM
+        self.assertEqual(len(i10998_20549), 19)  # 3 Study 64 4-way + 16 Study 65 diploid >=12 cM
+        merged_arms = {
+            tuple(sorted((r["a"], r["b"]))): r
+            for r in self.base_merged_peds
+            if r["kind"] == "arm"
+        }
+        # I10998.AG x I20305.AG upgrades monotonically from recorded -> screen_segment
+        self.assertEqual(merged_arms[("I10998.AG", "I20305.AG")]["evidence"], "screen_segment")
+        self.assertTrue(merged_arms[("I10998.AG", "I20305.AG")]["source"].startswith("seima_turbino_kotias_diploid/"))
+        # Both resolved small-deme leads and below-floor I20547.AG stay outside measured links
+        for withheld in (
+            ("I11048.AG.TW", "I20305.AG"),
+            ("I11048.AG.TW", "I20549.AG"),
+            ("I10998.AG", "I11048.AG.TW"),
+            ("I10998.AG", "I20547.AG"),
+            ("KK1.SG", "NEO281.SG"),
+        ):
+            self.assertNotIn(tuple(sorted(withheld)), link_pairs)
+        # Supplemental BAM-recovered mtDNA attaches HIGH-tier C4b1 to blank-archive I10998.AG
+        self.assertIn("context/supplemental/study65_tatarka_mt.tsv", result)
+        i10998_obs = [
+            json.loads(ln) for ln in result["context/merged/lineages.jsonl"].decode().splitlines()
+            if '"person":"I10998.AG"' in ln and '"system":"mt"' in ln
+        ]
+        self.assertEqual(len(i10998_obs), 2)
+        self.assertTrue(any(r["method"] == "markers" and r["branch"] == "C4b1" and r["support"] == "supported" for r in i10998_obs))
 
 
 if __name__ == "__main__":

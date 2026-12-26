@@ -581,6 +581,8 @@ CURATED_CONTEXT = (
     "placements_summary.tsv", "concordance_summary.tsv",
     "within_site_baselines.tsv", "stage2_audit.tsv", "stage2_tracts.tsv", "trios.tsv", "clusters.tsv",
     "final_disposition.tsv", "stage2_global_summary.tsv", "local_sensitivity_summary.tsv", "trios_summary.tsv",
+    "stage3_small_deme_ne_calibration.tsv", "lead1_stage3_pair_summary.tsv", "lead2_stage3_pair_summary.tsv",
+    "lead2_stage3_direct_diploid_king_ibs0.tsv",
 )
 
 
