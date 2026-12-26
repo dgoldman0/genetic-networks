@@ -1,5 +1,8 @@
 """Check source isolation, union policy, failure handling and atomic publication."""
+from collections import Counter
 import json
+import pair_reviews
+import catalog
 import os
 from pathlib import Path
 import subprocess
@@ -1692,6 +1695,113 @@ class Collection(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Conflicting evidence layer arm"):
             assemble(bad_downgrade)
 
+    def test_reconciled_source_replay(self):
+        # Use the same historical inputs for both policies even after later releases.
+        folder = HERE / "releases" / "d161a081d1996c69996ca11a00ab9d09109cf79f7b9546dd69ac3633483f0ad3"
+        original = sources(folder)
+        self.assertEqual(verify(folder), folder.name)
+        manifest = table(original["manifest.tsv"])
+        original["manifest.tsv"] = tsv([dict(m, pair_policy=pair_reviews.POLICY) for m in manifest])
+        rebuilt = assemble(original)
+        changed = {path for path, data in rebuilt.items()
+                   if not (folder / path).exists() or (folder / path).read_bytes() != data}
+        self.assertEqual(changed, {"manifest.tsv", MERGED_ROLES, pair_reviews.OUTPUT, "README.md", "checksums.tsv"})
+        def arms(data):
+            return {pair_reviews.pair(r): r for r in map(json.loads, data.splitlines()) if r["kind"] == "arm"}
+        old, new = arms((folder / MERGED_ROLES).read_bytes()), arms(rebuilt[MERGED_ROLES])
+        self.assertEqual(old.keys(), new.keys())
+        changes = [k for k in new if old[k] != new[k]]
+        self.assertEqual(len(changes), 33)
+        self.assertTrue(all(old[k]["evidence"] == "screen_segment" and new[k]["evidence"] == "recorded"
+                            and new[k]["parent"] == "unknown" for k in changes))
+        data = list(map(json.loads, rebuilt[pair_reviews.OUTPUT].splitlines()))
+        self.assertEqual(data[0]["release"], digest(rebuilt["merged.jsonl"]))
+        self.assertEqual(Counter(r.get("status", r["kind"]) for r in data[1:]),
+                         dict(held=39, retained=3399, review=85, unassessed=3853, prior=181))
+        pairs = {pair_reviews.pair(r): r for r in data[1:] if r["kind"] == "pair"}
+        regional = [r["review"] for r in pairs.values() if r["review"] and
+                    r["review"]["primary"] == "regional-screen"]
+        self.assertEqual(Counter(tuple(r["used"]) for r in regional),
+                         {("regional-replay",): 3154, (): 159})
+        self.assertEqual({r["source"][0] for r in regional if not r["used"]},
+                         {"context/americas/main_windows.tsv"})
+        self.assertEqual(len({r["source"][0].split("/")[1] for r in regional if r["used"]}), 31)
+        self.assertTrue(all(pairs[k]["arm"] == new[k]["source"] and pairs[k]["links"] for k in changes))
+        both = pairs["I10998.AG", "I20549.AG"]
+        self.assertTrue({"64-screen", "65-diploid"} <= {c["id"] for c in both["checks"]})
+        self.assertTrue(all(c["libraries"] is None for c in both["checks"]))
+        self.assertIn("ERR", next(c["detail"] for c in both["checks"] if c["id"] == "65-reads"))
+        self.assertEqual(len({p for p, _ in both["sources"] if p.startswith("evidence/")}), 2)
+        self.assertEqual(sum(r["status"] == "held" for r in pairs.values()), 39)
+        with self.assertRaisesRegex(ValueError, "mixed pair policy"):
+            catalog.manifest_policy(tsv([dict(manifest[0], pair_policy="new"), manifest[1]]))
+        def changed_control(path):
+            rows = table(original[path])
+            if path.endswith("negctrl_raw_verification.tsv"):
+                for r in rows:
+                    r["raw_R_tv"] = r["gw_R_tv"]
+            return rows
+        with self.assertRaisesRegex(ValueError, "comparison background"):
+            pair_reviews.tatarka({}, {}, changed_control)
+
+    def test_regional_review_checks_the_archived_decision(self):
+        from types import SimpleNamespace
+        link = SimpleNamespace(ref="region/main_windows.tsv/B/A", a="canonicalA", b="canonicalB",
+                               span=Span.parse([2, 123, 321, "1", "13"]))
+        lead = dict(a="A", b="B", trigger="1", joint="1", priority_votes_fwd="11",
+                    priority_votes_rev="11", priority_window_fwd="2:1:13", priority_window_rev="2:1:13")
+        window = dict(a="B", b="A", window="2:1:13", start_bp="123", end_bp="321",
+                      both_alleles_excess="1", all_observed="2", all_expected="5",
+                      tv_observed="1", tv_expected="2")
+        tables = {"context/region/main_leads.tsv": [lead], "context/region/main_windows.tsv": [window]}
+        def replay(status="unassessed"):
+            row = dict(status=status, checks=[], review=None)
+            pair_reviews.regional_windows({(link.a, link.b): row}, [link], {"region"}, tables, tables.get)
+            return row
+        self.assertEqual(replay()["review"]["used"], ["regional-replay"])
+        self.assertFalse(replay("held")["checks"])
+        lead["priority_votes_rev"] = "13"
+        self.assertEqual(replay()["status"], "review")
+        lead["priority_votes_rev"] = "11"
+        lead["priority_window_rev"] = "2:2:14"
+        self.assertEqual(replay()["status"], "review")
+        del lead["priority_votes_rev"], lead["priority_window_rev"]
+        self.assertEqual(replay()["review"]["used"], [])
+        window["tv_expected"] = "1"
+        self.assertEqual(replay()["status"], "unassessed")
+        window.update(tv_expected="2", start_bp="124")
+        with self.assertRaisesRegex(ValueError, "interval mismatch"):
+            replay()
+
+    def test_reconciliation_precedence(self):
+        from types import SimpleNamespace
+        from verify import permitted_change
+        documented = dict(evidence="recorded", parent="unknown")
+        segment = dict(evidence="screen_segment", parent="unknown")
+        self.assertTrue(permitted_change(documented, segment, False))
+        self.assertFalse(permitted_change(documented, segment, True))
+        self.assertTrue(permitted_change(segment, documented, True))
+        self.assertFalse(permitted_change(segment, documented, False))
+        merged = SimpleNamespace(people={"A", "B"}, reserved=set(), links=[], digest="panel")
+        def layer(kind, parent="unknown"):
+            r = dict(kind="arm", a="A", b="B", evidence=kind, parent=parent, source="test")
+            return None, dict(arms=[(("A","B"), r)])
+        rows = {"origin":layer("recorded"), "screen":layer("screen_segment"), "later":layer("recorded")}
+        def reconcile(rows):
+            data, _ = catalog.rebind_evidence_layers(rows, merged, b"")
+            return json.loads(data)
+        self.assertEqual(reconcile(rows), reconcile(dict(reversed(list(rows.items())))))
+        self.assertEqual(reconcile(rows)["source"], "later/test")
+        rows.update(role=layer("parent_child", "B"))
+        self.assertEqual(reconcile(rows)["parent"], "B")
+        with self.assertRaisesRegex(ValueError, "Conflicting"):
+            reconcile(dict(rows, other=layer("parent_child", "A")))
+        rows.update(hold=layer("hold"))
+        self.assertEqual(reconcile(rows)["evidence"], "hold")
+        merged.links = [SimpleNamespace(a="B", b="A")]
+        with self.assertRaisesRegex(ValueError, "held pair"):
+            reconcile(rows)
+
     def test_study65_seima_turbino_kotias_diploid_evidence_layer(self):
         result = self.base_result
         merged = self.base_merged
@@ -1720,9 +1830,13 @@ class Collection(unittest.TestCase):
             for r in self.base_merged_peds
             if r["kind"] == "arm"
         }
-        # I10998.AG x I20305.AG upgrades monotonically from recorded -> screen_segment
-        self.assertEqual(merged_arms[("I10998.AG", "I20305.AG")]["evidence"], "screen_segment")
-        self.assertTrue(merged_arms[("I10998.AG", "I20305.AG")]["source"].startswith("seima_turbino_kotias_diploid/"))
+        current = merged_arms[("I10998.AG", "I20305.AG")]
+        if pair_reviews.OUTPUT in result:
+            self.assertEqual(current["evidence"], "recorded")
+            self.assertTrue(current["source"].startswith("siberia_far_east/"))
+        else:
+            self.assertEqual(current["evidence"], "screen_segment")
+            self.assertTrue(current["source"].startswith("seima_turbino_kotias_diploid/"))
         # Both resolved small-deme leads and below-floor I20547.AG stay outside measured links
         for withheld in (
             ("I11048.AG.TW", "I20305.AG"),

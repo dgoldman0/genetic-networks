@@ -12,6 +12,7 @@ import tempfile
 import uuid
 
 import extensions
+import pair_reviews
 import regional_lineages as lineages
 import combined_lineages as combined
 import supplemental_lineages as supplemental
@@ -228,7 +229,7 @@ def specifications():
     return specs
 
 
-def collect(parent):
+def collect(parent, *, pair_policy=pair_reviews.POLICY):
     specs = specifications()
     pins = {}
     # Keep new, unclassified panels portable but outside the approved union.
@@ -265,6 +266,8 @@ def collect(parent):
         data = git(parent / repo, "show", rev + ":" + row["path"])
         require(data, dest)
         row.update(revision=rev, bytes=len(data), sha256=digest(data))
+        if pair_policy is not None:
+            row["pair_policy"] = pair_policy
         files[dest] = data
     files["manifest.tsv"] = tsv(specs)
     files["identities.tsv"] = (HERE / "identities.tsv").read_bytes()
@@ -393,7 +396,7 @@ EVIDENCE_UPGRADE_FROM = {
 }
 
 
-def rebind_evidence_layers(evidence_layers, merged, existing_pedigrees):
+def _legacy_rebind_evidence_layers(evidence_layers, merged, existing_pedigrees):
     """Append or monotonically upgrade role=evidence pedigree arms and verify no merged link crosses a hold."""
     existing_arms = {}
     arm_line_idx = {}
@@ -440,6 +443,59 @@ def rebind_evidence_layers(evidence_layers, merged, existing_pedigrees):
         pair = tuple(sorted((link.a, link.b)))
         require(pair not in holds, f"Measured link crosses held pair {pair}")
     return "".join(out_lines).encode(), extra_holds
+
+
+def rebind_evidence_layers(evidence_layers, merged, existing_pedigrees):
+    """Reconcile compatible arms while retaining the original observations."""
+    rows = [decode(line) for line in existing_pedigrees.decode().splitlines() if line.strip()]
+    owners = {}
+    additions = defaultdict(list)
+    for index, row in enumerate(rows):
+        if row["kind"] == "arm":
+            key = tuple(sorted((row["a"], row["b"])))
+            require(key not in owners, f"Conflicting arm ownership: {key}")
+            owners[key] = index
+    for name, (_, layer) in evidence_layers.items():
+        for key, row in layer["arms"]:
+            require(all(x in merged.people and x not in merged.reserved for x in key),
+                    f"Unknown or reserved person in evidence layer arm {name}: {key}")
+            additions[key].append(dict(row, release=merged.digest, source=name + "/" + row["source"]))
+
+    holds = {key for key, i in owners.items() if rows[i]["evidence"] == "hold"}
+    extra_holds = []
+    for key in sorted(additions):
+        i = owners.get(key)
+        owner = rows[i] if i is not None else None
+        candidates = additions[key] + ([owner] if owner else [])
+        parents = {r["parent"] for r in candidates if r["parent"] != "unknown"}
+        # A later layer cannot clear a standing identity hold or withdraw a
+        # measured screen by submitting only a lead.
+        require(len(parents) <= 1 and
+                not (key in holds and any(r["evidence"] != "hold" for r in candidates)) and
+                not (owner and owner["evidence"] == "screen_segment" and
+                     any(r["evidence"] == "lead" for r in candidates)),
+                f"Conflicting evidence layer arm: {key}")
+        def preference(r):
+            return (("hold", "parent_child", "recorded", "screen_segment", "lead").index(r["evidence"]),
+                    r["parent"] == "unknown", r is not owner, r["source"])
+        chosen = min(candidates, key=preference)
+        if i is None:
+            rows.append(chosen)
+        else:
+            rows[i] = chosen
+        if chosen["evidence"] == "hold" and key not in holds:
+            holds.add(key)
+            extra_holds.append(dict(kind="hold", a=key[0], b=key[1], source=chosen["source"]))
+    for link in merged.links:
+        key = tuple(sorted((link.a, link.b)))
+        require(key not in holds, f"Measured link crosses held pair {key}")
+    return "".join(encode(r) + "\n" for r in rows).encode(), extra_holds
+
+
+def manifest_policy(manifest):
+    policies = {r.get("pair_policy") for r in table(manifest)}
+    require(policies in ({None}, {pair_reviews.POLICY}), "Unknown or mixed pair policy")
+    return next(iter(policies))
 
 
 def merge(panels, approved, evidence, rosters=None, *, maps=None, evidence_layers=None):
@@ -632,6 +688,8 @@ def release_readme(inventories, paths, files):
     ])
     if MERGED_ROLES in files:
         lines.append(f"- **Pedigrees and holds:** [context/merged/pedigrees.jsonl]({MERGED_ROLES})")
+    if pair_reviews.OUTPUT in files:
+        lines.append(f"- [Pair validation and prior results]({pair_reviews.OUTPUT})")
     lineage_links = []
     if combined.MAPPING in files:
         lineage_links.append(f"[combined]({combined.MAPPING})")
@@ -712,6 +770,8 @@ def assemble(files, *, legacy_index=False):
     files = dict(files)
     require(digest((HERE / "schema_v1.py").read_bytes()) == SCHEMA_DIGEST, "schema reader changed")
     canonical = "maps.tsv" in files
+    policy = manifest_policy(files["manifest.tsv"])
+    require(not policy or canonical, "Pair validation requires canonical maps")
     inventories, main, evidence_raw, alternative, levant_modern_alt = [], {}, {}, None, None
     for meta in table(files["manifest.tsv"]):
         data = files[meta["file"]]
@@ -950,7 +1010,12 @@ def assemble(files, *, legacy_index=False):
                       "study results for review. Neither table adds links to the network.", ""])
     extra_holds = []
     if canonical and MERGED_ROLES in files:
-        files[MERGED_ROLES], extra_holds = rebind_evidence_layers(evidence_layers, panel, files[MERGED_ROLES])
+        reconcile = rebind_evidence_layers if policy else _legacy_rebind_evidence_layers
+        files[MERGED_ROLES], extra_holds = reconcile(evidence_layers, panel, files[MERGED_ROLES])
+        if policy:
+            files[pair_reviews.OUTPUT] = pair_reviews.build(
+                panel, files[MERGED_ROLES], files, table(files["manifest.tsv"]), table,
+                regions if expanded else ())
     # Earlier portable releases predate the fourth archive manifest and lineage extract.
     if lineages.PACIFIC_INPUTS in files or lineages.ARCHIVE in files:
         require(expanded and lineages.PACIFIC_INPUTS in files and lineages.ARCHIVE in files,
@@ -1634,7 +1699,9 @@ def main():
         print("Verified", verify(args.verify))
         return
     if args.check:
-        print("Current", verify(HERE / "current", assemble(collect(args.parent))))
+        current = (HERE / "current").resolve()
+        policy = manifest_policy((current / "manifest.tsv").read_bytes())
+        print("Current", verify(current, assemble(collect(args.parent, pair_policy=policy))))
         return
     with (HERE / ".refresh.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)

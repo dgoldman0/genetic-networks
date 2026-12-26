@@ -30,6 +30,60 @@ Provenance stays separated by design. The network builder supplies measured inte
 - **Overlapping cohort layers (`role: evidence`):** Slices over already-registered canonical people register as `role: evidence` JSONL files (`kind: "evidence_layer"`, `schema: 1`, `build: "GRCh37"`, `min_cm: "4"`, matching `map_id`). Records may include optional `person_check` assertions (`id`, `master_id`, `assay`), `link` segments (deduplicated cleanly if identical to an existing `(pair, span)`), and pedigree `arm` records (including `hold` arms). No `link` in `merged.jsonl` may cross any held pair.
 - **Pedigree rebinding, legacy compatibility, and review tables:** During refresh, [catalog.py](catalog.py) verifies source panel digests, reviewed identities, assays, and membership before rebinding `pedigrees.jsonl` records (`birth`, `recorded`, `parent_child`, `screen_segment`, `lead`, and `hold` arms) to the merged digest. Archived snapshots predating `maps.tsv` remain verifiable offline under the legacy `source-labelled-union-v1` protocol. Auxiliary review tables under `context/` stay outside the measured graph and never add edges on their own.
 
+## Pair reviews and archived pedigree merges
+
+New collections carry `pair_policy=pair-support-v1` on every row of
+`manifest.tsv`. Older releases omit the column and replay the original
+merge exactly. The offline verifier and `--check` use the policy of the
+release under test. The next refresh uses the new policy.
+
+After the existing ownership checks, reconcile all observations for a pair
+together. An identity hold blocks traversal and publication of any crossing
+link. Conflicting parental directions stop assembly. Prefer an explicit
+parent–child record, a documented relationship, a segment screen and then
+a lead, in that order. Keep the chosen source's observation intact.
+For equivalent claims prefer the owner, then lexical source ID.
+The measured panel retains its coordinates and digest for identical inputs.
+
+The generated `context/merged/validation.jsonl` records the panel and
+pedigree digests, every contributing source row and the reviewed checks.
+Source row numbers are one-based JSON Lines positions. Table references
+use the unordered pair and, where needed, the comparison pool or study
+sample names. Use the release manifest for the underlying source revision
+and path. [The review adapter](pair_reviews.py) checks the archived
+decision rules. Discovery derives tiers when reading the companion.
+
+The first review covers the Study 64 Wave 5 decision table and Study 65
+Tatarka-Hill evidence. It replays the global and regional four-way
+thresholds from saved statistics, including the selected pool and accepted
+tract count. The stricter robustness assessment requires complete
+substitution-class coverage with positive all-marker and transversion
+kinship calls, and an unchanged transversion call after each chromosome
+omission. Regional pools already used to select a pair earn no additional
+credit. The diploid check verifies identities, quality gates, tract counts,
+the threefold comparison against the Chuiya control, the small-population
+expectation and lower raw-read mismatch inside the tested regions. The
+control falls below the imputation threshold, so the review checks its
+qualifying tracts against the archived raw-read measurements. Run
+accessions identify the source reads. Library identities remain unknown.
+These replays do not regenerate
+genotypes or establish independent sequencing. An earlier inconclusive
+screen stays in the history when the diploid result supplies the first
+positive decision. Other negative or withheld findings against existing
+arms remain under review. Results without an arm or link are prior tests.
+Unaudited pairs remain unassessed.
+
+For regional screens, [the interval checks](regional_sources.py) first
+reconstruct accepted links under each study's own identity and selection
+rules. The review matches a unique lead to the measured window, requires
+both decision flags and at least 11 forward votes, and checks the physical
+and genetic coordinates. Both alleles must show excess sharing. Observed
+mismatches must fall below expectation for the applicable marker sets.
+The reverse schedule must recover the same vote count and window for V1.
+An accepted forward call without a reverse schedule receives V0. A
+disagreement requires review. Running the same schedule in reverse order
+establishes reproducibility only. It earns no independent replication credit.
+
 ## Lineage gating, supplemental BAM standard, and tree projection
 
 ### Automatic-grouping eligibility

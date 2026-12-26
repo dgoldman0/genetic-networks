@@ -294,6 +294,18 @@ def replay_labels(name, merged, mappings, sources, families, evidence, examples,
             print(f"  {a} / {b}   {system}   {count}")
 
 
+def permitted_change(record, current, reviewed):
+    """Check the direction of a change after the catalog has replayed its source."""
+    old, new = record["evidence"], current["evidence"]
+    if not reviewed:
+        return (old in {"lead", "recorded"} and new in {"screen_segment", "hold"}
+                and record["parent"] == current["parent"] == "unknown")
+    if old == "parent_child" and new == old:
+        return record["parent"] == "unknown" and current["parent"] != "unknown"
+    order = ("lead", "screen_segment", "recorded", "parent_child", "hold")
+    return order.index(new) > order.index(old)
+
+
 def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
     sys.path.insert(0, str(tool.resolve()))
     from genetic_network.model import Panel
@@ -311,7 +323,13 @@ def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
         def layer(panel, name):
             return Layer(panel, [decode(r) for r in (folder / name).read_text().splitlines()])
 
-        combined = layer(merged, MERGED_ROLES)
+        validation = folder / "context/merged/validation.jsonl"
+        if validation.is_file():
+            records = [decode(r) for r in (folder / MERGED_ROLES).read_text().splitlines()]
+            combined = Layer(merged, records, validation=validation)
+            print(f"Verified {len(combined.validation.pairs)} pair assessments.")
+        else:
+            combined = layer(merged, MERGED_ROLES)
         contexts = [("pacific", PACIFIC_ROLES)]
         if (folder / JEWISH_ROLES).exists():
             contexts.append(("jewish", JEWISH_ROLES))
@@ -377,10 +395,7 @@ def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
                     continue
                 require(
                     has_evidence
-                    and record["evidence"] in {"lead", "recorded"}
-                    and record["parent"] == "unknown"
-                    and cur["evidence"] in {"screen_segment", "hold"}
-                    and cur["parent"] == "unknown"
+                    and permitted_change(record, cur, validation.is_file())
                     and cur["source"].startswith(evidence_prefixes),
                     "Changed family record",
                 )
