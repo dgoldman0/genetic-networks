@@ -1,11 +1,11 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The forty-one panels and eight `role: evidence` layers in this collection cover **13,713 historical people**.
+The forty-one panels and nine `role: evidence` layers in this collection cover **13,713 historical people**.
 Researchers reported 7,490 chromosome intervals linking 3,806 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the forty-one-panel release](releases/d161a081d1996c69996ca11a00ab9d09109cf79f7b9546dd69ac3633483f0ad3/README.md)
+[Browse the forty-one-panel release](releases/d9043693e885b8b5ba7e1e83dd7553fea5aebc01b7968af734913884f55abb09/README.md)
 for the individual files, counts, and companion links. The primary
 panels span Mesolithic through Early Modern Europe (including Neolithic/Copper
 Age and Steppe–Bronze Age Central Europe, and Viking-Age Scandinavia and the
@@ -16,9 +16,9 @@ and BMAC/Oxus corridor), East, South, and Mainland Southeast Asia, North, East,
 and Sub-Saharan Africa, Oceania, Australia, and Island Southeast Asia, and the
 continental Americas, bridged by same-map `role: evidence` layers
 (`pan_mediterranean`, `steppe_danube`, `viking_seams`,
-`isolated_connected_sweeps`, `network_sweep_32panel`, `ostorf_tangermunde_diploid`, `global_expansion_evidence`, and `seima_turbino_kotias_diploid`). The release also ships standalone alternative
+`isolated_connected_sweeps`, `network_sweep_32panel`, `ostorf_tangermunde_diploid`, `global_expansion_evidence`, `seima_turbino_kotias_diploid`, and `study66_directed_pedigrees`). The release publishes `pair-support-v1` pair assessments (`context/merged/validation.jsonl`), audited calendar overrides (`context/merged/date_overrides.tsv`), unified historical profiles (`context/merged/historical_profiles.tsv`), standalone alternative
 panels (the `8 cM` Jewish exploratory network and a post-0 CE
-Levant/Arabia/Nubia modern-entry panel) alongside portable BAM-recovered
+Levant/Arabia/Nubia modern-entry panel), and portable BAM-recovered
 supplemental lineage tables (`context/supplemental/*.tsv`).
 
 ## Choose a starting point
@@ -26,7 +26,7 @@ supplemental lineage tables (`context/supplemental/*.tsv`).
 | Question | File in the release |
 |---|---|
 | Who shares a measured chromosome segment? | `merged.jsonl` |
-| What family relationships or unresolved leads were recorded? | `context/merged/pedigrees.jsonl` |
+| What family relationships or unresolved leads were recorded? | `context/merged/pedigrees.jsonl`, `context/merged/validation.jsonl`, and `context/merged/date_overrides.tsv` |
 | Which Y or mitochondrial branches were reported or recovered? | `context/merged/lineages.jsonl`, `context/supplemental/*.tsv` and the source files they identify |
 | Which studies included a person, and where did the evidence come from? | `membership.tsv` and `manifest.tsv` |
 
@@ -45,7 +45,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/d161a081d1996c69996ca11a00ab9d09109cf79f7b9546dd69ac3633483f0ad3"
+export COLLECTION="$PWD/releases/d9043693e885b8b5ba7e1e83dd7553fea5aebc01b7968af734913884f55abb09"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

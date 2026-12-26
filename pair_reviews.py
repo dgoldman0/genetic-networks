@@ -8,10 +8,15 @@ POLICY = "pair-support-v1"
 OUTPUT = "context/merged/validation.jsonl"
 GLOBAL = "global_expansion_evidence"
 DIPLOID = "seima_turbino_kotias_diploid"
+STUDY66 = "study66_directed_pedigrees"
 
 
 def pair(row):
     return tuple(sorted((row["a"], row["b"])))
+
+
+def pair_ab(row):
+    return tuple(sorted((row["pair_a"], row["pair_b"])))
 
 
 def indexed(rows, key):
@@ -20,10 +25,10 @@ def indexed(rows, key):
     return result
 
 
-def check(row, name, test, source, detail, *, outcome="pass", depends=(), protocol=None):
+def check(row, name, test, source, detail, *, outcome="pass", depends=(), protocol=None, scope="pair"):
     if protocol is None:
-        protocol = {"64": "study64-wave5", "65": "study65-tatarka"}[name.split("-")[0]]
-    row["checks"].append(dict(id=name, test=test, scope="pair", source=source, detail=detail,
+        protocol = {"64": "study64-wave5", "65": "study65-tatarka", "66": "study66-module-a1"}[name.split("-")[0]]
+    row["checks"].append(dict(id=name, test=test, scope=scope, source=source, detail=detail,
                               protocol=protocol,
                               version="1", outcome=outcome, depends=list(depends), libraries=None))
 
@@ -191,6 +196,177 @@ def tatarka(pairs, tracts, read):
               depends=[primary])
 
 
+def study66(pairs, exported_arms, read):
+    """Replay Study 66 Module A1 relationship and parental-direction audits without altering pair tiers."""
+    folder = "context/" + STUDY66 + "/"
+    disp_path = folder + "module_a1_final_disposition.tsv"
+    glob_path = folder + "phase2a_first_degree_global.tsv"
+    roh_path = folder + "phase2a_roh_masked_review.tsv"
+    comp_path = folder + "phase2a_explicit_comparisons.tsv"
+    opp_path = folder + "phase2a_oppsex_role_audit.tsv"
+    targ_path = folder + "phase2a_targeted_checks.tsv"
+    ss_path = folder + "samesex_graph_orientation.tsv"
+
+    disp = indexed(read(disp_path), pair_ab)
+    glob_all = read(glob_path)
+    sib_ctrls = [r for r in glob_all if r["pair_kind"] == "sibling_control"]
+    glob_pc = indexed([r for r in glob_all if r["pair_kind"] == "audited_pc"], pair_ab)
+    roh = indexed(read(roh_path), pair_ab)
+    comps = read(comp_path)
+    opp_rows = read(opp_path)
+    targ_rows = read(targ_path)
+    ss_rows = indexed(read(ss_path), pair_ab)
+
+    require(len(sib_ctrls) >= 20 and all(r["autosomal_verdict"] == "SIBLINGS_SUPPORTED_WITH_IBD2" for r in sib_ctrls),
+            "Study 66 sibling positive controls")
+    require(disp.keys() == glob_pc.keys() and roh.keys() <= disp.keys() and ss_rows.keys() <= disp.keys(),
+            "Study 66 table coverage mismatch")
+    neg_ctrls = [r for r in targ_rows if r["group"] == "NEG_CTRL"]
+    require(len(neg_ctrls) >= 3 and all(r["status"] != "stable_preference" for r in neg_ctrls),
+            "Study 66 unconfounded negative controls")
+
+    promoted_keys = {k for k, r in disp.items() if r["phase3_action"] == "PROMOTE_DIRECTED_PC"}
+    require(set(exported_arms) == promoted_keys, "Study 66 promoted arm mismatch")
+
+    # Verify exported directed arms match disposition + global marker counts and form a strict DAG
+    children_of = defaultdict(list)
+    parents_of = defaultdict(list)
+    for k, arm in sorted(exported_arms.items()):
+        d = disp[k]
+        g = glob_pc[k]
+        require(arm["evidence"] == "parent_child" and arm["parent"] == d["final_parent"]
+                and arm["parent"] in k and int(arm["markers"]) == int(g["raw_ov_all"]),
+                f"Study 66 exported arm mismatch {k}")
+        p = d["final_parent"]
+        c = d["final_child"]
+        require({p, c} == set(k), f"Study 66 parent/child mismatch {k}")
+        children_of[p].append(c)
+        parents_of[c].append(p)
+    require(all(len(ps) <= 2 for ps in parents_of.values()), "Study 66 >2 parents in exported DAG")
+    color = {}
+    for start in sorted(children_of):
+        if color.get(start, 0) != 0:
+            continue
+        stack = [(start, 0)]
+        while stack:
+            node, idx = stack[-1]
+            if idx == 0:
+                color[node] = 1
+            nbrs = children_of.get(node, ())
+            if idx < len(nbrs):
+                stack[-1] = (node, idx + 1)
+                nxt = nbrs[idx]
+                require(color.get(nxt, 0) != 1, f"Study 66 directed cycle at {node}->{nxt}")
+                if color.get(nxt, 0) == 0:
+                    stack.append((nxt, 0))
+            else:
+                color[node] = 2
+                stack.pop()
+
+    # Index explicit LOCO / oppsex / targeted checks by unordered pair present in people/pair
+    loco_stable_pairs = set()
+    for r in comps:
+        if (r["status"] == "stable_preference" or
+                (r["all_status"] == "single_preference" and r["tv_status"] == "single_preference"
+                 and r["all_leaders"] == r["tv_leaders"] and r["all_loco_changes"] == "0")):
+            ppl = [x.strip() for x in r["people"].split(",") if x.strip()]
+            for i in range(len(ppl)):
+                for j in range(i + 1, len(ppl)):
+                    loco_stable_pairs.add(tuple(sorted((ppl[i], ppl[j]))))
+    for r in opp_rows:
+        if r["status"] == "stable_preference":
+            loco_stable_pairs.add(pair_ab(r))
+    for r in targ_rows:
+        if r["status"] in {"stable_preference", "chromosome_sensitive"}:
+            ppl = [x.strip() for x in r["people"].split(",") if x.strip()]
+            for i in range(len(ppl)):
+                for j in range(i + 1, len(ppl)):
+                    loco_stable_pairs.add(tuple(sorted((ppl[i], ppl[j]))))
+
+    priors = []
+    for k, d in sorted(disp.items()):
+        g = glob_pc[k]
+        atier = d["autosomal_tier"]
+        action = d["phase3_action"]
+        rel_src = [glob_path, encode(k)]
+        if atier == "VERIFIED_PC_GLOBAL_STRONG":
+            require(g["autosomal_verdict"] == "PC_SUPPORTED_STRONG_BOTH"
+                    and g["all_favored"] == "parent_child" and g["tv_favored"] == "parent_child"
+                    and g["all_strength"] == "strong" and g["tv_strength"] == "strong",
+                    f"Study 66 global strong mismatch {k}")
+            rel_outcome = "pass"
+            rel_detail = (f"Global 0.4.0 parent-child strong on all ({g['all_delta']}) and tv ({g['tv_delta']}); "
+                          f"raw_ov_all={g['raw_ov_all']}, raw_ov_tv={g['raw_ov_tv']}")
+        elif atier == "VERIFIED_PC_ROH_MASKED_STRONG":
+            rm = roh[k]
+            require(rm["masked_all_favored"] == "parent_child" and rm["masked_tv_favored"] == "parent_child"
+                    and rm["masked_all_strength"] == "strong" and rm["masked_tv_strength"] == "strong",
+                    f"Study 66 ROH-masked mismatch {k}")
+            rel_src = [roh_path, encode(k)]
+            rel_outcome = "pass"
+            rel_detail = (f"Official hapROH --roh masked 0.4.0 parent-child strong "
+                          f"(all {rm['masked_all_delta']}, tv {rm['masked_tv_delta']})")
+        elif atier == "VERIFIED_PC_KFJ_TRIO_LOCO":
+            require("unstable_prediction" in g["autosomal_verdict"] and k in loco_stable_pairs,
+                    f"Study 66 KFJ LOCO mismatch {k}")
+            rel_src = [disp_path, encode(k)]
+            rel_outcome = "pass"
+            rel_detail = "Dense-family KFJ 22-chr LOCO pedigree comparison supports parent-child: " + d["autosomal_evidence"]
+        elif atier == "VERIFIED_PC_TRIO_LOCO_PLUS_ALL_STRONG":
+            require(g["all_favored"] == "parent_child" and g["all_strength"] == "strong" and k in loco_stable_pairs,
+                    f"Study 66 trio+all strong mismatch {k}")
+            rel_src = [disp_path, encode(k)]
+            rel_outcome = "pass"
+            rel_detail = "All-SNP strong plus 22-chr LOCO pedigree supports parent-child: " + d["autosomal_evidence"]
+        elif atier == "VERIFIED_PC_LOW_TV_OR_WEAK":
+            rel_outcome = "sparse"
+            rel_detail = "Low-TV or weak autosomal parent-child support withheld from strict promotion: " + d["autosomal_evidence"]
+        elif atier == "REJECTED_NON_PC_DEG2_GRANDPARENT":
+            require(g["autosomal_verdict"] == "NON_PC_HIGH_IBD0_NO_IBD2_DEG2_CANDIDATE"
+                    and number(g["all_delta"]) > 0 and number(g["tv_delta"]) > 0,
+                    f"Study 66 non-PC deg2 mismatch {k}")
+            rel_outcome = "fail"
+            rel_detail = (f"Autosomal 0.4.0 rejects parent-child (high IBD0, zero IBD2; 2nd-degree / grandparent "
+                          f"mislabeled in AADR as 1.0d; all={g['all_delta']}, tv={g['tv_delta']})")
+        elif atier == "REJECTED_NON_PC_DEG2_LOCAL_BASELINE":
+            rm = roh[k]
+            require(number(rm["masked_all_delta"]) > 0, f"Study 66 local baseline non-PC mismatch {k}")
+            rel_src = [roh_path, encode(k)]
+            rel_outcome = "fail"
+            rel_detail = ("ROH-masked 0.4.0 and local-site mismatch baseline reject parent-child "
+                          f"(2nd-degree mislabeled in AADR as 1.0d; masked_all={rm['masked_all_delta']})")
+        elif atier == "BLOCKED_IDENTITY_HOLD":
+            require(action == "BLOCKED_HOLD" and k in pairs and pairs[k]["status"] == "held",
+                    f"Study 66 missing hold {k}")
+            continue
+        else:
+            require(False, f"Unknown Study 66 autosomal tier {atier!r} for {k}")
+
+        if k not in pairs:
+            require(action in {"REJECT_NON_PC_AADR_ERROR", "PROMOTE_DIRECTED_PC_LOW_TV_CAVEAT"},
+                    f"Unexpected absent Study 66 pair {k} ({action})")
+            priors.append(dict(kind="prior", a=k[0], b=k[1], test="study66-module-a1",
+                               outcome=action.lower(), source=[disp_path, encode(k)]))
+            continue
+
+        row = pairs[k]
+        require(row["status"] != "held", f"Study 66 non-held decision on held pair {k}")
+        check(row, "66-relationship", "screen", rel_src, rel_detail, outcome=rel_outcome, scope="relationship")
+        if rel_outcome != "fail":
+            if action in {"PROMOTE_DIRECTED_PC", "PROMOTE_DIRECTED_PC_LOW_TV_CAVEAT"}:
+                require(d["final_parent"] in k and d["final_child"] in k and d["final_parent"] != d["final_child"],
+                        f"Study 66 directed parent missing {k}")
+                dir_outcome = "pass"
+                dir_detail = (f"{d['final_parent']} -> {d['final_child']} "
+                              f"({d['orientation_tier']}; {d['vs_aadr_order']})")
+            else:
+                dir_outcome = "inconclusive"
+                dir_detail = f"Undirected parent-child retained pending review ({d['orientation_tier']})"
+            check(row, "66-direction", "replay", [disp_path, encode(k)], dir_detail,
+                  outcome=dir_outcome, depends=["66-relationship"], scope="direction")
+    return priors
+
+
 def regional_windows(pairs, links, regions, paths, read):
     """Check the accepted intervals after check_intervals has resolved study IDs and gates."""
     groups = defaultdict(list)
@@ -273,10 +449,12 @@ def build(panel, pedigrees, files, manifest, table, regions):
 
     main = {r["name"] for r in manifest if r["role"] == "main"}
     layers = {}
+    layer_arms = {}
     for path, meta in sorted(paths.items()):
         if meta["role"] in {"main", "evidence"}:
             if meta["role"] == "evidence":
                 layers[meta["name"]] = defaultdict(list)
+                layer_arms[meta["name"]] = {}
         elif not (path.startswith("context/") and path.endswith("/pedigrees.jsonl") and
                   path.split("/")[1] in main):
             continue
@@ -290,13 +468,18 @@ def build(panel, pedigrees, files, manifest, table, regions):
             key = pair(r)
             require(key in pairs, f"Unbound pair source {path} {i}")
             pairs[key]["sources"].append([path, str(i)])
-            if meta["role"] == "evidence" and r["kind"] == "link":
-                layers[meta["name"]][key].append(Span.parse(r["span"]))
+            if meta["role"] == "evidence":
+                if r["kind"] == "link":
+                    layers[meta["name"]][key].append(Span.parse(r["span"]))
+                elif r["kind"] == "arm":
+                    layer_arms[meta["name"]][key] = r
 
     priors = wave5(pairs, layers[GLOBAL], read) if GLOBAL in layers else []
     if DIPLOID in layers:
         tatarka(pairs, layers[DIPLOID], read)
     regional_windows(pairs, panel.links, regions, paths, read)
+    if STUDY66 in layers:
+        priors.extend(study66(pairs, layer_arms[STUDY66], read))
     header = dict(kind="validation", schema=1, policy=POLICY, release=panel.digest,
                   evidence_sha256=sha256(encode(records).encode()).hexdigest(),
                   state_sha256=None, artifacts=artifacts)

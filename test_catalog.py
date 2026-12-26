@@ -18,12 +18,13 @@ from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, LEVANT_MODERN_ROLES,
 
 # Protocol-milestone snapshots verified on every default run:
 # 3-panel legacy (e4fd8a02 in test_pacific_only_release), 5-panel extended fixture (d59993f6),
-# pre-maps.tsv 28-panel legacy (dc80a7b6), and the immediately preceding canonical-registry-v1 release (c78b7e05).
+# pre-maps.tsv 28-panel legacy (dc80a7b6), and the immediately preceding canonical-registry-v1 release (d161a081).
 CORE_5_PANEL = "d59993f6d77ef741a91fb700c0747d34860d5278f9ede1f77550eba7f4d290c5"
 LEGACY_28_V0 = "dc80a7b6bedb8db195b3ad3a0367a9960c2357a7b09e26de7481b296d172ae5a"
-PREV_CANONICAL = "c78b7e05cd8e84aa61dad7eb6591f0961ae1ea94de771eab0873a9910d9382c1"
+PREV_CANONICAL = "d161a081d1996c69996ca11a00ab9d09109cf79f7b9546dd69ac3633483f0ad3"
 # Full historical archive inventory; opt in with VERIFY_ALL_ARCHIVES=1 when refactoring legacy compatibility.
 ARCHIVED_RELEASES = (
+    "c78b7e05cd8e84aa61dad7eb6591f0961ae1ea94de771eab0873a9910d9382c1",
     "393ff1c403a9613b0b9c4381fd9216e3447b06d8bf5b285e8a927c086eada34c",
     "d374a4414fffaf5727cf1d20e6e4c4803a7b03154c4d4bbd06e7ce6e61c167a5",
     "ac3643e7e47b3d867428e1a0465212121fae27806141b762c2bf128841db6175",
@@ -138,11 +139,18 @@ class Collection(unittest.TestCase):
         merged = self.base_merged
         rows = [json.loads(line) for line in result[JEWISH_ROLES].splitlines()]
         deferred = {("R10499.SG", "R10501.SG"), ("I33810.TW", "I33886.TW"), ("I33886.TW", "I33888.TW")}
+        merged_arms = {tuple(sorted((r["a"], r["b"]))): r for r in self.base_merged_peds if r["kind"] == "arm"}
+        ev_names = {r["name"] for r in table(result["manifest.tsv"]) if r["role"] == "evidence"}
         expected = [dict(r, release=merged.digest, source="jewish/"+r["source"]) for r in rows
-                    if not (r["kind"] == "arm" and tuple(sorted((r["a"], r["b"]))) in deferred)]
+                    if not (r["kind"] == "arm" and (
+                        tuple(sorted((r["a"], r["b"]))) in deferred
+                        or merged_arms[tuple(sorted((r["a"], r["b"])))]["source"].split("/", 1)[0] in ev_names
+                    ))]
         actual = self.base_merged_peds
         self.assertEqual(expected,[r for r in actual if r["source"].startswith("jewish/")])
-        self.assertEqual(source.roots,{r["person"] for r in rows if r["kind"]=="birth"})
+        unshared_jewish = {w for w in source.people if person_networks(merged.people[w]) == ["jewish"]}
+        self.assertEqual(unshared_jewish,{r["person"] for r in rows if r["kind"]=="birth"})
+        self.assertEqual(len(unshared_jewish), 88)
         pairs = {(r["a"],r["b"]) for r in rows if r["kind"]=="arm"}
         self.assertIn(("I14850.AG","I14898.AG"),pairs)
         self.assertNotIn(("I14741.AG.TW","QED-7.SG"),pairs)
@@ -194,7 +202,7 @@ class Collection(unittest.TestCase):
                           "dulan","xinjiang","xiongnu_mongolia","iron_age_kazakhstan","roman_iberia","roman_italy","roman_balkans","roman_anatolia","punic_greek_med","carpathian_migration","aegean_anatolia_ba","iron_age_nw_europe","medieval_mediterranean","medieval_nw_europe","maghreb_canaries","nubia_kulubnarti","steppe_altai","oceania_isea","americas","sarmatian_wielbark","kazakh_elite_nomads","swahili_coast","slavic_period","viking_scandinavia","central_europe_steppe_ba","central_europe_neolithic_ca","pontic_volga_steppe_ba",
                           "mainland_se_asia","oceania_australia_ext","sub_saharan_africa","south_caucasus","east_asia_tibet_sw","east_asia_plains_ne_jp_kr","south_asia_himalayas","siberia_far_east","central_asia_bmac_steppe"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="main"})
-        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps", "network_sweep_32panel", "ostorf_tangermunde_diploid", "global_expansion_evidence", "seima_turbino_kotias_diploid"},
+        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps", "network_sweep_32panel", "ostorf_tangermunde_diploid", "global_expansion_evidence", "seima_turbino_kotias_diploid", "study66_directed_pedigrees"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="evidence"})
         by_id = {r["id"]:r for r in table(result["membership.tsv"])}
         self.assertEqual(by_id["I21116.AG"], dict(id="I21116.AG", panels="jewish,middle_east",
@@ -215,11 +223,11 @@ class Collection(unittest.TestCase):
             source = self.files[f"context/{name}/pedigrees.jsonl"]
             expected = []
             for r in map(json.loads, source.splitlines()):
-                if r["kind"] == "arm" and r["evidence"] in {"lead", "recorded"}:
+                if r["kind"] == "arm" and r["evidence"] in {"lead", "recorded", "screen_segment"}:
                     pk = tuple(sorted((r["a"], r["b"])))
                     cur = merged_arms_by_pair[pk]
                     if cur["source"].split("/", 1)[0] in ev_names:
-                        self.assertIn(cur["evidence"], {"screen_segment", "hold"})
+                        self.assertIn(cur["evidence"], {"screen_segment", "hold", "parent_child"})
                         continue
                 expected.append(dict(r, release=panel.digest, source=name + "/" + r["source"]))
             self.assertEqual(expected, [r for r in records if r["source"].startswith(name + "/")])
@@ -376,8 +384,8 @@ class Collection(unittest.TestCase):
         self.assertEqual(seen, {k for k, v in merged.people.items() if person_networks(v) != ["jewish"]})
         self.assertTrue(seen.isdisjoint(merged.modern))
         self.assertEqual(len(seen), 13625)
-        self.assertEqual(len(keys), 20742)
-        self.assertEqual(len([r for r in reg_rows if r["kind"] == "observation"]), 20742)
+        self.assertEqual(len(keys), 20743)
+        self.assertEqual(len([r for r in reg_rows if r["kind"] == "observation"]), 20743)
         self.assertEqual({(r["a"], r["b"]) for r in reg_rows if r["kind"] == "hold"},
                          blocked | {
                              ("PCA0333.SG", "PCA0386.SG"),
@@ -463,12 +471,19 @@ class Collection(unittest.TestCase):
         target = self.base_merged
         self.assertEqual(c_head, dict(kind="lineages", schema=1, release=target.digest))
         self.assertFalse([r for r in c_rows if r["kind"] == "mapping"])
-        self.assertEqual(len([r for r in c_rows if r["kind"] == "observation"]), 20876)
+        self.assertEqual(len([r for r in c_rows if r["kind"] == "observation"]), 20877)
         self.assertEqual(len([r for r in c_rows if r["kind"] == "hold"]), 39)
-        # Legacy mode (without maps.tsv) rejects evidence layers, and without them preserves union mapping rows
+        # Legacy mode (without maps.tsv) rejects pair_policy and evidence layers, and without them preserves union mapping rows
         no_maps = {k: v for k, v in self.files.items() if k != "maps.tsv"}
-        with self.assertRaisesRegex(ValueError, "Evidence layers require maps.tsv"):
+        with self.assertRaisesRegex(ValueError, "Pair validation requires canonical maps"):
             assemble(no_maps)
+        no_maps_legacy = dict(no_maps)
+        no_maps_legacy["manifest.tsv"] = tsv([
+            {k: v for k, v in r.items() if k != "pair_policy"}
+            for r in table(no_maps["manifest.tsv"])
+        ])
+        with self.assertRaisesRegex(ValueError, "Evidence layers require maps.tsv"):
+            assemble(no_maps_legacy)
         legacy_res = self.core_result
         self.assertTrue(legacy_res[full.MAPPING].startswith(legacy_res[lineages.MAPPING]))
         mapping = json.loads(legacy_res[full.MAPPING].splitlines()[-1])
@@ -481,7 +496,7 @@ class Collection(unittest.TestCase):
         reports = table(result[full.COUNTS])
         self.assertEqual([int(reports[-1][k]) for k in
             ("people","any_reported","any_unflagged","distinct_records","exports","held_pairs")],
-            [13713,12027,10062,20876,21328,39])
+            [13713,12027,10062,20877,21329,39])
 
     def test_jewish_companions(self):
         result = self.base_result
@@ -679,10 +694,13 @@ class Collection(unittest.TestCase):
             for r in map(json.loads, result[lineages.path(name)].splitlines())
             if r["kind"] == "observation"
         ]
-        supp_obs = {r["person"]: r for r in all_obs if r["method"] == "markers"}
+        supp_obs = {r["person"]: r for r in all_obs if r["method"] == "markers" and r["system"] == "mt"}
+        supp_y_obs = {r["person"]: r for r in all_obs if r["method"] == "markers" and r["system"] == "Y"}
         arch_obs = {(r["person"], r["system"]): r for r in all_obs if r["method"] == "archive"}
-        # 117 PRJEB53564 recoveries attached across 9 regional panels (103 HIGH, 12 MODERATE, 2 LOW_QC)
+        # 117 PRJEB53564 mt recoveries + 1 Study 66 LAK009.AG Y recovery in MEDIEVAL_NW_NETWORKS
         self.assertEqual(len(supp_obs), 117)
+        self.assertEqual(set(supp_y_obs), {"LAK009.AG"})
+        self.assertEqual((supp_y_obs["LAK009.AG"]["branch"], supp_y_obs["LAK009.AG"]["support"]), ("I-Z58", "supported"))
         self.assertEqual(sum(r["support"] == "supported" and not r["flags"] for r in supp_obs.values()), 103)
         self.assertEqual(sum(r["support"] == "reported" and not r["flags"] for r in supp_obs.values()), 12)
         self.assertEqual(sum(r["support"] == "uncertain" and r["flags"] == ["LOW_QC"] for r in supp_obs.values()), 2)
@@ -1854,6 +1872,70 @@ class Collection(unittest.TestCase):
         ]
         self.assertEqual(len(i10998_obs), 2)
         self.assertTrue(any(r["method"] == "markers" and r["branch"] == "C4b1" and r["support"] == "supported" for r in i10998_obs))
+
+    def test_study66_directed_pedigrees_and_pair_reviews(self):
+        result = self.base_result
+        merged = self.base_merged
+        counts = {r["name"]: r for r in table(result["counts.tsv"])}
+        s66 = counts["study66_directed_pedigrees"]
+        self.assertEqual(s66["role"], "evidence")
+        self.assertEqual((int(s66["historical"]), int(s66["linked_pairs"]), int(s66["segments"])), (509, 0, 0))
+        # All 13,713 canonical profiles now have birth records in merged pedigrees (including 88 unshared jewish births)
+        merged_births = [r for r in self.base_merged_peds if r["kind"] == "birth"]
+        self.assertEqual(len(merged_births), 13713)
+        merged_arms = {tuple(sorted((r["a"], r["b"]))): r for r in self.base_merged_peds if r["kind"] == "arm"}
+        directed_pc = [r for r in merged_arms.values() if r["evidence"] == "parent_child" and r["parent"] != "unknown"]
+        self.assertEqual(len(directed_pc), 389)
+        # Spot-check opposite-sex role-swap fixes and same-sex LOCO upgrades
+        self.assertEqual(merged_arms[("I18695.AG", "I21827.AG")]["parent"], "I21827.AG")
+        self.assertEqual(merged_arms[("LAK002.AG", "LAK009.AG")]["parent"], "LAK002.AG")
+        self.assertEqual(merged_arms[("RKC019.AG", "RKC020.AG")]["parent"], "RKC019.AG")
+        self.assertEqual(merged_arms[("KFJ009.AG", "KFJ010.AG")]["parent"], "KFJ009.AG")
+        # Release-bound calendar date overrides and unified historical profiles
+        ov_rows = table(result[catalog.DATE_OVERRIDES])
+        self.assertEqual(len(ov_rows), 15)
+        self.assertEqual({r["release"] for r in ov_rows}, {merged.digest})
+        pca = next(r for r in ov_rows if r["person"] == "PCA0156.SG")
+        self.assertEqual((pca["kind"], pca["early"], pca["late"], pca["age_min"], pca["age_max"]),
+                         ("burial", "850", "1050", "0", "100"))
+        self.assertEqual(len(table(result[catalog.HISTORICAL_PROFILES])), 13713)
+        # BAM-verified LAK009.AG I-Z58 supplemental Y record and flagged archive R-S16185
+        self.assertIn("context/supplemental/study66_lak009_y.tsv", result)
+        lak_obs = [
+            json.loads(ln) for ln in result[full.MAPPING].decode().splitlines()
+            if '"person":"LAK009.AG"' in ln and '"system":"Y"' in ln
+        ]
+        self.assertEqual(len(lak_obs), 2)
+        lak_arch = next(r for r in lak_obs if r["method"] == "archive")
+        lak_supp = next(r for r in lak_obs if r["method"] == "markers")
+        self.assertEqual(lak_arch["branch"], "R-S16185")
+        self.assertTrue(any("ERR10036376" in fl for fl in lak_arch["flags"]))
+        self.assertEqual((lak_supp["branch"], lak_supp["support"], lak_supp["flags"]), ("I-Z58", "supported", []))
+        # Pair validation includes Study 66 relationship & direction checks without altering V0-V3 pair tiers
+        val_rows = [json.loads(l) for l in result[pair_reviews.OUTPUT].splitlines()]
+        self.assertEqual(val_rows[0]["policy"], pair_reviews.POLICY)
+        val_pairs = {pair_reviews.pair(r): r for r in val_rows[1:] if r["kind"] == "pair"}
+        val_priors = [r for r in val_rows[1:] if r["kind"] == "prior"]
+        self.assertEqual(len(val_pairs), 7385)
+        self.assertEqual(len(val_priors), 184)
+        self.assertTrue(any(
+            (r["a"], r["b"]) == ("KFJ017.AG", "KFJ043.AG") and r["test"] == "study66-module-a1"
+            and r["outcome"] == "reject_non_pc_aadr_error" for r in val_priors
+        ))
+        # Rejected non-PC pairs keep pair kinship intact while flagging scope=relationship as fail
+        mgs = val_pairs["MGS022.AG", "MGS423.AG"]
+        self.assertEqual(mgs["status"], "retained")
+        self.assertTrue(any(c["id"] == "66-relationship" and c["scope"] == "relationship" and c["outcome"] == "fail"
+                            for c in mgs["checks"]))
+        i1946 = val_pairs["I1946.AG", "I1947.AG"]
+        self.assertTrue(any(c["id"] == "66-relationship" and c["scope"] == "relationship" and c["outcome"] == "fail"
+                            for c in i1946["checks"]))
+        # Tampering with Study 66 sibling controls fails closed
+        self.change_table("context/study66_directed_pedigrees/phase2a_first_degree_global.tsv",
+                          lambda rows: next(r for r in rows if r["pair_kind"] == "sibling_control").update(
+                              autosomal_verdict="PC_SUPPORTED_STRONG_BOTH"))
+        with self.assertRaisesRegex(ValueError, "sibling positive controls"):
+            assemble(self.files)
 
 
 if __name__ == "__main__":

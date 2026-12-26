@@ -113,6 +113,14 @@ AADR_V66P1_LIBRARY_Y_MANUAL = frozenset({
     ("SB604.SG", "SB604A2_S2_L002"),
     ("SB676.SG", "SB676_S1_L004"),
 })
+# Audited AADR v66.p1 auto-Y miscalls disproven by direct BAM YFull pileups in context/supplemental/.
+# Pinned strictly to SHA256; activated only when the matching supplemental recovery table is present.
+AADR_V66P1_BAM_REFUTED_Y = {
+    ("LAK009.AG", "R-S16185"): (
+        "context/supplemental/study66_lak009_y.tsv",
+        "Audited AADR v66.p1 auto-Y miscall refuted by ERR10036376 BAM (I-Z58; 0/50 R1, 0/16 R1b, 0/2 R-S16185)",
+    ),
+}
 
 
 def active_networks(container):
@@ -256,7 +264,7 @@ def jsonl(panel, rows):
     return "".join(encode(row) + "\n" for row in [header, *rows]).encode()
 
 
-def observations(person, row, *, ignore_library_y_manual=False):
+def observations(person, row, *, ignore_library_y_manual=False, active_supplemental=()):
     """Preserve archive resolution and uncertainty, with one record per system."""
     require(row["sex"] in SEX_MAP and row["assessment"] in ("Pass", "MERGE_PASS", "PROVISIONAL_PASS"),
             "Review archive status for " + person)
@@ -285,6 +293,10 @@ def observations(person, row, *, ignore_library_y_manual=False):
             )
             if not is_exempt_lib:
                 flags.append("Review manual Y annotation " + row["y_manual"])
+        if system == "Y" and (person, value) in AADR_V66P1_BAM_REFUTED_Y:
+            supp_path, flag_msg = AADR_V66P1_BAM_REFUTED_Y[(person, value)]
+            if supp_path in active_supplemental:
+                flags.append(flag_msg)
         if sex_y_anomaly:
             flags.append("Archive Y column reports n/a (female) for M")
         if rcrs_mt:
@@ -593,6 +605,7 @@ def build(files, main, rosters, merged, table, tsv, *, standalone=False, extra_h
     if "jewish" in main:
         all_panels["jewish"] = main["jewish"][2]
     supp_by_panel, _ = supplemental.load(files, all_panels, table, rosters=rosters)
+    active_supp = frozenset(supplemental.tables(files))
     for name in nets:
         inputs = table(files[f"context/{name}/inputs.tsv"])
         refs = [(r["public_source_accession"], r["sha256"]) for r in inputs if r["input_id"] == ANNOTATION]
@@ -623,7 +636,7 @@ def build(files, main, rosters, merged, table, tsv, *, standalone=False, extra_h
                     who, rosters[name][who], spec_by_dataset[rosters[name][who]["source_dataset"]]
                 )
                 if who in non_aadr
-                else observations(who, archive[who])
+                else observations(who, archive[who], active_supplemental=active_supp)
             )
         ]
         for obs in supp_by_panel.get(name, ()):

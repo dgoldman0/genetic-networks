@@ -49,6 +49,9 @@ JEWISH_ROLES = "context/jewish/pedigrees.jsonl"
 EXPLORATORY_ROLES = "context/jewish/exploratory.jsonl"
 LEVANT_MODERN_ROLES = "context/levant_modern/pedigrees.jsonl"
 MERGED_ROLES = "context/merged/pedigrees.jsonl"
+DATE_OVERRIDES = "context/merged/date_overrides.tsv"
+STUDY66_DATE_OVERRIDES = "context/study66_directed_pedigrees/birth_date_overrides.tsv"
+HISTORICAL_PROFILES = "context/merged/historical_profiles.tsv"
 
 
 def person_networks(person):
@@ -113,8 +116,13 @@ def rebind(data, source, merged, network="pacific", roster=None, deferred=None):
                     and row["parent"] in pair), "Invalid parental direction")
             arms.add(pair)
         lines.append(encode(dict(row,release=merged.digest,source=network+"/"+row["source"]))+"\n")
-    expected = source.roots if network == "jewish" else source.people.keys()
-    require(births == expected and arms and used_deferred == deferred.keys(), "Incomplete family context")
+    if network == "jewish":
+        unshared = {w for w in source.people if eligible(w)}
+        require(births in (source.roots, unshared) and arms and used_deferred == deferred.keys(),
+                "Incomplete family context")
+    else:
+        require(births == source.people.keys() and arms and used_deferred == deferred.keys(),
+                "Incomplete family context")
     return "".join(lines).encode()
 
 
@@ -690,6 +698,10 @@ def release_readme(inventories, paths, files):
         lines.append(f"- **Pedigrees and holds:** [context/merged/pedigrees.jsonl]({MERGED_ROLES})")
     if pair_reviews.OUTPUT in files:
         lines.append(f"- [Pair validation and prior results]({pair_reviews.OUTPUT})")
+    if DATE_OVERRIDES in files:
+        lines.append(f"- **Audited calendar overrides (`--dates`):** [context/merged/date_overrides.tsv]({DATE_OVERRIDES})")
+    if HISTORICAL_PROFILES in files:
+        lines.append(f"- **Unified historical profiles:** [context/merged/historical_profiles.tsv]({HISTORICAL_PROFILES})")
     lineage_links = []
     if combined.MAPPING in files:
         lineage_links.append(f"[combined]({combined.MAPPING})")
@@ -1016,6 +1028,30 @@ def assemble(files, *, legacy_index=False):
             files[pair_reviews.OUTPUT] = pair_reviews.build(
                 panel, files[MERGED_ROLES], files, table(files["manifest.tsv"]), table,
                 regions if expanded else ())
+        if STUDY66_DATE_OVERRIDES in files:
+            ov_rows = table(files[STUDY66_DATE_OVERRIDES])
+            seen_ov = set()
+            bound_ov = []
+            for r in ov_rows:
+                who = label(r["person"]).strip()
+                kind = r["kind"].strip()
+                early, late = int(r["early"]), int(r["late"])
+                age_min, age_max = int(r["age_min"]), int(r["age_max"])
+                src = label(r["source"]).strip()
+                require(who in panel.people and who not in seen_ov and kind in {"burial", "birth", "hold"}
+                        and early <= late and 0 <= age_min <= age_max
+                        and (kind == "burial" or (age_min, age_max) == (0, 0)),
+                        "Invalid Study 66 date override " + who)
+                seen_ov.add(who)
+                bound_ov.append(dict(release=panel.digest, person=who, kind=kind,
+                                     early=early, late=late, age_min=age_min, age_max=age_max, source=src))
+            require(bound_ov, "Empty Study 66 date overrides")
+            files[DATE_OVERRIDES] = tsv(bound_ov)
+        if HISTORICAL_PROFILES in files:
+            prof_rows = table(files[HISTORICAL_PROFILES])
+            prof_ids = {r["genetic_id"] for r in prof_rows}
+            require(len(prof_rows) == len(prof_ids) and prof_ids == panel.people.keys(),
+                    "Historical profiles roster mismatch")
     # Earlier portable releases predate the fourth archive manifest and lineage extract.
     if lineages.PACIFIC_INPUTS in files or lineages.ARCHIVE in files:
         require(expanded and lineages.PACIFIC_INPUTS in files and lineages.ARCHIVE in files,

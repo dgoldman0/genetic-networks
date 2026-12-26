@@ -48,3 +48,4 @@ network_sweep_32panel	grch37_1240k_std	network_sweep_32panel_evidence	Study 61 3
 ostorf_tangermunde_diploid	grch37_1240k_std	ostorf_tangermunde_diploid_evidence	Study 62 diploid GLIMPSE2/ancIBD (>=8 cM) Ostorf-Tangermunde WHG Late Neolithic kinship network on GRCh37 1240K map
 global_expansion_evidence	grch37_1240k_std	global_expansion_evidence	Study 64 Wave 5 41-panel global coverage expansion cross-panel reunion, cross-site bridges, pedigree merges/rescues, and bleed holds on GRCh37 1240K/2M map
 seima_turbino_kotias_diploid	grch37_1240k_std	seima_turbino_kotias_diploid_evidence	Study 65 Stage-3 diploid GLIMPSE2/ancIBD (>=12 cM) Tatarka-Hill pedigree rescue and Seima-Turbino / Kotias Klde resolution on GRCh37 1240K map
+study66_directed_pedigrees	grch37_1240k_std	study66_directed_pedigrees_evidence	Study 66 Module A1 strict Tier-1 directed parent-child pedigree layer (384 directed arms, 0 coordinate links) on GRCh37

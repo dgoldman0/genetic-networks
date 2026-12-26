@@ -171,6 +171,20 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
                     print(f"Verified live projected search on BAM-recovered Y-DNA "
                           f"(SB604.SG J-ZS4306: {len(y_tree_states)} projected tree-state matches, "
                           f"conservatively gated at review by archive manual-Y flag).")
+                if (folder / "context/supplemental/study66_lak009_y.tsv").exists():
+                    lak_probe = report(merged, mappings, sources=union_sources, start="LAK009.AG",
+                                       system="Y", records=families, projection=proj_rows)
+                    lak_proj = [r for r in lak_probe["projection"][0] if r["key"] in {
+                        o["key"] for o in lak_probe["observations"][0] if o["person"] == "LAK009.AG"
+                    }]
+                    require(len(lak_proj) == 1 and lak_proj[0]["branch"] == "I-Z58",
+                            "Expected only BAM-verified I-Z58 projected for LAK009.AG (flagged archive R-S16185 excluded)")
+                    lak2_hits = [r for r in lak_probe["comparisons"][0] if r["b"] == "LAK002.AG" and r["branch_a"] == "I-Z58"]
+                    require(len(lak2_hits) == 1 and lak2_hits[0]["state"] == "same_branch"
+                            and all(r["finding"] == "review" for r in lak_probe["comparisons"][0]),
+                            "Expected LAK009.AG I-Z58 same_branch with father LAK002.AG and conservative review gating")
+                    print("Verified live projected search on BAM-recovered LAK009.AG Y-DNA "
+                          "(I-Z58 same_branch with LAK002.AG; flagged AADR R-S16185 excluded from projection & auto-grouping).")
         replay_labels("combined", merged, mappings, union_sources, families, union, shared, exhaustive, workers=workers)
         print(f"Verified {len(union.observations)} distinct observations and "
               f"{len(duplicates)} duplicate exports for {len(shared)} reviewed people.")
@@ -188,9 +202,9 @@ def _replay_chunk(chunk):
     merged, evidence, layer, blocked, holds, by_person, by_label, owners, exhaustive = _REPLAY_CTX
     expected = evidence.observations
 
-    def archive_blank_pair(left, right):
+    def expected_replicate_pair(left, right):
         a, b = expected[left], expected[right]
-        return any(x["method"] == "archive" and x["branch"] is None and x["support"] == "uncertain"
+        return any(x["method"] == "archive" and ((x["branch"] is None and x["support"] == "uncertain") or bool(x["flags"]))
                    and y["method"] == "markers" for x, y in ((a, b), (b, a)))
 
     pairs = Counter()
@@ -206,7 +220,7 @@ def _replay_chunk(chunk):
         }
         actual = {(r["b"], r["system"]) for r in res if r["finding"] == "label_only"}
         grouped_set = {(other, r["system"]) for r in grps for other in json.loads(r["members"])}
-        bad_reps = [r for r in reps if not archive_blank_pair(r["left"], r["right"])]
+        bad_reps = [r for r in reps if not expected_replicate_pair(r["left"], r["right"])]
         require(grouped_set == actual == matches and not bad_reps,
                 "Changed lineage search for " + person)
         if exhaustive and owners:
@@ -237,9 +251,9 @@ def replay_labels(name, merged, mappings, sources, families, evidence, examples,
         h_res, _, _ = comparisons(evidence, h_people, h_pairs, SYSTEMS, False, empty_layer)
         require(b not in {r["b"] for r in h_res}, "Held comparison returned")
 
-    def archive_blank_pair(left, right):
+    def expected_replicate_pair(left, right):
         a, b = expected[left], expected[right]
-        return any(x["method"] == "archive" and x["branch"] is None and x["support"] == "uncertain"
+        return any(x["method"] == "archive" and ((x["branch"] is None and x["support"] == "uncertain") or bool(x["flags"]))
                    and y["method"] == "markers" for x, y in ((a, b), (b, a)))
 
     reviewed = {(who, sys_name) for (who, sys_name), keys in evidence.calls.items()
@@ -262,13 +276,13 @@ def replay_labels(name, merged, mappings, sources, families, evidence, examples,
         full_res = report(merged, mappings, sources=sources, start=probe, records=families)
         p_actual = {(r["b"], r["system"]) for r in full_res["comparisons"][0] if r["finding"] == "label_only"}
         p_grouped = {(o, r["system"]) for r in full_res["groups"][0] for o in json.loads(r["members"])}
-        p_bad = [r for r in full_res["replicates"][0] if not archive_blank_pair(r["left"], r["right"])]
+        p_bad = [r for r in full_res["replicates"][0] if not expected_replicate_pair(r["left"], r["right"])]
         scoped, scoped_pairs = scope(merged, evidence, SYSTEMS, probe, None, False, blocked)
         f_res, _, f_reps = comparisons(evidence, scoped, scoped_pairs, SYSTEMS, False, layer)
         f_grps = list(grouped(evidence, f_res))
         f_actual = {(r["b"], r["system"]) for r in f_res if r["finding"] == "label_only"}
         f_grouped = {(o, r["system"]) for r in f_grps for o in json.loads(r["members"])}
-        f_bad = [r for r in f_reps if not archive_blank_pair(r["left"], r["right"])]
+        f_bad = [r for r in f_reps if not expected_replicate_pair(r["left"], r["right"])]
         require(p_actual == f_actual and p_grouped == f_grouped and p_bad == f_bad,
                 "Fast replay diverged from report() for " + probe)
 
@@ -330,6 +344,14 @@ def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
             print(f"Verified {len(combined.validation.pairs)} pair assessments.")
         else:
             combined = layer(merged, MERGED_ROLES)
+        date_ov = folder / "context/merged/date_overrides.tsv"
+        if date_ov.is_file():
+            from genetic_network.chronology import calendar, read_dates
+            ov_rows = read_dates(date_ov)
+            times, _ = calendar(merged.people, combined.births, ov_rows, merged.digest)
+            require(len(ov_rows) > 0 and all(times[r["person"]] is not None for r in ov_rows),
+                    "Invalid merged date overrides")
+            print(f"Verified {len(ov_rows)} release-bound calendar date overrides.")
         contexts = [("pacific", PACIFIC_ROLES)]
         if (folder / JEWISH_ROLES).exists():
             contexts.append(("jewish", JEWISH_ROLES))

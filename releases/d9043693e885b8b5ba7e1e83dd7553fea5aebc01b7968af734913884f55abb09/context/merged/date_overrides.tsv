@@ -1,0 +1,16 @@
+release	person	kind	early	late	age_min	age_max	source
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	C4265.AG.SG	burial	950	1050	0	100	Study 66 birth_date_typo_audit: AADR BCE-for-CE typo (950-1050 CE; BP=950, mean_ce=1000)
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	C4776.AG	burial	-2456	-2298	0	100	Study 66 birth_date_typo_audit: AADR extra-digit typo 24562->2456 calBCE (3890+-20 BP, mean_ce=-2383)
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	I16251.AG	burial	-500	-50	0	100	Study 66 birth_date_typo_audit: AADR Date mean BP=525 typo; full text 500-50 BCE is authoritative
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	IMA001.AG	burial	-50	150	0	100	Study 66 birth_date_typo_audit: AADR Date mean BP=900 dropped-digit typo; full text 50 BCE - 150 CE is authoritative
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	PCA0156.SG	burial	850	1050	0	100	Study 66 birth_date_typo_audit: Stolarek et al. Genome Biol 2023 Poland_Markowice_MA 850-1050 CE (AADR BCE-for-CE typo)
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	PCA0426.SG	burial	1000	1200	0	100	Study 66 birth_date_typo_audit: AADR BCE-for-CE typo (1000-1200 CE; BP=850, mean_ce=1100)
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	RKC012.AG	burial	650	800	0	100	Study 66 birth_date_typo_audit: Gnecchi-Ruscone Nature 2024 Rakoczifalva Avar 650-800 CE (AADR BCE-for-CE typo)
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	RKC021.AG	burial	650	800	0	100	Study 66 birth_date_typo_audit: Gnecchi-Ruscone Nature 2024 Rakoczifalva Avar 650-800 CE (AADR BCE-for-CE typo)
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	RKC033.AG	burial	650	800	0	100	Study 66 birth_date_typo_audit: Gnecchi-Ruscone Nature 2024 Rakoczifalva Avar 650-800 CE (AADR BCE-for-CE typo)
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	RKC038.AG	burial	650	800	0	100	Study 66 birth_date_typo_audit: Gnecchi-Ruscone Nature 2024 Rakoczifalva Avar 650-800 CE (AADR BCE-for-CE typo)
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	RKF071.AG	burial	550	650	0	100	Study 66 birth_date_typo_audit: Gnecchi-Ruscone Nature 2024 Rakoczifalva Avar 550-650 CE (AADR BCE-for-CE typo)
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	RKF074.AG	burial	600	650	0	100	Study 66 birth_date_typo_audit: Gnecchi-Ruscone Nature 2024 Rakoczifalva Avar 600-650 CE (AADR BCE-for-CE typo)
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	RKF148.AG	burial	600	650	0	100	Study 66 birth_date_typo_audit: Gnecchi-Ruscone Nature 2024 Rakoczifalva Avar 600-650 CE (AADR BCE-for-CE typo)
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	RKF152.AG	burial	650	800	0	100	Study 66 birth_date_typo_audit: Gnecchi-Ruscone Nature 2024 Rakoczifalva Avar 650-800 CE (AADR BCE-for-CE typo)
+8b5af02f717fc0fbc01d69288759539a68945aa4dfe59f527a02259d97cf566b	RKF172.AG	burial	550	650	0	100	Study 66 birth_date_typo_audit: Gnecchi-Ruscone Nature 2024 Rakoczifalva Avar 550-650 CE (AADR BCE-for-CE typo)
