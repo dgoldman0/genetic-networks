@@ -1043,8 +1043,10 @@ def assemble(files, *, legacy_index=False):
                 and {pair_reviews.REVIEW, family_review.INPUTS, lineages.PACIFIC_INPUTS} <= files.keys(),
                 "Incomplete family review")
     if any(path.startswith(jewish_review.PREFIX) for path in files):
-        require(policy and MERGED_ROLES in files and jewish_review.FILES <= files.keys()
-                and jewish_review.FILES == {m["file"] for m in table(files["manifest.tsv"])
+        review_files = {path for path in files if path.startswith(jewish_review.PREFIX)}
+        require(policy and MERGED_ROLES in files
+                and review_files in (jewish_review.FILES, jewish_review.FILES | jewish_review.HISTORY)
+                and review_files == {m["file"] for m in table(files["manifest.tsv"])
                     if m["file"].startswith(jewish_review.PREFIX) and m["name"] == "jewish"
                     and m["role"] == "context" and m["repository"] == "jewish-genetics"},
                 "Incomplete Jewish review or invalid owner")

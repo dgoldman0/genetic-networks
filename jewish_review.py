@@ -8,6 +8,9 @@ FILES = {PREFIX + name + ".tsv" for name in (
     "backward chr6_conditional chr6_geometry chr6_intersections chr6_samples cross_panel "
     "decisions entries erfurt identity identity_counts identity_samples inputs quartets "
     "reads reference regional rejected replay reserved").split()}
+HISTORY = {PREFIX + name + ".tsv" for name in
+           ("window_index", "phase_review_primary", "phase_review_sensitivity",
+            "holdout_allele_audit", "validation_gates")}
 FAMILY = "context/jewish/relationships.tsv"
 EAST = "context/jewish/reviews.tsv"
 ALT = "alternatives/jewish-exploratory.jsonl"
@@ -199,6 +202,31 @@ def erfurt_tests(read):
                detail, [path, encode([i,j])])
 
 
+def window_history(read, pairs):
+    """Recover missing-pair screens. Keep sparse windows and failed checks distinct."""
+    raw = read(PREFIX + "reserved.tsv")
+    entries = read(PREFIX + "window_index.tsv")
+    missing = {i:r for i,r in enumerate(raw, 2) if key(r) not in pairs}
+    require(len(entries) == len(missing) == 33, "Incomplete reserved window history")
+    rechecked = {r["ref"]:r for r in read(PREFIX + "erfurt.tsv")
+                 if r["span"] == "previous" and r["assay"] == "registered"}
+    for row in entries:
+        i = int(row["line"])
+        r = missing.pop(i, None)
+        require(r and all(row[k] == r[k] for k in ("ref","a","b","chrom","start_bp","end_bp","check","audit"))
+                and (r["check"],r["audit"]) != ("pass","pass"),
+                "Unmatched reserved window")
+        if r["ref"] in rechecked:
+            t = rechecked[r["ref"]]
+            require(row["source"] == "erfurt" and key(r) == tuple(sorted((t["first"],t["second"])))
+                    and all(r[k] == t[k] for k in ("chrom","start_bp","end_bp")), "Repeated Erfurt window")
+            continue
+        require(row["source"] == "reserved", "Unknown window source")
+        detail = (f'chr{r["chrom"]}:{r["start_bp"]}-{r["end_bp"]} check {r["check"]}, '
+                  f'audit {r["audit"]}. Applies only to this interval.')
+        yield (key(r), "jewish-reserved", detail, PREFIX+"reserved.tsv", i)
+
+
 def attach(panel, pairs, read, check, files, cite):
     decisions(panel, pairs, read, check)
     entry_tests(panel, read)
@@ -227,6 +255,9 @@ def attach(panel, pairs, read, check, files, cite):
               PREFIX+"regional.tsv", i)
     for k, name, outcome, source in erfurt_tests(read):
         prior(k, name, outcome, *source)
+    if HISTORY <= files.keys():
+        for item in window_history(read, pairs):
+            prior(*item)
     # A shorter alternative stays visible without becoming an observed primary pair.
     cite(ALT)
     for i, line in enumerate(files[ALT].decode().splitlines(), 1):

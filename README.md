@@ -7,7 +7,7 @@ The family records identify 878 parent–child pairs, including 208 with
 unknown direction. A review of first-degree relationships also identified
 506 full-sibling pairs. Some relatives have no measured segment in the collection.
 
-[Browse the forty-three-panel release](releases/69ee337d9d89cd8f208e9310d7fe3c12e2c99bf4389df7178217a40242e45ac9/README.md)
+[Browse the forty-three-panel release](releases/cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3/README.md)
 for the individual files, counts, and companion links. The primary
 panels span Mesolithic through Early Modern Europe (including Neolithic/Copper
 Age and Steppe–Bronze Age Central Europe, Balkans/Adriatic Iron Age, Viking-Age
@@ -29,9 +29,9 @@ supplemental lineage tables (`context/supplemental/*.tsv`).
 | Question | File in the release |
 |---|---|
 | Who shares a measured chromosome segment? | `merged.jsonl` |
-| Which parent–child and reviewed sibling relationships can I look up? | [Relationship table](releases/69ee337d9d89cd8f208e9310d7fe3c12e2c99bf4389df7178217a40242e45ac9/context/merged/relationships.tsv) |
+| Which parent–child and reviewed sibling relationships can I look up? | [Relationship table](releases/cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3/context/merged/relationships.tsv) |
 | What family relationships or unresolved leads were recorded? | `context/merged/pedigrees.jsonl`, `context/merged/validation.jsonl`, and `context/merged/date_overrides.tsv` |
-| Which Jewish comparisons passed the screen, including previous tests of missing pairs? | [Pair decisions](releases/69ee337d9d89cd8f208e9310d7fe3c12e2c99bf4389df7178217a40242e45ac9/context/jewish/review/decisions.tsv), `context/merged/validation.jsonl` and [regional candidates](releases/69ee337d9d89cd8f208e9310d7fe3c12e2c99bf4389df7178217a40242e45ac9/context/jewish/review/regional.tsv) |
+| Which Jewish comparisons passed the screen, including previous tests of missing pairs? | [Pair decisions](releases/cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3/context/jewish/review/decisions.tsv), `context/merged/validation.jsonl` and [regional candidates](releases/cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3/context/jewish/review/regional.tsv) |
 | Which Y or mitochondrial branches were reported or recovered? | `context/merged/lineages.jsonl`, `context/supplemental/*.tsv` and the source files they identify |
 | Which studies included a person, and where did the evidence come from? | `membership.tsv` and `manifest.tsv` |
 
@@ -50,7 +50,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/69ee337d9d89cd8f208e9310d7fe3c12e2c99bf4389df7178217a40242e45ac9"
+export COLLECTION="$PWD/releases/cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

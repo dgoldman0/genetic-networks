@@ -1944,7 +1944,7 @@ class Collection(unittest.TestCase):
         val_priors = [r for r in val_rows[1:] if r["kind"] == "prior"]
         self.assertEqual(len(val_pairs), 7466)
         self.assertEqual(sum(not r["test"].startswith("jewish-") for r in val_priors), 224)
-        self.assertEqual(len(val_priors), 1529)
+        self.assertEqual(len(val_priors), 1561)
         self.assertTrue(any(
             (r["a"], r["b"]) == ("KFJ017.AG", "KFJ043.AG") and r["test"] == "study66-module-a1"
             and r["outcome"] == "reject_non_pc_aadr_error" for r in val_priors
@@ -2037,7 +2037,14 @@ class Collection(unittest.TestCase):
         rows = list(map(json.loads, result[pair_reviews.OUTPUT].splitlines()))
         pairs = {pair_reviews.pair(r):r for r in rows if r["kind"]=="pair"}
         priors = [r for r in rows if r["kind"]=="prior" and r["test"].startswith("jewish-")]
-        self.assertEqual(len(priors), 1305)
+        self.assertEqual(len(priors), 1337)
+        self.assertEqual(len({pair_reviews.pair(r) for r in priors}), 855)
+        windows = [r for r in priors if r["test"] == "jewish-reserved"]
+        self.assertEqual(len(windows), 32)
+        self.assertEqual(sum("sparse" in r["outcome"] for r in windows), 4)
+        self.assertFalse(any("chr7:139415408-150486169" in r["outcome"] for r in windows))
+        self.assertTrue(any(pair_reviews.pair(r) == ("I14851.AG","ROQ7")
+                            and "chr19:" in r["outcome"] for r in windows))
         self.assertTrue(all(pair_reviews.pair(r) not in pairs for r in priors))
         self.assertFalse(any("I8369.TW" in pair_reviews.pair(r) for r in priors))
         self.assertTrue(any(r["test"]=="jewish-erfurt-extended" and "same library" in r["outcome"]
@@ -2072,6 +2079,17 @@ class Collection(unittest.TestCase):
         self.assertEqual(len(screens), 297)
         self.assertTrue(all(r["release"] == self.base_merged.digest and
                             r["source"] != "jewish-hesi24" for r in screens))
+
+    def test_archived_pair_review_and_window_history(self):
+        earlier = HERE / "releases" / "69ee337d9d89cd8f208e9310d7fe3c12e2c99bf4389df7178217a40242e45ac9"
+        self.assertEqual(verify(earlier), earlier.name)
+        tables = {p:table(self.files[p]) for p in jewish_review.FILES | jewish_review.HISTORY}
+        pairs = {pair_reviews.pair(r) for r in map(json.loads,self.base_result[pair_reviews.OUTPUT].splitlines())
+                 if r["kind"]=="pair"}
+        rows = tables[jewish_review.PREFIX+"window_index.tsv"]
+        rows[0]["audit"] = "unrecognized"
+        with self.assertRaisesRegex(ValueError,"Unmatched reserved window"):
+            list(jewish_review.window_history(tables.__getitem__,pairs))
 
     def test_jewish_replay_rejects_changed_decisions(self):
         data = table(self.files[jewish_review.PREFIX + "reserved.tsv"])
