@@ -109,6 +109,12 @@ misannotations (recording `scope="relationship"` and `scope="direction"`
 checks plus `67-aadr-audit` `fail` checks without altering `V0`–`V3` pair
 tiers).
 
+### Jewish study results
+
+The [Jewish review adapter](jewish_review.py) reads the complete set of 20 `context/jewish/review/` tables when present. Archived releases without the tables retain their previous behavior. The adapter recomputes both reserved-marker decisions from counts, matches every accepted reference and span to its merged map, and checks the study decision for each pair. The primary test requires at least 30 sites inside and 300 outside, including six and 60 transversions respectively. Inside mismatch rates must fall below 90% of the outside rate overall and below the outside rate on transversions. Both partitions must pass. Later density and region checks have interval scope. Repeated fits on the same reads provide no independent replication.
+
+The validation file includes previous tests only for missing pairs whose exact assay identifiers are usable. Numeric references into review tables are one-based line numbers including the header. A pair of line numbers identifies the check and audit. The `regional.tsv` reference column points to the original study lines. The protocol names distinguish Study 22 Levant matches and medieval extensions, Study 23 Sidon calls, Study 24 Tell el-Hesi windows and the unjoined chromosome 6 sensitivity analysis. `context/merged/jewish_screens.jsonl` binds candidate intervals to the merged panel digest with separate sources for each protocol. The screen file has no effect on map ownership, measured links or family traversal.
+
 ### Reviewing family relationships together
 
 When `study66_67_relationships` is present, [family_review.py](family_review.py) checks the hashes of nine archived inputs and reconstructs the decisions from the Study 66 and 67 ledgers. The layer adds no intervals. Only this reviewed layer can replace an equally ranked `recorded` description. The original descriptions and failed checks remain in the source files and validation record. Identity holds, previously identified parents and the direction of every existing parent–child record remain protected.

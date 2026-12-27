@@ -14,6 +14,7 @@ import uuid
 import extensions
 import family_review
 import pair_reviews
+import jewish_review
 import regional_lineages as lineages
 import combined_lineages as combined
 import supplemental_lineages as supplemental
@@ -699,6 +700,11 @@ def release_readme(inventories, paths, files):
         lines.append(f"- **Pedigrees and holds:** [context/merged/pedigrees.jsonl]({MERGED_ROLES})")
     if pair_reviews.OUTPUT in files:
         lines.append(f"- [Pair validation and prior results]({pair_reviews.OUTPUT})")
+    if jewish_review.SCREENS in files:
+        lines.append(f"- [Jewish regional candidate spans for --screens]({jewish_review.SCREENS})"
+                     " · [All regional tests](context/jewish/review/regional.tsv)"
+                     " · [Pair decisions](context/jewish/review/decisions.tsv)"
+                     " · [Norwich entry tests](context/jewish/review/entries.tsv)")
     if family_review.RELATIONSHIPS in files:
         lines.append(f"- [Parent–child pairs, full siblings and revised labels]({family_review.RELATIONSHIPS})"
                      f" · [Study 66 and 67 decisions, including unresolved comparisons]({pair_reviews.REVIEW})")
@@ -1036,6 +1042,14 @@ def assemble(files, *, legacy_index=False):
                 and {pair_reviews.STUDY66, pair_reviews.STUDY67} <= evidence_layers.keys()
                 and {pair_reviews.REVIEW, family_review.INPUTS, lineages.PACIFIC_INPUTS} <= files.keys(),
                 "Incomplete family review")
+    if any(path.startswith(jewish_review.PREFIX) for path in files):
+        require(policy and MERGED_ROLES in files and jewish_review.FILES <= files.keys()
+                and jewish_review.FILES == {m["file"] for m in table(files["manifest.tsv"])
+                    if m["file"].startswith(jewish_review.PREFIX) and m["name"] == "jewish"
+                    and m["role"] == "context" and m["repository"] == "jewish-genetics"},
+                "Incomplete Jewish review or invalid owner")
+        files[jewish_review.SCREENS] = jewish_review.screens(
+            panel, table(files[jewish_review.PREFIX+"regional.tsv"]))
     if canonical and MERGED_ROLES in files:
         reconcile = rebind_evidence_layers if policy else _legacy_rebind_evidence_layers
         layers = {n: v for n, v in evidence_layers.items() if n != pair_reviews.FAMILY}

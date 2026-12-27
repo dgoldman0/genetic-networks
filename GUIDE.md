@@ -21,7 +21,7 @@ Keep three interpretive rules in mind before running any search:
 Every release sits in an immutable directory under `releases/<SHA>/`. Set `COLLECTION` once per analysis and verify the snapshot offline before querying it:
 
 ```sh
-export COLLECTION="$PWD/releases/a3e4119d8f9a3b45fa038078666fffda24a2fa8be057bdf8be8577c805382657"
+export COLLECTION="$PWD/releases/69ee337d9d89cd8f208e9310d7fe3c12e2c99bf4389df7178217a40242e45ac9"
 python3 -B catalog.py --verify "$COLLECTION"
 ```
 
@@ -29,11 +29,11 @@ In a locally refreshed checkout, `COLLECTION="$(readlink -f current)"` resolves 
 
 ## 2. Choose a panel
 
-- **Use `merged.jsonl`** for cross-study exploration, intermediary searches, and whole-collection lineage lookups (`13,955` historical people across `43` primary panels and `11` same-map `role: evidence` layers). Pending proposals are stripped so the union stays read-only.
+- **Use `merged.jsonl`** for cross-study exploration, intermediary searches, and whole-collection lineage lookups (`13,955` historical people across `43` primary panels and `12` same-map `role: evidence` layers). Pending proposals are stripped so the union stays read-only.
 - **Use a single `<panel>.jsonl`** when working inside one study's original register or inspecting pending measurement proposals.
 - **Use `alternatives/`** for sensitivity or specialized panels outside the union (the `8 cM` Jewish exploratory panel and the post-0 CE Levant/Arabia/Nubia modern-entry panel). Keep `archive/` baselines separate to avoid duplicating profiles.
 
-Browse [PANELS.md](PANELS.md) or the [release index](releases/a3e4119d8f9a3b45fa038078666fffda24a2fa8be057bdf8be8577c805382657/README.md) to pick a specific panel.
+Browse [PANELS.md](PANELS.md) or the [release index](releases/69ee337d9d89cd8f208e9310d7fe3c12e2c99bf4389df7178217a40242e45ac9/README.md) to pick a specific panel.
 
 ## 3. Find a family intermediary
 
@@ -55,7 +55,7 @@ Open `candidates.tsv` in each output folder. In the Erfurt run, `I14850.AG` rank
 
 ### Check the relationship between two people
 
-Find either ID in [relationships.tsv](releases/a3e4119d8f9a3b45fa038078666fffda24a2fa8be057bdf8be8577c805382657/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved. Each `full_sibling` row names a pair that passed family review. The table also includes five revised archive descriptions. Other relationships and holds remain in `pedigrees.jsonl`.
+Find either ID in [relationships.tsv](releases/69ee337d9d89cd8f208e9310d7fe3c12e2c99bf4389df7178217a40242e45ac9/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved. Each `full_sibling` row names a pair that passed family review. The table also includes five revised archive descriptions. Other relationships and holds remain in `pedigrees.jsonl`.
 
 Discovery 0.8.3 follows full-sibling pairs as `recorded` contacts. Its trio search displays the source label but applies only the parent–child constraints. To test which of its dated models also give each verified sibling pair two shared parents, run the read-only [trio check](verify_trio.py) from the registry checkout with Discovery installed or in the neighboring checkout.
 
@@ -64,6 +64,29 @@ python3 -B verify_trio.py --folder "$COLLECTION" I5319.SG I5320.AG I5321.AG
 ```
 
 For these three burials in Alaska, only the model with three full siblings survives. The check uses the first and second pairs in order (A–B and B–C). It leaves A–C out of the relationship constraints and respects identity holds on all three pairs. An empty result can reflect the limited set of 70 templates.
+
+### Look up prior tests and chromosome candidates
+
+To examine two people in Erfurt, require each step of an indirect route to have a reproducible screen. The last column of `candidates.tsv` gives earlier tests of the endpoint pair. A candidate can appear even when a particular interval failed its audit.
+
+```sh
+python3 -B -m genetic_network.pedigrees "$COLLECTION/merged.jsonl" \
+  --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \
+  --validation "$COLLECTION/context/merged/validation.jsonl" \
+  --min-validation V1 --chains --endpoints I13863.AG.TW I14736.AG \
+  --max-intermediaries 2 --out work/erfurt-review
+```
+
+For a chromosome search, include the regional candidates explicitly. In `intervals.tsv`, `basis=screen` identifies proposed spans. The inventory lists short calls even when they fall below the 4 cM minimum for grouping.
+
+```sh
+python3 -B -m genetic_network.loci "$COLLECTION/merged.jsonl" \
+  --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \
+  --screens "$COLLECTION/context/merged/jewish_screens.jsonl" \
+  --region 6 103486590 106350725 --out work/chr6-review
+```
+
+This query shows joined and unjoined calls under separate sources. The [review tables](PANELS.md#medieval-jewish-network) also cover assays that have no exact match in the merged panel.
 
 ## 4. Search Y and mitochondrial lineages
 

@@ -3,6 +3,7 @@ from collections import Counter
 import json
 import family_review
 import pair_reviews
+import jewish_review
 import catalog
 import os
 from pathlib import Path
@@ -76,6 +77,9 @@ def change(files, name, edit):
         if row["file"] == name:
             row.update(bytes=len(files[name]), sha256=digest(files[name]))
     files["manifest.tsv"] = tsv(manifest)
+
+
+JEWISH_BASE = "a3e4119d8f9a3b45fa038078666fffda24a2fa8be057bdf8be8577c805382657"
 
 
 class Collection(unittest.TestCase):
@@ -1939,7 +1943,8 @@ class Collection(unittest.TestCase):
         val_pairs = {pair_reviews.pair(r): r for r in val_rows[1:] if r["kind"] == "pair"}
         val_priors = [r for r in val_rows[1:] if r["kind"] == "prior"]
         self.assertEqual(len(val_pairs), 7466)
-        self.assertEqual(len(val_priors), 224)
+        self.assertEqual(sum(not r["test"].startswith("jewish-") for r in val_priors), 224)
+        self.assertEqual(len(val_priors), 1529)
         self.assertTrue(any(
             (r["a"], r["b"]) == ("KFJ017.AG", "KFJ043.AG") and r["test"] == "study66-module-a1"
             and r["outcome"] == "reject_non_pc_aadr_error" for r in val_priors
@@ -2019,6 +2024,71 @@ class Collection(unittest.TestCase):
         self.assertFalse(share_both({"A": (), "B": ()}, "A", "B"))
         self.assertTrue(share_both({"A": ("X","Y"), "B": ("Y","X")}, "A", "B"))
 
+    def test_jewish_reviews_preserve_measurements(self):
+        old = HERE / "releases" / JEWISH_BASE
+        self.assertEqual(verify(old), old.name)
+        result = self.base_result
+        self.assertEqual((old/"merged.jsonl").read_bytes().splitlines()[1:],
+                         result["merged.jsonl"].splitlines()[1:])
+        for path in ("jewish.jsonl", "alternatives/jewish-exploratory.jsonl", "membership.tsv", "maps.tsv"):
+            self.assertEqual((old/path).read_bytes(), result[path])
+        before = map(json.loads, (old/MERGED_ROLES).read_bytes().splitlines())
+        self.assertEqual([dict(r, release=self.base_merged.digest) for r in before], self.base_merged_peds)
+        rows = list(map(json.loads, result[pair_reviews.OUTPUT].splitlines()))
+        pairs = {pair_reviews.pair(r):r for r in rows if r["kind"]=="pair"}
+        priors = [r for r in rows if r["kind"]=="prior" and r["test"].startswith("jewish-")]
+        self.assertEqual(len(priors), 1305)
+        self.assertTrue(all(pair_reviews.pair(r) not in pairs for r in priors))
+        self.assertFalse(any("I8369.TW" in pair_reviews.pair(r) for r in priors))
+        self.assertTrue(any(r["test"]=="jewish-erfurt-extended" and "same library" in r["outcome"]
+                            for r in priors))
+        reviewed = {k:r for k,r in pairs.items() if r["review"] and
+                    r["review"]["source"][0] == jewish_review.PREFIX+"decisions.tsv"}
+        self.assertEqual(Counter((r["status"], r["review"]["primary"]) for r in reviewed.values()),
+                         {("retained","jewish-screen"):94, ("retained",None):3, ("review",None):1})
+        previous = list(map(json.loads, (old/pair_reviews.OUTPUT).read_bytes().splitlines()))[1:]
+        self.assertEqual([r for r in previous if r["kind"]=="prior"],
+                         [r for r in rows if r["kind"]=="prior" and not r["test"].startswith("jewish-")])
+        for original in previous:
+            if original["kind"] != "pair":
+                continue
+            k = pair_reviews.pair(original)
+            if k not in reviewed:
+                self.assertEqual(pairs[k], original)
+                continue
+            self.assertEqual(original["status"], "unassessed")
+            self.assertEqual(original["arm"], pairs[k]["arm"])
+            self.assertEqual(original["links"], pairs[k]["links"])
+            self.assertEqual(original["checks"], [c for c in pairs[k]["checks"]
+                                                 if not c["id"].startswith("jewish-")])
+            self.assertEqual(original["sources"], pairs[k]["sources"][:len(original["sources"])])
+        self.assertEqual(reviewed["I14736.AG","ROQ7"]["status"],"review")
+        self.assertEqual(reviewed["I14850.AG","I14898.AG"]["links"], [])
+        self.assertTrue({"direction","relationship"} <=
+                        {c["scope"] for c in reviewed["I14850.AG","I14898.AG"]["checks"]})
+        self.assertEqual(Counter(c["outcome"] for r in reviewed.values() for c in r["checks"]
+                                 if c["scope"]=="interval"), {"pass":152, "fail":45})
+        screens = list(map(json.loads, result[jewish_review.SCREENS].splitlines()))
+        self.assertEqual(len(screens), 297)
+        self.assertTrue(all(r["release"] == self.base_merged.digest and
+                            r["source"] != "jewish-hesi24" for r in screens))
+
+    def test_jewish_replay_rejects_changed_decisions(self):
+        data = table(self.files[jewish_review.PREFIX + "reserved.tsv"])
+        jewish_review.reserved(self.base_merged,data)
+        r = next(t for t in data if t["check"] == t["audit"] == "pass")
+        original = r["audit_in_n"]
+        r["audit_in_n"] = "0"
+        with self.assertRaises(ValueError):
+            jewish_review.reserved(self.base_merged,data)
+        r["audit_in_n"] = original
+        r["start_bp"] = str(int(r["start_bp"]) + 1)
+        with self.assertRaisesRegex(ValueError, "Unbound Jewish segment"):
+            jewish_review.reserved(self.base_merged,data)
+        regions = table(self.files[jewish_review.PREFIX+"regional.tsv"])
+        with self.assertRaisesRegex(ValueError, "Repeated or invalid regional span"):
+            jewish_review.screens(self.base_merged, regions + [regions[0]])
+
     def test_family_reconciliation(self):
         old = HERE / "releases" / PREV_CANONICAL
         result = self.base_result
@@ -2061,9 +2131,14 @@ class Collection(unittest.TestCase):
         for k in reviewed:
             self.assertIn(("family-review", "inconclusive"), {(c["id"], c["outcome"]) for c in val[k]["checks"]})
         self.assertTrue(all(not val[k]["links"] and val[k]["status"] == "unassessed" for k in added))
+        # Isolate the effect of family reconciliation using its frozen release.
+        # The subsequent Jewish review has its own exact delta test above.
+        baseline = HERE / "releases" / JEWISH_BASE / pair_reviews.OUTPUT
+        reconciled = {pair_reviews.pair(r): r for r in map(json.loads, baseline.read_bytes().splitlines())
+                      if r["kind"] == "pair"}
         for r in map(json.loads, (old / pair_reviews.OUTPUT).read_bytes().splitlines()):
             if r["kind"] == "pair":
-                cur = val[pair_reviews.pair(r)]
+                cur = reconciled[pair_reviews.pair(r)]
                 for field in ("status", "review", "links"):
                     self.assertEqual(r[field], cur[field])
                 self.assertEqual(r["checks"], [c for c in cur["checks"] if c["id"] != "family-review"])

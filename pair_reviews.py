@@ -2,6 +2,7 @@
 from collections import defaultdict
 from hashlib import sha256
 
+import jewish_review
 from schema_v1 import Span, decode, encode, number, require
 
 POLICY = "pair-support-v1"
@@ -749,6 +750,8 @@ def build(panel, pedigrees, files, manifest, table, regions):
             check(row, "family-review", "replay", [REVIEW, encode(k)], detail,
                   scope="relationship", protocol="study66-67-family-review",
                   outcome="inconclusive" if pending or d["relationship"] == "unresolved" else "pass")
+    if jewish_review.FILES & files.keys():
+        priors.extend(jewish_review.attach(panel, pairs, read, check, files, cite))
     header = dict(kind="validation", schema=1, policy=POLICY, release=panel.digest,
                   evidence_sha256=sha256(encode(records).encode()).hexdigest(),
                   state_sha256=None, artifacts=artifacts)
