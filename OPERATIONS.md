@@ -14,10 +14,10 @@ Every release lives in an immutable folder under `releases/<SHA>/`, named by the
 | `alternatives/<name>.jsonl` | Standalone sensitivity or specialized panels kept outside the union (`jewish-exploratory.jsonl`, `levant_modern.jsonl`) |
 | `archive/<name>.jsonl` | Preserved earlier baselines and replays kept separate from primary panels |
 | `context/<panel>/pedigrees.jsonl` | Digest-bound birth bounds, recorded family arms, screened contacts, and holds for one panel (`context/jewish/exploratory.jsonl` for the exploratory Jewish panel) |
-| `context/merged/pedigrees.jsonl` | Combined family evidence, full `13,713`-person birth ranges, directed parent–child arms, and holds rebound to `merged.jsonl` |
-| `context/merged/validation.jsonl` | Release-bound `pair-support-v1` pair assessments, Study 66 relationship/direction checks, and prior results for Discovery `--validation` |
+| `context/merged/pedigrees.jsonl` | Combined family evidence, full `13,955`-person birth ranges, `670` directed parent–child arms, and holds rebound to `merged.jsonl` |
+| `context/merged/validation.jsonl` | Release-bound `pair-support-v1` pair assessments, Study 66 & Study 67 relationship/direction checks, and prior results for Discovery `--validation` |
 | `context/merged/date_overrides.tsv` | Release-bound audited calendar corrections (`15` upstream AADR date typos) formatted for Discovery `--dates` |
-| `context/merged/historical_profiles.tsv` | Unified `13,713`-row historical, cultural, osteological, and site metadata table outside the measured graph |
+| `context/merged/historical_profiles.tsv` | Unified `13,955`-row historical, cultural, osteological, and site metadata table outside the measured graph |
 | `context/<panel>/lineages.jsonl` | Reported and BAM-recovered Y and mitochondrial observations for one panel (`context/jewish/exploratory_lineages.jsonl` for the exploratory Jewish panel) |
 | `context/merged/lineages.jsonl` | Standalone deduplicated lineage observations and holds for all historical people (`regional_lineages.jsonl` covers regional panels only) |
 | `context/merged/projection.jsonl` | Optional release-bound tree projection (`Yleaf YFull 14` and `PhyloTree RSRS 17.2`) built from `trees.tsv` and `y_crosswalk.tsv` |
@@ -96,6 +96,16 @@ narrower `scope="relationship"` and `scope="direction"` checks (including
 `fail` relationship checks on 2nd-degree pairs mislabeled in AADR as `1.0d`)
 without modifying `V0`–`V3` `scope="pair"` tiers, and logs absent negative or
 low-TV comparisons (including `KFJ017.AG × KFJ043.AG`) as `prior` records.
+
+For Study 67 (`study67_unannotated_pedigrees`), the adapter verifies all 56
+calibration controls (`24` PC + `24` SIB in `global41`; `4` PC + `4` SIB in
+`trackb43`), all 9 official `hapROH --roh` masked rescues, strict DAG
+integrity across all 281 newly promoted directed `parent_child` arms, and
+autosomal classifications across `461` verified parent–child pairs, `510`
+calibrated IBD2/LOCO full-sibling pairs, and `5` refuted upstream AADR `1.0d`
+misannotations (recording `scope="relationship"` and `scope="direction"`
+checks plus `67-aadr-audit` `fail` checks without altering `V0`–`V3` pair
+tiers).
 
 ## Lineage gating, supplemental BAM standard, and tree projection
 

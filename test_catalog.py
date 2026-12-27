@@ -203,7 +203,7 @@ class Collection(unittest.TestCase):
                           "mainland_se_asia","oceania_australia_ext","sub_saharan_africa","south_caucasus","east_asia_tibet_sw","east_asia_plains_ne_jp_kr","south_asia_himalayas","siberia_far_east","central_asia_bmac_steppe",
                           "late_medieval_early_modern_europe","balkans_adriatic_ia"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="main"})
-        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps", "network_sweep_32panel", "ostorf_tangermunde_diploid", "global_expansion_evidence", "seima_turbino_kotias_diploid", "study66_directed_pedigrees", "study66_track_b_evidence"},
+        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps", "network_sweep_32panel", "ostorf_tangermunde_diploid", "global_expansion_evidence", "seima_turbino_kotias_diploid", "study66_directed_pedigrees", "study66_track_b_evidence", "study67_unannotated_pedigrees"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="evidence"})
         by_id = {r["id"]:r for r in table(result["membership.tsv"])}
         self.assertEqual(by_id["I21116.AG"], dict(id="I21116.AG", panels="jewish,middle_east",
@@ -945,11 +945,11 @@ class Collection(unittest.TestCase):
         self.assertTrue(any("QUESTIONABLE" in fl for fl in sp_calls["BBC035", "mt"]["flags"]))
         self.assertEqual(sp_calls["NDW157", "mt"]["flags"], ["mt_discordant_across_replicates"])
         self.assertEqual(sp_calls["PC1005", "Y"]["flags"], ["mt_discordant_across_replicates"])
-        # 339 merged pedigree arms: 335 screen_segment + 4 Stage-2 validated Niederwünsch-Steuden leads
+        # 339 slavic_period pedigree arms in context/slavic_period/pedigrees.jsonl; 67 screen_segment arms upgrade monotonically to Study 67 directed parent_child in merged
         merged_peds = self.base_merged_peds
         sp_arms = [r for r in merged_peds if r["kind"] == "arm" and r["source"].startswith("slavic_period/")]
-        self.assertEqual(len(sp_arms), 339)
-        self.assertEqual(sum(r["evidence"] == "screen_segment" for r in sp_arms), 335)
+        self.assertEqual(len(sp_arms), 272)
+        self.assertEqual(sum(r["evidence"] == "screen_segment" for r in sp_arms), 268)
         sp_leads = {tuple(sorted((r["a"], r["b"]))) for r in sp_arms if r["evidence"] == "lead"}
         self.assertEqual(sp_leads, {
             ("NDW061", "SDN022"), ("NDW159", "SDN007"),
@@ -1888,7 +1888,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(len(merged_births), 13955)
         merged_arms = {tuple(sorted((r["a"], r["b"]))): r for r in self.base_merged_peds if r["kind"] == "arm"}
         directed_pc = [r for r in merged_arms.values() if r["evidence"] == "parent_child" and r["parent"] != "unknown"]
-        self.assertEqual(len(directed_pc), 389)
+        self.assertEqual(len(directed_pc), 670)
         # Spot-check opposite-sex role-swap fixes and same-sex LOCO upgrades
         self.assertEqual(merged_arms[("I18695.AG", "I21827.AG")]["parent"], "I21827.AG")
         self.assertEqual(merged_arms[("LAK002.AG", "LAK009.AG")]["parent"], "LAK002.AG")
@@ -1919,8 +1919,8 @@ class Collection(unittest.TestCase):
         self.assertEqual(val_rows[0]["policy"], pair_reviews.POLICY)
         val_pairs = {pair_reviews.pair(r): r for r in val_rows[1:] if r["kind"] == "pair"}
         val_priors = [r for r in val_rows[1:] if r["kind"] == "prior"]
-        self.assertEqual(len(val_pairs), 7440)
-        self.assertEqual(len(val_priors), 224)
+        self.assertEqual(len(val_pairs), 7450)
+        self.assertEqual(len(val_priors), 240)
         self.assertTrue(any(
             (r["a"], r["b"]) == ("KFJ017.AG", "KFJ043.AG") and r["test"] == "study66-module-a1"
             and r["outcome"] == "reject_non_pc_aadr_error" for r in val_priors
@@ -1991,6 +1991,41 @@ class Collection(unittest.TestCase):
                           lambda rows: next(r for r in rows if r["a"] == "VK237.SG" and r["local_pool"] == "local_nordic_nw_eur_nm").update(
                               null_le_pair_tv="1"))
         with self.assertRaisesRegex(ValueError, "Track B screen mismatch"):
+            assemble(self.files)
+
+    def test_study67_unannotated_pedigrees(self):
+        result = self.base_result
+        counts = {r["name"]: r for r in table(result["counts.tsv"])}
+        ev = counts["study67_unannotated_pedigrees"]
+        self.assertEqual(ev["role"], "evidence")
+        self.assertEqual((int(ev["historical"]), int(ev["linked_pairs"]), int(ev["segments"])), (418, 0, 0))
+        ped_rows = [json.loads(l) for l in result["context/merged/pedigrees.jsonl"].splitlines()[1:]]
+        pc_arms = [r for r in ped_rows if r["kind"] == "arm" and r["evidence"] == "parent_child"]
+        directed_pc = [r for r in pc_arms if r["parent"] != "unknown"]
+        self.assertEqual(len(pc_arms), 671)
+        self.assertEqual(len(directed_pc), 670)
+        pc_by_pair = {tuple(sorted((r["a"], r["b"]))): r["parent"] for r in directed_pc}
+        for pair, expected_parent in (
+            (("BQ4582.AG", "BQ4612.AG"), "BQ4582.AG"),
+            (("AG3012-AG3013_ss", "AG3040_ss"), "AG3012-AG3013_ss"),
+            (("QLSZ3.AG", "QLSZ7.AG"), "QLSZ3.AG"),
+            (("I22934.AG", "I22935.AG"), "I22934.AG"),
+            (("NDW019", "NDW068"), "NDW019"),
+        ):
+            self.assertEqual(pc_by_pair[tuple(sorted(pair))], expected_parent)
+        val_rows = [json.loads(l) for l in result[pair_reviews.OUTPUT].splitlines()]
+        val_pairs = {pair_reviews.pair(r): r for r in val_rows[1:] if r["kind"] == "pair"}
+        self.assertTrue(any(c["id"] == "67-direction" and c["outcome"] == "pass"
+                            for c in val_pairs["I22934.AG", "I22935.AG"]["checks"]))
+        self.assertTrue(any(c["id"] == "67-aadr-audit" and c["outcome"] == "fail"
+                            for c in val_pairs["I5319.SG", "I5320.AG"]["checks"]))
+        self.assertTrue(any(c["id"] == "67-aadr-audit" and c["outcome"] == "fail"
+                            for c in val_pairs["LEO055.AG", "LEO056.AG"]["checks"]))
+        # Tampering with Study 67 calibration controls fails closed
+        self.change_table("context/study67_unannotated_pedigrees/phase2_global41_first_degree.tsv",
+                          lambda rows: next(r for r in rows if r["queue_category"] == "CALIB_SIB_CTRL").update(
+                              autosomal_verdict="PC_SUPPORTED_STRONG_BOTH"))
+        with self.assertRaisesRegex(ValueError, "Study 67 calibration controls"):
             assemble(self.files)
 
 
