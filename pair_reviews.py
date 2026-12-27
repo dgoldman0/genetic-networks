@@ -9,6 +9,7 @@ OUTPUT = "context/merged/validation.jsonl"
 GLOBAL = "global_expansion_evidence"
 DIPLOID = "seima_turbino_kotias_diploid"
 STUDY66 = "study66_directed_pedigrees"
+STUDY66_TRACK_B = "study66_track_b_evidence"
 
 
 def pair(row):
@@ -27,7 +28,12 @@ def indexed(rows, key):
 
 def check(row, name, test, source, detail, *, outcome="pass", depends=(), protocol=None, scope="pair"):
     if protocol is None:
-        protocol = {"64": "study64-wave5", "65": "study65-tatarka", "66": "study66-module-a1"}[name.split("-")[0]]
+        protocol = {
+            "64": "study64-wave5",
+            "65": "study65-tatarka",
+            "66": "study66-module-a1",
+            "66b": "study66-track-b",
+        }[name.split("-")[0]]
     row["checks"].append(dict(id=name, test=test, scope=scope, source=source, detail=detail,
                               protocol=protocol,
                               version="1", outcome=outcome, depends=list(depends), libraries=None))
@@ -367,6 +373,98 @@ def study66(pairs, exported_arms, read):
     return priors
 
 
+def study66_track_b(pairs, tracts, read):
+    """Replay Study 66 Track B Stage-2 global + dual-pool local-peer decisions from archived tables."""
+    folder = "context/" + STUDY66_TRACK_B + "/"
+    decision, screen, local, local_tracts = [
+        folder + f + ".tsv"
+        for f in ("final_disposition", "stage2_global_summary", "local_sensitivity_summary", "local_sensitivity_tracts")
+    ]
+    ledger = indexed(read(decision), pair)
+    global_rows = indexed(read(screen), pair)
+    pools = defaultdict(dict)
+    for r in read(local):
+        group = pools[pair(r)]
+        require(r["local_pool"] not in group and r["pool_mode"] in {"non_minus", "all_udg"},
+                "Repeated or unknown Track B pool")
+        group[r["local_pool"]] = r
+    tracts_by_pool = defaultdict(list)
+    for tr in read(local_tracts):
+        if tr.get("source") != "4way_phmm":
+            continue
+        if number(tr["length_cm"]) < 12 or int(tr["null_le_pair_all"]) != 0 or int(tr["null_le_pair_tv"]) != 0:
+            continue
+        tracts_by_pool[(tr["local_pool"], pair(tr))].append(tr)
+    require(ledger.keys() == global_rows.keys() and pools.keys() <= ledger.keys(), "Track B result coverage")
+    require(set(tracts) == {k for k, r in ledger.items() if r["disposition"] == "promoted_measured_link"},
+            "Track B promotion mismatch")
+
+    def positive(r):
+        return (number(r["total_4way_12cm"]) >= 12 and int(r["zero_null_tracts_all"]) > 0
+                and int(r["zero_null_tracts_tv"]) > 0)
+
+    priors = []
+    for key, result in sorted(ledger.items()):
+        disposition = result["disposition"]
+        source = [decision, encode(key)]
+        g = global_rows[key]
+        require(number(result["global_4way_cm"]) == number(g["total_4way_cm"]), "Track B global result")
+        if key not in pairs:
+            require(disposition in {"null_global_0cm", "excluded_local_peer_collapse"},
+                    "Unregistered Track B decision")
+            priors.append(dict(kind="prior", a=key[0], b=key[1], test="study66-track-b",
+                               outcome=disposition, source=source))
+            continue
+        row = pairs[key]
+        if disposition == "control_already_surface_linked":
+            group = pools[key]
+            chosen = group[result["canonical_local_pool"]]
+            require(positive(g) and positive(chosen), f"Track B control mismatch {key}")
+            check(row, "66b-control", "screen", [local, encode([*key, chosen["local_pool"]])],
+                  "Track B2 positive control corroborated on local peers (" + chosen["local_pool"] + ")")
+            continue
+        if key not in tracts:
+            require(disposition in {"null_global_0cm", "excluded_local_peer_collapse"} and row["status"] != "held",
+                    "Unknown Track B disposition")
+            outcome = "no_hit" if disposition == "null_global_0cm" else "fail"
+            check(row, "66b-screen", "screen", source, disposition, outcome=outcome)
+            review(row, source, "Earlier arm retained for review after " + disposition)
+            continue
+
+        group = pools[key]
+        chosen = group[result["canonical_local_pool"]]
+        modes = {p["pool_mode"] for p in group.values()} | {"non_minus"}
+        qual_tracts = tracts_by_pool[(chosen["local_pool"], key)]
+        qual_sum = sum(number(t["end_cm"]) - number(t["start_cm"]) for t in qual_tracts)
+        require(positive(g) and positive(chosen) and
+                {p["pool_mode"] for p in group.values() if positive(p)} == modes and
+                len(qual_tracts) == int(result["local_zero_null_tracts"]) == len(tracts[key]) and
+                abs(qual_sum - number(result["local_4way_12cm_both0null"])) <= number("0.02") * len(qual_tracts) and
+                all(span.length >= 12 for span in tracts[key]), f"Track B screen mismatch {key}")
+        check(row, "66b-screen", "screen", [screen, encode(key)],
+              "Global four-way screen with both null comparisons")
+        check(row, "66b-replay", "replay", source, "Replayed pair decision from global, regional, and tract tables",
+              depends=["66b-screen"])
+        for pool, obs in sorted(group.items()):
+            check(row, "66b-pool-" + pool, "background", [local, encode([*key, pool])],
+                  "Regional result in " + pool, depends=["66b-screen"],
+                  outcome="pass" if positive(obs) else "fail")
+        ref = [local, encode([*key, chosen["local_pool"]])]
+        balanced = (int(chosen["common_4way_sub_both6"]) == 6 and
+                    all(chosen["gk_best_" + m].startswith("onlyAB_") and
+                        number(chosen["gk_llr_" + m]) > 0 for m in ("all", "tv")))
+        stable = chosen["loco_tv"] == "22/22"
+        check(row, "66b-markers", "markers", ref,
+              "All and transversion kinship calls, substitution classes " + chosen["common_4way_sub_both6"] + "/6",
+              depends=["66b-screen"], outcome="pass" if balanced else "inconclusive")
+        check(row, "66b-omit", "chromosomes", ref, "Stable transversion call " + chosen["loco_tv"],
+              depends=["66b-screen"], outcome="pass" if stable else "inconclusive")
+        diagnostics = ["66b-markers", "66b-omit"]
+        review(row, source, "Regional screen reproduced. Full class coverage and chromosome stability "
+               "are required for the robustness tier.", "66b-screen", ["66b-replay", *diagnostics], diagnostics)
+    return priors
+
+
 def regional_windows(pairs, links, regions, paths, read):
     """Check the accepted intervals after check_intervals has resolved study IDs and gates."""
     groups = defaultdict(list)
@@ -477,6 +575,8 @@ def build(panel, pedigrees, files, manifest, table, regions):
     priors = wave5(pairs, layers[GLOBAL], read) if GLOBAL in layers else []
     if DIPLOID in layers:
         tatarka(pairs, layers[DIPLOID], read)
+    if STUDY66_TRACK_B in layers:
+        priors.extend(study66_track_b(pairs, layers[STUDY66_TRACK_B], read))
     regional_windows(pairs, panel.links, regions, paths, read)
     if STUDY66 in layers:
         priors.extend(study66(pairs, layer_arms[STUDY66], read))

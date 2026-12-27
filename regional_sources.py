@@ -38,6 +38,10 @@ GLOBAL_EXPANSION = (
     "siberia_far_east",
     "central_asia_bmac_steppe",
 )
+STUDY66_TRACK_B = (
+    "late_medieval_early_modern_europe",
+    "balkans_adriatic_ia",
+)
 SILK_ROAD_REGIONS = (*REGIONS, *SILK_ROAD)
 STEPPE_REGIONS = (*SILK_ROAD_REGIONS, *STEPPE)
 IBERIA_REGIONS = (*STEPPE_REGIONS, *IBERIA)
@@ -61,7 +65,8 @@ SWAHILI_COAST_REGIONS = (*KAZAKH_ELITE_NOMADS_REGIONS, *SWAHILI_COAST)
 SLAVIC_PERIOD_REGIONS = (*SWAHILI_COAST_REGIONS, *SLAVIC_PERIOD)
 VIKING_SCANDINAVIA_REGIONS = (*SLAVIC_PERIOD_REGIONS, *VIKING_SCANDINAVIA)
 EUROPE_STEPPE_PREHISTORIC_REGIONS = (*VIKING_SCANDINAVIA_REGIONS, *EUROPE_STEPPE_PREHISTORIC)
-ALL_REGIONS = (*EUROPE_STEPPE_PREHISTORIC_REGIONS, *GLOBAL_EXPANSION)
+GLOBAL_EXPANSION_REGIONS = (*EUROPE_STEPPE_PREHISTORIC_REGIONS, *GLOBAL_EXPANSION)
+ALL_REGIONS = (*GLOBAL_EXPANSION_REGIONS, *STUDY66_TRACK_B)
 REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in REGIONS}
 ALL_REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in ALL_REGIONS}
 SEVAN_ROOTS = {"I15731", "I18166", "I18276", "I18483", "I19326"}
@@ -317,8 +322,10 @@ GLOBAL_EXPANSION_SHARED_LOTS = frozenset({
 
 
 def active_regions(mapping):
-    if any(n in mapping for n in GLOBAL_EXPANSION) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in GLOBAL_EXPANSION):
+    if any(n in mapping for n in STUDY66_TRACK_B) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in STUDY66_TRACK_B):
         return ALL_REGIONS
+    if any(n in mapping for n in GLOBAL_EXPANSION) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in GLOBAL_EXPANSION):
+        return GLOBAL_EXPANSION_REGIONS
     if any(n in mapping for n in EUROPE_STEPPE_PREHISTORIC) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in EUROPE_STEPPE_PREHISTORIC):
         return EUROPE_STEPPE_PREHISTORIC_REGIONS
     if any(n in mapping for n in VIKING_SCANDINAVIA) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in VIKING_SCANDINAVIA):
@@ -375,7 +382,7 @@ def primary(name, r):
         return r["group"] in ("sevan", "outside")
     if name in CARPATHIAN:
         return r["group"] in ("focal", "steppe_bridge") and r["genetic_id"] not in CARPATHIAN_JEWISH_ARMS
-    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA or name in IRON_AGE_NW or name in MEDIEVAL_MED or name in MEDIEVAL_NW or name in MAGHREB_CANARIES or name in NUBIA_KULUBNARTI or name in STEPPE_ALTAI or name in OCEANIA_ISEA or name in AMERICAS or name in SARMATIAN_WIELBARK or name in KAZAKH_ELITE_NOMADS or name in SWAHILI_COAST or name in SLAVIC_PERIOD or name in VIKING_SCANDINAVIA or name in EUROPE_STEPPE_PREHISTORIC or name in GLOBAL_EXPANSION:
+    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA or name in IRON_AGE_NW or name in MEDIEVAL_MED or name in MEDIEVAL_NW or name in MAGHREB_CANARIES or name in NUBIA_KULUBNARTI or name in STEPPE_ALTAI or name in OCEANIA_ISEA or name in AMERICAS or name in SARMATIAN_WIELBARK or name in KAZAKH_ELITE_NOMADS or name in SWAHILI_COAST or name in SLAVIC_PERIOD or name in VIKING_SCANDINAVIA or name in EUROPE_STEPPE_PREHISTORIC or name in GLOBAL_EXPANSION or name in STUDY66_TRACK_B:
         return r["group"] == "focal"
     if name == "xinjiang":
         return True
@@ -936,7 +943,7 @@ def regional_rosters(files, main, approved, table):
                 require(p["archive_assessment"]==r["assessment"] and p["review"]==europe_steppe_prehistoric_flags(name, r),
                         f"{name} review {who}")
                 root = True
-            elif name in GLOBAL_EXPANSION:
+            elif name in GLOBAL_EXPANSION or name in STUDY66_TRACK_B:
                 require(p["archive_assessment"]==r["assessment"] and p["review"]==global_expansion_flags(r),
                         f"{name} review {who}")
                 root = True
@@ -1202,7 +1209,7 @@ def check_family(name, files, bound, roster, table):
                 expected[mkey] = "unknown"
             elif sr["verdict"] in ("validated_within_site_lead_arm", "validated_cross_site_lead_arm"):
                 expected[mkey] = "lead"
-    elif name in GLOBAL_EXPANSION:
+    elif name in GLOBAL_EXPANSION or name in STUDY66_TRACK_B:
         gid_to_mid = {who: rr["master_id"] for who, rr in roster.items()}
         focal_ids = set(gid_to_mid)
         rep_map = {r["genetic_id"]: r["primary_rep"] for r in table(files[f"context/{name}/people.tsv"])}
@@ -1529,7 +1536,7 @@ def check_intervals(files, main, rosters, table):
                 expect[f"stage2_tracts.tsv/{key[0]}/{key[1]}/{pool}/chr{tr['chrom']}"] = (
                     key[0], key[1], [int(tr["chrom"]), int(tr["start_bp"]), int(tr["end_bp"]), tr["start_cm"], tr["end_cm"]]
                 )
-        elif name in GLOBAL_EXPANSION:
+        elif name in GLOBAL_EXPANSION or name in STUDY66_TRACK_B:
             expect, _, _, _ = _global_expansion_links(name, files, rosters[name], table)
         elif name=="lake_sevan":
             shifts = {int(r["chrom"]):Decimal(r["offset_cm"]) for r in rows("map")}

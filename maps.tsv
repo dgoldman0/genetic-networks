@@ -40,6 +40,8 @@ east_asia_plains_ne_jp_kr	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37
 south_asia_himalayas	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
 siberia_far_east	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
 central_asia_bmac_steppe	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
+late_medieval_early_modern_europe	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M and Track B2 ENA PRJEB92396/PRJEB43107 genetic map
+balkans_adriatic_ia	grch37_1240k_std	adaptive_kinship_12cm	Standard GRCh37 AADR 1240K/2M genetic map
 pan_mediterranean	grch37_1240k_std	adaptive_kinship_12cm_evidence	Study 55 Pan-Mediterranean cross-panel seams and rescued links on GRCh37 1240K/2M map
 steppe_danube	grch37_1240k_std	steppe_danube_evidence	Studies 46/48/51/53 Steppe-Altai-Xinjiang-Sarmatian-Carpathian cross-panel bridges on GRCh37 1240K map
 viking_seams	grch37_1240k_std	viking_seams_evidence	Study 1/56 Viking Scandinavia cross-panel bridges and mixture hold on GRCh37 1240K/2M map
@@ -49,3 +51,4 @@ ostorf_tangermunde_diploid	grch37_1240k_std	ostorf_tangermunde_diploid_evidence	
 global_expansion_evidence	grch37_1240k_std	global_expansion_evidence	Study 64 Wave 5 41-panel global coverage expansion cross-panel reunion, cross-site bridges, pedigree merges/rescues, and bleed holds on GRCh37 1240K/2M map
 seima_turbino_kotias_diploid	grch37_1240k_std	seima_turbino_kotias_diploid_evidence	Study 65 Stage-3 diploid GLIMPSE2/ancIBD (>=12 cM) Tatarka-Hill pedigree rescue and Seima-Turbino / Kotias Klde resolution on GRCh37 1240K map
 study66_directed_pedigrees	grch37_1240k_std	study66_directed_pedigrees_evidence	Study 66 Module A1 strict Tier-1 directed parent-child pedigree layer (384 directed arms, 0 coordinate links) on GRCh37
+study66_track_b_evidence	grch37_1240k_std	study66_track_b_evidence	Study 66 Track B 43-panel Stage-2 local-peer rescues, Faroe Islands Sandoy pedigree merge, and Chograyskiy Yamnaya cross-panel bridges on GRCh37 1240K/2M map

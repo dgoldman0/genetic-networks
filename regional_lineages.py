@@ -48,6 +48,11 @@ GLOBAL_EXPANSION_NETWORKS = (
     "siberia_far_east",
     "central_asia_bmac_steppe",
 )
+STUDY66_TRACK_B_NETWORKS = (
+    *GLOBAL_EXPANSION_NETWORKS,
+    "late_medieval_early_modern_europe",
+    "balkans_adriatic_ia",
+)
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -88,6 +93,16 @@ GRETZINGER_ZIP_SHA256 = "15c4fd6f91e4c19a3d10573ea3ab6394a20fee3a083370dc3336ef2
 SKOURTANIOTI_JIA_ZIP_FILE = "2025_SkourtaniotiJia_SCaucasus.zip"
 SKOURTANIOTI_JIA_ZIP_ACCESSION = "Poseidon community-archive 2025_SkourtaniotiJia_SCaucasus v1.0.1 PRJEB89747"
 SKOURTANIOTI_JIA_ZIP_SHA256 = "d650c8ec03b1c21a8f3ad224a21a32ba867c7fd1acc93fdfff2bfa94f14cba2b"
+PRJEB92396_FILE = "ERR15338521.bam"
+PRJEB92396_ACCESSION = "ENA PRJEB92396 ERR15338521 (Bela, Duke of Macso; doi:10.1016/j.fsigen.2025.103381)"
+PRJEB92396_SHA256 = "4a3e4a246ab530da2c1c31999aed609ac78e66dbc95af4d2e46273410590f947"
+PRJEB43107_WIN1_FILE = "ERR5296632.sra"
+PRJEB43107_WIN1_ACCESSION = "ENA PRJEB43107 ERR5296632 SRA Normalized (Bishop Peder Winstrup; doi:10.1016/j.jasrep.2021.102939)"
+PRJEB43107_WIN1_SHA256 = "1267b8787ec58f95eac62fc1875b2c325c5a23c72aaa2b1aff72b42aea157881"
+PRJEB43107_WIN2_FILE = "ERR5296633.sra"
+PRJEB43107_WIN2_ACCESSION = "ENA PRJEB43107 ERR5296633 SRA Normalized (Winstrup maternal grandson; doi:10.1016/j.jasrep.2021.102939)"
+PRJEB43107_WIN2_SHA256 = "52d60f48106af17c4a9ef6e2edf649c2fb6418f7d475e4b759cf2d15d8156d90"
+STUDY66_TRACK_B_SHA256 = "45bf148d0ae3bf819b463c1720b6bbd3153980f288f69974d25841db765358fb"
 GLOBAL_EXPANSION_SHA256 = "5e33518d155cbb77f42e392764200b3ab5ab1fdd5023f7c115734da22c56582e"
 EUROPE_STEPPE_PREHISTORIC_SHA256 = "ffbaf8a544694dc442451d275d624b0285843b6e3479733438af3a609c531465"
 VIKING_SCANDINAVIA_SHA256 = "32c0d667b0d77a10f252770622c629b44ea74254abcebbb42dfeb823ca821726"
@@ -124,12 +139,15 @@ AADR_V66P1_BAM_REFUTED_Y = {
 
 
 def active_networks(container):
+    _tb_names = ("late_medieval_early_modern_europe", "balkans_adriatic_ia")
     _ge_names = (
         "mainland_se_asia", "oceania_australia_ext", "sub_saharan_africa",
         "south_caucasus", "east_asia_tibet_sw", "east_asia_plains_ne_jp_kr",
         "south_asia_himalayas", "siberia_far_east", "central_asia_bmac_steppe",
     )
     if hasattr(container, "__truediv__"):
+        if any((container / f"{n}.jsonl").exists() for n in _tb_names):
+            return STUDY66_TRACK_B_NETWORKS
         if any((container / f"{n}.jsonl").exists() for n in _ge_names):
             return GLOBAL_EXPANSION_NETWORKS
         if any((container / f"{n}.jsonl").exists() for n in ("central_europe_steppe_ba", "central_europe_neolithic_ca", "pontic_volga_steppe_ba")):
@@ -179,6 +197,8 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for n in _tb_names for k in (n, f"{n}.jsonl", f"context/{n}/lineages.jsonl")):
+        return STUDY66_TRACK_B_NETWORKS
     if any(k in container for n in _ge_names for k in (n, f"{n}.jsonl", f"context/{n}/lineages.jsonl")):
         return GLOBAL_EXPANSION_NETWORKS
     if any(k in container for k in (
@@ -495,6 +515,35 @@ SKOURTANIOTI_JIA_SOURCE = ExternalSource(
     female_y_codes=DEFAULT_FEMALE_Y_MISSING,
     missing_codes=DEFAULT_MISSING_LINEAGES | {"can't call", "unable to call"},
 )
+PRJEB92396_SOURCE = ExternalSource(
+    dataset="PRJEB92396",
+    label="Hajdu/Szécsényi-Nagy PRJEB92396",
+    source=PRJEB92396_ACCESSION,
+    source_sha256=PRJEB92396_SHA256,
+    required_inputs=((PRJEB92396_FILE, PRJEB92396_ACCESSION, PRJEB92396_SHA256),),
+    valid_assessments=("Pass",),
+    y_resolution="YFull BAM pileup terminal notation",
+    mt_resolution="HaploGrep 3 PhyloTree 17.2 mtDNA label",
+    tree="YFull",
+    version="12.03",
+    female_y_codes=DEFAULT_FEMALE_Y_MISSING,
+)
+PRJEB43107_SOURCE = ExternalSource(
+    dataset="PRJEB43107",
+    label="Krzewińska PRJEB43107",
+    source="ENA PRJEB43107 (Bishop Peder Winstrup & grandson; doi:10.1016/j.jasrep.2021.102939)",
+    source_sha256=PRJEB43107_WIN1_SHA256,
+    required_inputs=(
+        (PRJEB43107_WIN1_FILE, PRJEB43107_WIN1_ACCESSION, PRJEB43107_WIN1_SHA256),
+        (PRJEB43107_WIN2_FILE, PRJEB43107_WIN2_ACCESSION, PRJEB43107_WIN2_SHA256),
+    ),
+    valid_assessments=("Pass",),
+    y_resolution="YFull BAM pileup terminal notation",
+    mt_resolution="HaploGrep 3 PhyloTree 17.2 mtDNA label",
+    tree="YFull",
+    version="12.03",
+    female_y_codes=DEFAULT_FEMALE_Y_MISSING,
+)
 PANEL_EXTERNAL_SOURCES = {
     "roman_iberia": (CARRION_SOURCE,),
     "oceania_isea": (FELDMAN_SOURCE,),
@@ -503,6 +552,7 @@ PANEL_EXTERNAL_SOURCES = {
     "kazakh_elite_nomads": (GHALICHI_SOURCE,),
     "slavic_period": (GRETZINGER_SOURCE,),
     "south_caucasus": (SKOURTANIOTI_JIA_SOURCE,),
+    "late_medieval_early_modern_europe": (PRJEB92396_SOURCE, PRJEB43107_SOURCE),
 }
 
 
@@ -560,7 +610,9 @@ def build(files, main, rosters, merged, table, tsv, *, standalone=False, extra_h
     """Use reviewed roster identities only. A shared profile gets one regional source."""
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets == GLOBAL_EXPANSION_NETWORKS:
+    if nets == STUDY66_TRACK_B_NETWORKS:
+        pin = STUDY66_TRACK_B_SHA256
+    elif nets == GLOBAL_EXPANSION_NETWORKS:
         pin = GLOBAL_EXPANSION_SHA256
     elif nets == EUROPE_STEPPE_PREHISTORIC_NETWORKS:
         pin = EUROPE_STEPPE_PREHISTORIC_SHA256

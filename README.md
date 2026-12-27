@@ -1,22 +1,23 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The forty-one panels and nine `role: evidence` layers in this collection cover **13,713 historical people**.
-Researchers reported 7,490 chromosome intervals linking 3,806 pairs.
+The forty-three panels and ten `role: evidence` layers in this collection cover **13,955 historical people**.
+Researchers reported 7,591 chromosome intervals linking 3,856 pairs.
 Some people have family or lineage records without a measured segment.
 
-[Browse the forty-one-panel release](releases/d9043693e885b8b5ba7e1e83dd7553fea5aebc01b7968af734913884f55abb09/README.md)
+[Browse the forty-three-panel release](releases/0974284a9c9df601ad31f48300975ce74960f6c7f20a62426494767354c661af/README.md)
 for the individual files, counts, and companion links. The primary
 panels span Mesolithic through Early Modern Europe (including Neolithic/Copper
-Age and Steppe–Bronze Age Central Europe, and Viking-Age Scandinavia and the
-Baltic) and the Mediterranean, medieval Jewish communities (Erfurt, Tàrrega,
+Age and Steppe–Bronze Age Central Europe, Balkans/Adriatic Iron Age, Viking-Age
+Scandinavia and the Baltic, and Late Medieval/Early Modern Northern and Eastern
+Europe with named ENA historical genomes) and the Mediterranean, medieval Jewish communities (Erfurt, Tàrrega,
 and Norwich), the Near East and South Caucasus, Central Asia, Siberia, and the
 Eurasian Steppe (including the Mesolithic through Bronze Age Pontic–Volga Steppe
 and BMAC/Oxus corridor), East, South, and Mainland Southeast Asia, North, East,
 and Sub-Saharan Africa, Oceania, Australia, and Island Southeast Asia, and the
 continental Americas, bridged by same-map `role: evidence` layers
 (`pan_mediterranean`, `steppe_danube`, `viking_seams`,
-`isolated_connected_sweeps`, `network_sweep_32panel`, `ostorf_tangermunde_diploid`, `global_expansion_evidence`, `seima_turbino_kotias_diploid`, and `study66_directed_pedigrees`). The release publishes `pair-support-v1` pair assessments (`context/merged/validation.jsonl`), audited calendar overrides (`context/merged/date_overrides.tsv`), unified historical profiles (`context/merged/historical_profiles.tsv`), standalone alternative
+`isolated_connected_sweeps`, `network_sweep_32panel`, `ostorf_tangermunde_diploid`, `global_expansion_evidence`, `seima_turbino_kotias_diploid`, `study66_directed_pedigrees`, and `study66_track_b_evidence`). The release publishes `pair-support-v1` pair assessments (`context/merged/validation.jsonl`), audited calendar overrides (`context/merged/date_overrides.tsv`), unified historical profiles (`context/merged/historical_profiles.tsv`), standalone alternative
 panels (the `8 cM` Jewish exploratory network and a post-0 CE
 Levant/Arabia/Nubia modern-entry panel), and portable BAM-recovered
 supplemental lineage tables (`context/supplemental/*.tsv`).
@@ -45,7 +46,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/d9043693e885b8b5ba7e1e83dd7553fea5aebc01b7968af734913884f55abb09"
+export COLLECTION="$PWD/releases/0974284a9c9df601ad31f48300975ce74960f6c7f20a62426494767354c661af"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \
