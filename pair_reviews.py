@@ -11,6 +11,8 @@ DIPLOID = "seima_turbino_kotias_diploid"
 STUDY66 = "study66_directed_pedigrees"
 STUDY66_TRACK_B = "study66_track_b_evidence"
 STUDY67 = "study67_unannotated_pedigrees"
+FAMILY = "study66_67_relationships"
+REVIEW = f"context/{FAMILY}/review.tsv"
 
 
 def pair(row):
@@ -733,6 +735,20 @@ def build(panel, pedigrees, files, manifest, table, regions):
         priors.extend(study66(pairs, layer_arms[STUDY66], read))
     if STUDY67 in layers:
         priors.extend(study67(pairs, layer_arms[STUDY67], read))
+    if FAMILY in layers:
+        for d in read(REVIEW):
+            k = pair(d)
+            row = pairs[k]
+            require(row["status"] != "held", f"Family review on identity hold {k}")
+            pending = d["decision"] == "review"
+            if pending:
+                detail = ("Full-sibling call under review. A shared parent conflicts with "
+                          + d["incompatible_parent_child_pairs"])
+            else:
+                detail = f"{d['relationship']} ({d['basis']})"
+            check(row, "family-review", "replay", [REVIEW, encode(k)], detail,
+                  scope="relationship", protocol="study66-67-family-review",
+                  outcome="inconclusive" if pending or d["relationship"] == "unresolved" else "pass")
     header = dict(kind="validation", schema=1, policy=POLICY, release=panel.digest,
                   evidence_sha256=sha256(encode(records).encode()).hexdigest(),
                   state_sha256=None, artifacts=artifacts)

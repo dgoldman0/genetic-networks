@@ -15,6 +15,8 @@ Every release lives in an immutable folder under `releases/<SHA>/`, named by the
 | `archive/<name>.jsonl` | Preserved earlier baselines and replays kept separate from primary panels |
 | `context/<panel>/pedigrees.jsonl` | Digest-bound birth bounds, recorded family arms, screened contacts, and holds for one panel (`context/jewish/exploratory.jsonl` for the exploratory Jewish panel) |
 | `context/merged/pedigrees.jsonl` | Combined family evidence, full `13,955`-person birth ranges, `670` directed parent–child arms, and holds rebound to `merged.jsonl` |
+| `context/merged/relationships.tsv` | All parent–child pairs, reviewed full siblings and five other archive revisions, bound to the panel digest |
+| `context/study66_67_relationships/review.tsv` | Pair decisions with the original classification, marker count and any incompatible parent–child comparisons |
 | `context/merged/validation.jsonl` | Release-bound `pair-support-v1` pair assessments, Study 66 & Study 67 relationship/direction checks, and prior results for Discovery `--validation` |
 | `context/merged/date_overrides.tsv` | Release-bound audited calendar corrections (`15` upstream AADR date typos) formatted for Discovery `--dates` |
 | `context/merged/historical_profiles.tsv` | Unified `13,955`-row historical, cultural, osteological, and site metadata table outside the measured graph |
@@ -106,6 +108,14 @@ calibrated IBD2/LOCO full-sibling pairs, and `5` refuted upstream AADR `1.0d`
 misannotations (recording `scope="relationship"` and `scope="direction"`
 checks plus `67-aadr-audit` `fail` checks without altering `V0`–`V3` pair
 tiers).
+
+### Reviewing family relationships together
+
+When `study66_67_relationships` is present, [family_review.py](family_review.py) checks the hashes of nine archived inputs and reconstructs the decisions from the Study 66 and 67 ledgers. The layer adds no intervals. Only this reviewed layer can replace an equally ranked `recorded` description. The original descriptions and failed checks remain in the source files and validation record. Identity holds, previously identified parents and the direction of every existing parent–child record remain protected.
+
+The [trio check](verify_trio.py) uses the accepted `full_sibling` rows in the release alongside Discovery's parent–child constraints and audited dates. The two observed arms are evaluated separately. A shared sibling never creates another pair. A direct comparison inconsistent with the implied shared parent keeps the sibling classification under review. The review leaves the measured evidence and the pair validation tier intact.
+
+A disagreement between a verified mother and child cannot identify the faulty mitochondrial call. The registry flags each of the two original observations before building regional and combined lineage files and tree projections. It checks the exact archive labels and owning panel and leaves Y observations, independent marker calls and earlier releases unchanged.
 
 ## Lineage gating, supplemental BAM standard, and tree projection
 

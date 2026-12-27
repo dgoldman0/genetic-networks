@@ -606,8 +606,9 @@ def coverage(name, people, calls, holds):
                 missing_calls=len(systems_present - systems_reported), held_pairs=len(holds))
 
 
-def build(files, main, rosters, merged, table, tsv, *, standalone=False, extra_holds=()):
+def build(files, main, rosters, merged, table, tsv, *, standalone=False, extra_holds=(), maternal_flags=None):
     """Use reviewed roster identities only. A shared profile gets one regional source."""
+    pending_mt = dict(maternal_flags or {})
     raw = files[ARCHIVE]
     nets = active_networks(main)
     if nets == STUDY66_TRACK_B_NETWORKS:
@@ -691,6 +692,14 @@ def build(files, main, rosters, merged, table, tsv, *, standalone=False, extra_h
                 else observations(who, archive[who], active_supplemental=active_supp)
             )
         ]
+        # These warnings concern the original mitochondrial labels only.
+        for obs in calls:
+            who = obs["person"]
+            if obs["system"] == "mt" and who in pending_mt:
+                owner, branch, warning = pending_mt.pop(who)
+                require(owner == name and obs["method"] == "archive" and obs["branch"] == branch,
+                        f"Maternal review does not match archive {who}")
+                obs["flags"].append(warning)
         for obs in supp_by_panel.get(name, ()):
             require(obs["system"] != "Y" or births[obs["person"]] != "F",
                     "Supplemental Y call on female profile " + obs["person"])
@@ -704,6 +713,7 @@ def build(files, main, rosters, merged, table, tsv, *, standalone=False, extra_h
         mappings.append(dict(kind="mapping", network=name, source_release=panel.digest,
                              target_release=merged.digest, people={who: who for who in people},
                              source="membership.tsv", source_sha256=membership_hash))
+    require(not pending_mt, "Missing maternal observations for review")
     require(len(rows) == len(archive) and seen_aadr == archive.keys(), "Unexpected regional annotation")
     if standalone:
         seen_holds = {tuple(sorted((h["a"], h["b"]))) for h in all_holds}

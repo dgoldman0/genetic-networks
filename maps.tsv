@@ -53,3 +53,4 @@ seima_turbino_kotias_diploid	grch37_1240k_std	seima_turbino_kotias_diploid_evide
 study66_directed_pedigrees	grch37_1240k_std	study66_directed_pedigrees_evidence	Study 66 Module A1 strict Tier-1 directed parent-child pedigree layer (384 directed arms, 0 coordinate links) on GRCh37
 study66_track_b_evidence	grch37_1240k_std	study66_track_b_evidence	Study 66 Track B 43-panel Stage-2 local-peer rescues, Faroe Islands Sandoy pedigree merge, and Chograyskiy Yamnaya cross-panel bridges on GRCh37 1240K/2M map
 study67_unannotated_pedigrees	grch37_1240k_std	study67_unannotated_pedigrees_evidence	Study 67 atlas-wide unannotated & global directed parent-child pedigree layer (281 strict directed arms, 0 coordinate links) on GRCh37
+study66_67_relationships	grch37_1240k_std	family_review	Studies 66 and 67 reviewed relationships on existing profiles, no coordinate links

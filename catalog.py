@@ -12,6 +12,7 @@ import tempfile
 import uuid
 
 import extensions
+import family_review
 import pair_reviews
 import regional_lineages as lineages
 import combined_lineages as combined
@@ -698,6 +699,9 @@ def release_readme(inventories, paths, files):
         lines.append(f"- **Pedigrees and holds:** [context/merged/pedigrees.jsonl]({MERGED_ROLES})")
     if pair_reviews.OUTPUT in files:
         lines.append(f"- [Pair validation and prior results]({pair_reviews.OUTPUT})")
+    if family_review.RELATIONSHIPS in files:
+        lines.append(f"- [Parent–child pairs, full siblings and revised labels]({family_review.RELATIONSHIPS})"
+                     f" · [Study 66 and 67 decisions, including unresolved comparisons]({pair_reviews.REVIEW})")
     if DATE_OVERRIDES in files:
         lines.append(f"- **Audited calendar overrides (`--dates`):** [context/merged/date_overrides.tsv]({DATE_OVERRIDES})")
     if HISTORICAL_PROFILES in files:
@@ -1025,13 +1029,26 @@ def assemble(files, *, legacy_index=False):
                       "The regional comparison and lower-coverage Hajji Firuz tables give "
                       "study results for review. Neither table adds links to the network.", ""])
     extra_holds = []
+    maternal_flags = {}
+    family_layer = evidence_layers.get(pair_reviews.FAMILY)
+    if family_layer or any(path in files for path in (pair_reviews.REVIEW, family_review.INPUTS)):
+        require(family_layer and policy and MERGED_ROLES in files
+                and {pair_reviews.STUDY66, pair_reviews.STUDY67} <= evidence_layers.keys()
+                and {pair_reviews.REVIEW, family_review.INPUTS, lineages.PACIFIC_INPUTS} <= files.keys(),
+                "Incomplete family review")
     if canonical and MERGED_ROLES in files:
         reconcile = rebind_evidence_layers if policy else _legacy_rebind_evidence_layers
-        files[MERGED_ROLES], extra_holds = reconcile(evidence_layers, panel, files[MERGED_ROLES])
+        layers = {n: v for n, v in evidence_layers.items() if n != pair_reviews.FAMILY}
+        files[MERGED_ROLES], extra_holds = reconcile(layers, panel, files[MERGED_ROLES])
+        if family_layer:
+            files[MERGED_ROLES], maternal_flags = family_review.apply(
+                panel, files[MERGED_ROLES], family_layer[1], files, table, tsv)
         if policy:
             files[pair_reviews.OUTPUT] = pair_reviews.build(
                 panel, files[MERGED_ROLES], files, table(files["manifest.tsv"]), table,
                 regions if expanded else ())
+        if family_layer:
+            family_review.check_inputs(files, table)
         if STUDY66_DATE_OVERRIDES in files:
             ov_rows = table(files[STUDY66_DATE_OVERRIDES])
             seen_ov = set()
@@ -1060,7 +1077,8 @@ def assemble(files, *, legacy_index=False):
     if lineages.PACIFIC_INPUTS in files or lineages.ARCHIVE in files:
         require(expanded and lineages.PACIFIC_INPUTS in files and lineages.ARCHIVE in files,
                 "Incomplete regional lineage inputs")
-        lineages.build(files, main, rosters, panel, table, tsv, standalone=canonical, extra_holds=extra_holds)
+        lineages.build(files, main, rosters, panel, table, tsv, standalone=canonical,
+                       extra_holds=extra_holds, maternal_flags=maternal_flags)
         index.extend(["## Regional Y and mitochondrial searches", "",
                       "[Pacific](context/pacific/lineages.jsonl) · "
                       "[Mediterranean](context/mediterranean/lineages.jsonl) · "

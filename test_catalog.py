@@ -1,6 +1,7 @@
 """Check source isolation, union policy, failure handling and atomic publication."""
 from collections import Counter
 import json
+import family_review
 import pair_reviews
 import catalog
 import os
@@ -18,12 +19,13 @@ from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, LEVANT_MODERN_ROLES,
 
 # Protocol-milestone snapshots verified on every default run:
 # 3-panel legacy (e4fd8a02 in test_pacific_only_release), 5-panel extended fixture (d59993f6),
-# pre-maps.tsv 28-panel legacy (dc80a7b6), and the immediately preceding canonical-registry-v1 release (d161a081).
+# pre-maps.tsv 28-panel legacy (dc80a7b6), and the last release before family reconciliation (fefae2d7).
 CORE_5_PANEL = "d59993f6d77ef741a91fb700c0747d34860d5278f9ede1f77550eba7f4d290c5"
 LEGACY_28_V0 = "dc80a7b6bedb8db195b3ad3a0367a9960c2357a7b09e26de7481b296d172ae5a"
-PREV_CANONICAL = "d161a081d1996c69996ca11a00ab9d09109cf79f7b9546dd69ac3633483f0ad3"
+PREV_CANONICAL = "fefae2d7bd6f2e565c8e517b74bc5ad549d04cba6f22e1f48071a6184967c15d"
 # Full historical archive inventory; opt in with VERIFY_ALL_ARCHIVES=1 when refactoring legacy compatibility.
 ARCHIVED_RELEASES = (
+    "d161a081d1996c69996ca11a00ab9d09109cf79f7b9546dd69ac3633483f0ad3",
     "c78b7e05cd8e84aa61dad7eb6591f0961ae1ea94de771eab0873a9910d9382c1",
     "393ff1c403a9613b0b9c4381fd9216e3447b06d8bf5b285e8a927c086eada34c",
     "d374a4414fffaf5727cf1d20e6e4c4803a7b03154c4d4bbd06e7ce6e61c167a5",
@@ -203,7 +205,7 @@ class Collection(unittest.TestCase):
                           "mainland_se_asia","oceania_australia_ext","sub_saharan_africa","south_caucasus","east_asia_tibet_sw","east_asia_plains_ne_jp_kr","south_asia_himalayas","siberia_far_east","central_asia_bmac_steppe",
                           "late_medieval_early_modern_europe","balkans_adriatic_ia"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="main"})
-        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps", "network_sweep_32panel", "ostorf_tangermunde_diploid", "global_expansion_evidence", "seima_turbino_kotias_diploid", "study66_directed_pedigrees", "study66_track_b_evidence", "study67_unannotated_pedigrees"},
+        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps", "network_sweep_32panel", "ostorf_tangermunde_diploid", "global_expansion_evidence", "seima_turbino_kotias_diploid", "study66_directed_pedigrees", "study66_track_b_evidence", "study67_unannotated_pedigrees", pair_reviews.FAMILY},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="evidence"})
         by_id = {r["id"]:r for r in table(result["membership.tsv"])}
         self.assertEqual(by_id["I21116.AG"], dict(id="I21116.AG", panels="jewish,middle_east",
@@ -229,7 +231,10 @@ class Collection(unittest.TestCase):
                     pk = tuple(sorted((r["a"], r["b"])))
                     cur = merged_arms_by_pair[pk]
                     if cur["source"].split("/", 1)[0] in ev_names:
-                        self.assertIn(cur["evidence"], {"screen_segment", "hold", "parent_child"})
+                        if cur["source"].startswith(pair_reviews.FAMILY + "/"):
+                            self.assertIn(cur["evidence"], {"recorded", "parent_child"})
+                        else:
+                            self.assertIn(cur["evidence"], {"screen_segment", "hold", "parent_child"})
                         continue
                 expected.append(dict(r, release=panel.digest, source=name + "/" + r["source"]))
             self.assertEqual(expected, [r for r in records if r["source"].startswith(name + "/")])
@@ -406,7 +411,7 @@ class Collection(unittest.TestCase):
         totals = [sum(int(r[k]) for r in counts) for k in
                   ("people","any_reported","y_reported","mt_reported","any_unflagged",
                    "y_unflagged","mt_unflagged","missing_calls","held_pairs")]
-        self.assertEqual(totals, [13867,12177,6908,11124,10188,5419,9724,2959,34])
+        self.assertEqual(totals, [13867,12177,6908,11124,10175,5419,9708,2959,34])
         calls = {(r["person"],r["system"]): r for name in lineages.STUDY66_TRACK_B_NETWORKS
                  for r in map(json.loads, result[lineages.path(name)].splitlines())
                  if r["kind"] == "observation" and r["method"] == "archive"}
@@ -499,7 +504,7 @@ class Collection(unittest.TestCase):
         reports = table(result[full.COUNTS])
         self.assertEqual([int(reports[-1][k]) for k in
             ("people","any_reported","any_unflagged","distinct_records","exports","held_pairs")],
-            [13955,12257,10258,21245,21697,39])
+            [13955,12257,10245,21245,21697,39])
 
     def test_jewish_companions(self):
         result = self.base_result
@@ -590,7 +595,7 @@ class Collection(unittest.TestCase):
         self.assertTrue(set(before.links) <= set(merged.links))
         header, *records = map(json.loads, result["context/merged/projection.jsonl"].splitlines())
         self.assertEqual(header["release"], merged.digest)
-        self.assertEqual(sum(len(r.get("observations", {})) + len(r.get("crosswalk", {})) for r in records), 14113)
+        self.assertEqual(sum(len(r.get("observations", {})) + len(r.get("crosswalk", {})) for r in records), 14098)
         # Verify preserved pre-Norwich archives, ROQ12 + ROQ12xROQ2 arm, direct Norwich entries, and Norwich cohort leads
         old_main = parsed(result["archive/jewish-erfurt-tarrega.jsonl"])[1]
         old_exp = parsed(result["archive/jewish-exploratory-erfurt-tarrega.jsonl"])[1]
@@ -729,7 +734,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(len(by_sys["Y"]["observations"]), 5000)
         self.assertEqual(len(by_sys["Y"]["crosswalk"]), 270)
         self.assertEqual(len(by_sys["Y"]["origins"]), 3)
-        self.assertEqual(len(by_sys["mt"]["observations"]), 8843)
+        self.assertEqual(len(by_sys["mt"]["observations"]), 8828)
         self.assertEqual(len(by_sys["mt"]["origins"]), 3)
         # Both Norwich BAM-derived Y calls (SB604.SG J-ZS4306, SB676.SG E-FGC56002) enter Y projection
         self.assertIn("J-ZS4306", by_sys["Y"]["observations"].values())
@@ -887,7 +892,8 @@ class Collection(unittest.TestCase):
         ke_calls = {(r["person"], r["system"]): r for r in ke_rows if r["kind"] == "observation"}
         self.assertIsNone(ke_calls["ESZ009", "mt"]["branch"])
         self.assertEqual(ke_calls["ESZ009", "mt"]["support"], "uncertain")
-        ke_arms = {tuple(sorted((r["a"], r["b"]))): r["evidence"] for r in merged_peds if r["kind"] == "arm" and r["source"].startswith("kazakh_elite_nomads/")}
+        ke_arms = {pair_reviews.pair(r): r["evidence"] for r in map(json.loads,
+                   result["context/kazakh_elite_nomads/pedigrees.jsonl"].splitlines()) if r["kind"] == "arm"}
         self.assertEqual(ke_arms, {
             ("BIR004", "BIR005"): "lead",
             ("BIR004", "BIR006"): "lead",
@@ -895,7 +901,15 @@ class Collection(unittest.TestCase):
             ("BRE016", "BRE027"): "lead",
             ("ESZ011", "ESZ012"): "recorded",
         })
-        self.assertNotIn(("BIR002", "SHI002"), ke_arms)
+        current = {pair_reviews.pair(r): r for r in merged_peds if r["kind"] == "arm"}
+        self.assertNotIn(("BIR002", "SHI002"), current)
+        for k in ke_arms:
+            if k == ("ESZ011", "ESZ012"):
+                self.assertEqual((current[k]["evidence"], current[k]["parent"]), ("parent_child", "unknown"))
+                self.assertTrue(current[k]["source"].startswith(pair_reviews.FAMILY + "/"))
+            else:
+                self.assertEqual(current[k]["evidence"], ke_arms[k])
+                self.assertTrue(current[k]["source"].startswith("kazakh_elite_nomads/"))
 
     def test_study17_swahili_coast_and_study52_levant_modern_safeguards(self):
         result = self.base_result
@@ -945,11 +959,16 @@ class Collection(unittest.TestCase):
         self.assertTrue(any("QUESTIONABLE" in fl for fl in sp_calls["BBC035", "mt"]["flags"]))
         self.assertEqual(sp_calls["NDW157", "mt"]["flags"], ["mt_discordant_across_replicates"])
         self.assertEqual(sp_calls["PC1005", "Y"]["flags"], ["mt_discordant_across_replicates"])
-        # 339 slavic_period pedigree arms in context/slavic_period/pedigrees.jsonl; 67 screen_segment arms upgrade monotonically to Study 67 directed parent_child in merged
-        merged_peds = self.base_merged_peds
-        sp_arms = [r for r in merged_peds if r["kind"] == "arm" and r["source"].startswith("slavic_period/")]
-        self.assertEqual(len(sp_arms), 272)
-        self.assertEqual(sum(r["evidence"] == "screen_segment" for r in sp_arms), 268)
+        # Account for all 339 original pairs, including the two family layers.
+        original = {pair_reviews.pair(r) for r in map(json.loads,
+                    result["context/slavic_period/pedigrees.jsonl"].splitlines()) if r["kind"] == "arm"}
+        self.assertEqual(len(original), 339)
+        sp_arms = [r for r in self.base_merged_peds if r["kind"] == "arm" and pair_reviews.pair(r) in original]
+        self.assertEqual(Counter((r["source"].split("/")[0], r["evidence"]) for r in sp_arms), {
+            ("slavic_period", "screen_segment"): 219, ("slavic_period", "lead"): 4,
+            (pair_reviews.STUDY67, "parent_child"): 67, (pair_reviews.FAMILY, "recorded"): 33,
+            (pair_reviews.FAMILY, "parent_child"): 16,
+        })
         sp_leads = {tuple(sorted((r["a"], r["b"]))) for r in sp_arms if r["evidence"] == "lead"}
         self.assertEqual(sp_leads, {
             ("NDW061", "SDN022"), ("NDW159", "SDN007"),
@@ -1919,8 +1938,8 @@ class Collection(unittest.TestCase):
         self.assertEqual(val_rows[0]["policy"], pair_reviews.POLICY)
         val_pairs = {pair_reviews.pair(r): r for r in val_rows[1:] if r["kind"] == "pair"}
         val_priors = [r for r in val_rows[1:] if r["kind"] == "prior"]
-        self.assertEqual(len(val_pairs), 7450)
-        self.assertEqual(len(val_priors), 240)
+        self.assertEqual(len(val_pairs), 7466)
+        self.assertEqual(len(val_priors), 224)
         self.assertTrue(any(
             (r["a"], r["b"]) == ("KFJ017.AG", "KFJ043.AG") and r["test"] == "study66-module-a1"
             and r["outcome"] == "reject_non_pc_aadr_error" for r in val_priors
@@ -1993,6 +2012,96 @@ class Collection(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Track B screen mismatch"):
             assemble(self.files)
 
+    def test_trio_requires_two_shared_parents(self):
+        from verify_trio import share_both
+        for second in [(), ("X",), ("X","Z"), ("X","A")]:
+            self.assertFalse(share_both({"A": ("X","Y"), "B": second}, "A", "B"))
+        self.assertFalse(share_both({"A": (), "B": ()}, "A", "B"))
+        self.assertTrue(share_both({"A": ("X","Y"), "B": ("Y","X")}, "A", "B"))
+
+    def test_family_reconciliation(self):
+        old = HERE / "releases" / PREV_CANONICAL
+        result = self.base_result
+        self.assertEqual(result["membership.tsv"], (old / "membership.tsv").read_bytes())
+        self.assertEqual(result["merged.jsonl"].splitlines()[1:], (old / "merged.jsonl").read_bytes().splitlines()[1:])
+        previous = {pair_reviews.pair(r): r for r in map(json.loads, (old / MERGED_ROLES).read_bytes().splitlines())
+                    if r["kind"] == "arm"}
+        arms = {pair_reviews.pair(r): r for r in self.base_merged_peds if r["kind"] == "arm"}
+        for k, r in previous.items():
+            if r["evidence"] in {"parent_child", "hold"}:
+                self.assertEqual(arms[k], dict(r, release=self.base_merged.digest))
+        added = arms.keys() - previous.keys()
+        self.assertEqual(len(added), 16)
+        self.assertEqual([k for k in added if arms[k]["evidence"] == "parent_child"],
+                         [("MGS253.AG", "MGS307.AG")])
+        self.assertTrue(all(arms[k]["parent"] == "unknown" for k in added))
+        records = table(result[family_review.RELATIONSHIPS])
+        typed = {pair_reviews.pair(r): r for r in records}
+        self.assertEqual(len(typed), len(records))
+        self.assertEqual(Counter(r["relationship"] for r in records),
+                         dict(parent_child=878, full_sibling=506, second_degree=1, grandparent_grandchild=1,
+                              second_degree_or_more_distant=2, unresolved=1))
+        self.assertEqual(sum(r["relationship"] == "parent_child" and r["parent"] == "unknown"
+                             for r in records), 208)
+        self.assertEqual(typed["I5319.SG", "I5320.AG"]["relationship"], "full_sibling")
+        self.assertEqual(typed["cambridgeshire934.SG", "cambridgeshire952.SG"]["relationship"], "unresolved")
+        for k, r in typed.items():
+            self.assertEqual(r["release"], self.base_merged.digest)
+            self.assertEqual(r["source"], arms[k]["source"])
+            self.assertEqual(r["parent"], arms[k]["parent"])
+        reviewed = {pair_reviews.pair(r) for r in table(result[pair_reviews.REVIEW]) if r["decision"] == "review"}
+        self.assertEqual(reviewed, {("RISE1163.SG", "RISE1168.SG"), ("RISE1168.SG", "RISE1173.SG"),
+                                    ("RISE1169.SG", "RISE1173.SG"), ("RKF064.AG", "RKF136.AG")})
+        self.assertTrue(reviewed.isdisjoint(typed))
+        for k in reviewed:
+            self.assertEqual(arms[k], dict(previous[k], release=self.base_merged.digest))
+        self.assertEqual(arms["CGG_2_021738.SG", "I17143.AG"]["evidence"], "hold")
+        val = {pair_reviews.pair(r): r for r in map(json.loads, result[pair_reviews.OUTPUT].splitlines())
+               if r["kind"] == "pair"}
+        for k in reviewed:
+            self.assertIn(("family-review", "inconclusive"), {(c["id"], c["outcome"]) for c in val[k]["checks"]})
+        self.assertTrue(all(not val[k]["links"] and val[k]["status"] == "unassessed" for k in added))
+        for r in map(json.loads, (old / pair_reviews.OUTPUT).read_bytes().splitlines()):
+            if r["kind"] == "pair":
+                cur = val[pair_reviews.pair(r)]
+                for field in ("status", "review", "links"):
+                    self.assertEqual(r[field], cur[field])
+                self.assertEqual(r["checks"], [c for c in cur["checks"] if c["id"] != "family-review"])
+
+    def test_maternal_conflict_flags(self):
+        old = HERE / "releases" / PREV_CANONICAL
+        previous = {r["id"]: r for r in map(json.loads, (old / full.MAPPING).read_bytes().splitlines())
+                    if r["kind"] == "observation"}
+        changed = set()
+        for r in map(json.loads, self.base_result[full.MAPPING].splitlines()):
+            if r["kind"] != "observation":
+                continue
+            before = previous.pop(r["id"])
+            if r != before:
+                self.assertEqual(r, dict(before, flags=r["flags"]))
+                self.assertEqual((r["method"], r["system"]), ("archive", "mt"))
+                self.assertTrue(r["flags"][-1].startswith("Study 67 maternal mtDNA conflict"))
+                changed.add(r["person"])
+        self.assertFalse(previous)
+        self.assertEqual(len(changed), 16)
+        self.assertEqual(changed, {r[f] for r in table(self.base_result[family_review.LATER +
+                                  "study67_forensic_anomalies.tsv"]) if r["anomaly_class"] == family_review.MATERNAL
+                                  for f in ("pair_a", "pair_b")})
+
+    def test_reject_unreviewed_direction(self):
+        def orient(rows):
+            arm = next(r for r in rows if r.get("evidence") == "parent_child")
+            arm["parent"] = arm["a"]
+        change(self.files, f"evidence/{pair_reviews.FAMILY}.jsonl", orient)
+        with self.assertRaisesRegex(ValueError, "Unverified family arm"):
+            assemble(self.files)
+
+    def test_reject_sibling_conflict_override(self):
+        self.change_table(pair_reviews.REVIEW,
+                          lambda rows: next(r for r in rows if r["decision"] == "review").update(decision="accept"))
+        with self.assertRaisesRegex(ValueError, "Family review decisions disagree"):
+            assemble(self.files)
+
     def test_study67_unannotated_pedigrees(self):
         result = self.base_result
         counts = {r["name"]: r for r in table(result["counts.tsv"])}
@@ -2002,7 +2111,7 @@ class Collection(unittest.TestCase):
         ped_rows = [json.loads(l) for l in result["context/merged/pedigrees.jsonl"].splitlines()[1:]]
         pc_arms = [r for r in ped_rows if r["kind"] == "arm" and r["evidence"] == "parent_child"]
         directed_pc = [r for r in pc_arms if r["parent"] != "unknown"]
-        self.assertEqual(len(pc_arms), 671)
+        self.assertEqual(len(pc_arms), 878)
         self.assertEqual(len(directed_pc), 670)
         pc_by_pair = {tuple(sorted((r["a"], r["b"]))): r["parent"] for r in directed_pc}
         for pair, expected_parent in (

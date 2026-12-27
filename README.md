@@ -1,11 +1,13 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The forty-three panels and eleven `role: evidence` layers in this collection cover **13,955 historical people**.
+The forty-three panels and twelve `role: evidence` layers in this collection cover **13,955 historical people**.
 Researchers reported 7,591 chromosome intervals linking 3,856 pairs.
-Some people have family or lineage records without a measured segment.
+The family records identify 878 parent–child pairs, including 208 with
+unknown direction. A review of first-degree relationships also identified
+506 full-sibling pairs. Some relatives have no measured segment in the collection.
 
-[Browse the forty-three-panel release](releases/fefae2d7bd6f2e565c8e517b74bc5ad549d04cba6f22e1f48071a6184967c15d/README.md)
+[Browse the forty-three-panel release](releases/a3e4119d8f9a3b45fa038078666fffda24a2fa8be057bdf8be8577c805382657/README.md)
 for the individual files, counts, and companion links. The primary
 panels span Mesolithic through Early Modern Europe (including Neolithic/Copper
 Age and Steppe–Bronze Age Central Europe, Balkans/Adriatic Iron Age, Viking-Age
@@ -17,7 +19,7 @@ and BMAC/Oxus corridor), East, South, and Mainland Southeast Asia, North, East,
 and Sub-Saharan Africa, Oceania, Australia, and Island Southeast Asia, and the
 continental Americas, bridged by same-map `role: evidence` layers
 (`pan_mediterranean`, `steppe_danube`, `viking_seams`,
-`isolated_connected_sweeps`, `network_sweep_32panel`, `ostorf_tangermunde_diploid`, `global_expansion_evidence`, `seima_turbino_kotias_diploid`, `study66_directed_pedigrees`, `study66_track_b_evidence`, and `study67_unannotated_pedigrees`). The release publishes `pair-support-v1` pair assessments (`context/merged/validation.jsonl`), audited calendar overrides (`context/merged/date_overrides.tsv`), unified historical profiles (`context/merged/historical_profiles.tsv`), standalone alternative
+`isolated_connected_sweeps`, `network_sweep_32panel`, `ostorf_tangermunde_diploid`, `global_expansion_evidence`, `seima_turbino_kotias_diploid`, `study66_directed_pedigrees`, `study66_track_b_evidence`, `study67_unannotated_pedigrees`, and `study66_67_relationships`). The release publishes `pair-support-v1` pair assessments (`context/merged/validation.jsonl`), audited calendar overrides (`context/merged/date_overrides.tsv`), unified historical profiles (`context/merged/historical_profiles.tsv`), standalone alternative
 panels (the `8 cM` Jewish exploratory network and a post-0 CE
 Levant/Arabia/Nubia modern-entry panel), and portable BAM-recovered
 supplemental lineage tables (`context/supplemental/*.tsv`).
@@ -27,6 +29,7 @@ supplemental lineage tables (`context/supplemental/*.tsv`).
 | Question | File in the release |
 |---|---|
 | Who shares a measured chromosome segment? | `merged.jsonl` |
+| Which parent–child and reviewed sibling relationships can I look up? | [Relationship table](releases/a3e4119d8f9a3b45fa038078666fffda24a2fa8be057bdf8be8577c805382657/context/merged/relationships.tsv) |
 | What family relationships or unresolved leads were recorded? | `context/merged/pedigrees.jsonl`, `context/merged/validation.jsonl`, and `context/merged/date_overrides.tsv` |
 | Which Y or mitochondrial branches were reported or recovered? | `context/merged/lineages.jsonl`, `context/supplemental/*.tsv` and the source files they identify |
 | Which studies included a person, and where did the evidence come from? | `membership.tsv` and `manifest.tsv` |
@@ -46,7 +49,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/fefae2d7bd6f2e565c8e517b74bc5ad549d04cba6f22e1f48071a6184967c15d"
+export COLLECTION="$PWD/releases/a3e4119d8f9a3b45fa038078666fffda24a2fa8be057bdf8be8577c805382657"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

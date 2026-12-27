@@ -8,6 +8,7 @@ import sys
 
 import combined_lineages as full
 import regional_lineages as lineages
+from pair_reviews import FAMILY
 from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, LEVANT_MODERN_ROLES, MERGED_ROLES, PACIFIC_ROLES,
                      person_networks, table, tsv, verify)
 from schema_v1 import require
@@ -313,6 +314,10 @@ def permitted_change(record, current, reviewed):
     old, new = record["evidence"], current["evidence"]
     if not reviewed:
         return (old in {"lead", "recorded"} and new in {"screen_segment", "hold"}
+                and record["parent"] == current["parent"] == "unknown")
+    if old == new == "recorded":
+        # verify() already compared every replacement with its archived decision.
+        return (current["source"].startswith(FAMILY + "/")
                 and record["parent"] == current["parent"] == "unknown")
     if old == "parent_child" and new == old:
         return record["parent"] == "unknown" and current["parent"] != "unknown"

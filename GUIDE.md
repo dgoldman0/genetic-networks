@@ -21,7 +21,7 @@ Keep three interpretive rules in mind before running any search:
 Every release sits in an immutable directory under `releases/<SHA>/`. Set `COLLECTION` once per analysis and verify the snapshot offline before querying it:
 
 ```sh
-export COLLECTION="$PWD/releases/fefae2d7bd6f2e565c8e517b74bc5ad549d04cba6f22e1f48071a6184967c15d"
+export COLLECTION="$PWD/releases/a3e4119d8f9a3b45fa038078666fffda24a2fa8be057bdf8be8577c805382657"
 python3 -B catalog.py --verify "$COLLECTION"
 ```
 
@@ -33,7 +33,7 @@ In a locally refreshed checkout, `COLLECTION="$(readlink -f current)"` resolves 
 - **Use a single `<panel>.jsonl`** when working inside one study's original register or inspecting pending measurement proposals.
 - **Use `alternatives/`** for sensitivity or specialized panels outside the union (the `8 cM` Jewish exploratory panel and the post-0 CE Levant/Arabia/Nubia modern-entry panel). Keep `archive/` baselines separate to avoid duplicating profiles.
 
-Browse [PANELS.md](PANELS.md) or the [release index](releases/fefae2d7bd6f2e565c8e517b74bc5ad549d04cba6f22e1f48071a6184967c15d/README.md) to pick a specific panel.
+Browse [PANELS.md](PANELS.md) or the [release index](releases/a3e4119d8f9a3b45fa038078666fffda24a2fa8be057bdf8be8577c805382657/README.md) to pick a specific panel.
 
 ## 3. Find a family intermediary
 
@@ -52,6 +52,18 @@ python3 -B -m genetic_network.pedigrees "$COLLECTION/merged.jsonl" \
 ```
 
 Open `candidates.tsv` in each output folder. In the Erfurt run, `I14850.AG` ranks first through one measured segment and one recorded parent–child arm. In the Pacific run, `I24517.AG` ranks first through measured segments connecting to both endpoints on chromosome 3. Check whether a top candidate rests on measured overlap or only a recorded/screened arm before treating it as placement support.
+
+### Check the relationship between two people
+
+Find either ID in [relationships.tsv](releases/a3e4119d8f9a3b45fa038078666fffda24a2fa8be057bdf8be8577c805382657/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved. Each `full_sibling` row names a pair that passed family review. The table also includes five revised archive descriptions. Other relationships and holds remain in `pedigrees.jsonl`.
+
+Discovery 0.8.3 follows full-sibling pairs as `recorded` contacts. Its trio search displays the source label but applies only the parent–child constraints. To test which of its dated models also give each verified sibling pair two shared parents, run the read-only [trio check](verify_trio.py) from the registry checkout with Discovery installed or in the neighboring checkout.
+
+```sh
+python3 -B verify_trio.py --folder "$COLLECTION" I5319.SG I5320.AG I5321.AG
+```
+
+For these three burials in Alaska, only the model with three full siblings survives. The check uses the first and second pairs in order (A–B and B–C). It leaves A–C out of the relationship constraints and respects identity holds on all three pairs. An empty result can reflect the limited set of 70 templates.
 
 ## 4. Search Y and mitochondrial lineages
 
@@ -90,6 +102,6 @@ Two built-in safeguards apply automatically. First, Discovery excludes flagged, 
 
 ## Where to go next
 
-- **[PANELS.md](PANELS.md)** — browse the 43 primary panels, 11 evidence layers, cross-panel overlaps, regional coordinate conventions, upstream lineage archives, and sample-level exclusions.
+- **[PANELS.md](PANELS.md)** — browse the 43 primary panels, 12 evidence layers, cross-panel overlaps, regional coordinate conventions, upstream lineage archives, and sample-level exclusions.
 - **[OPERATIONS.md](OPERATIONS.md)** — full release directory layout, 21-column supplemental BAM lineage schema, exact archive-flagging rules, and how to refresh, verify, or replay a collection.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — public-data policy, merge invariants, and PR checks for adding or updating panels.
