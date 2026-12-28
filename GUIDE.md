@@ -22,7 +22,7 @@ Keep three interpretive rules in mind before running any search:
 Every release sits in an immutable directory under `releases/<SHA>/`. Set `COLLECTION` once per analysis and verify the snapshot offline before querying it:
 
 ```sh
-export COLLECTION="$PWD/releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4"
+export COLLECTION="$PWD/releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c"
 python3 -B catalog.py --verify "$COLLECTION"
 ```
 
@@ -30,11 +30,11 @@ In a locally refreshed checkout, `COLLECTION="$(readlink -f current)"` resolves 
 
 ## 2. Choose a panel
 
-- **Use `merged.jsonl`** for cross-study exploration, intermediary searches, and whole-collection lineage lookups (`13,955` historical people across `43` primary panels and `12` same-map `role: evidence` layers). Pending proposals are stripped so the union stays read-only.
+- **Use `merged.jsonl`** for cross-study exploration, intermediary searches, and whole-collection lineage lookups (`14,475` historical people across `45` primary panels and `13` same-map `role: evidence` layers). Pending proposals are stripped so the union stays read-only.
 - **Use a single `<panel>.jsonl`** when working inside one study's original register or inspecting pending measurement proposals.
 - **Use `alternatives/`** for sensitivity or specialized panels outside the union (the `8 cM` Jewish exploratory panel and the post-0 CE Levant/Arabia/Nubia modern-entry panel). Keep `archive/` baselines separate to avoid duplicating profiles.
 
-Browse [PANELS.md](PANELS.md) or the [release index](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/README.md) to pick a specific panel.
+Browse [PANELS.md](PANELS.md) or the [release index](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/README.md) to pick a specific panel.
 
 ### Search regional candidate intervals
 
@@ -82,7 +82,7 @@ Open `candidates.tsv` in each output folder. In the Erfurt run, `I14850.AG` rank
 
 ### Check the relationship between two people
 
-Find either ID in [relationships.tsv](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved. Each `full_sibling` row names a pair that passed family review. The table also includes five revised archive descriptions. Other relationships and holds remain in `pedigrees.jsonl`.
+Find either ID in [relationships.tsv](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved. Each `full_sibling` row names a pair that passed family review. The table also includes five revised archive descriptions. Other relationships and holds remain in `pedigrees.jsonl`.
 
 Discovery 0.8.3 follows full-sibling pairs as `recorded` contacts. Its trio search displays the source label but applies only the parent–child constraints. To test which of its dated models also give each verified sibling pair two shared parents, run the read-only [trio check](verify_trio.py) from the registry checkout with Discovery installed or in the neighboring checkout.
 
@@ -152,6 +152,6 @@ Two built-in safeguards apply automatically. First, Discovery excludes flagged, 
 
 ## Where to go next
 
-- **[PANELS.md](PANELS.md)** — browse the 43 primary panels, 12 evidence layers, cross-panel overlaps, regional coordinate conventions, upstream lineage archives, and sample-level exclusions.
+- **[PANELS.md](PANELS.md)** — browse the 45 primary panels, 13 evidence layers, cross-panel overlaps, regional coordinate conventions, upstream lineage archives, and sample-level exclusions.
 - **[OPERATIONS.md](OPERATIONS.md)** — full release directory layout, 21-column supplemental BAM lineage schema, exact archive-flagging rules, and how to refresh, verify, or replay a collection.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — public-data policy, merge invariants, and PR checks for adding or updating panels.

@@ -21,7 +21,7 @@ import combined_lineages as combined
 import supplemental_lineages as supplemental
 from schema_v1 import Panel, Span, decode, encode, label, number, require
 from regional_sources import (AEGEAN_BA, ALL_REGIONS, ALL_REGIONAL_ROLES, AMERICAS, ANATOLIA, BALKANS, CARPATHIAN, EUROPE_STEPPE_PREHISTORIC, GLOBAL_EXPANSION, IBERIA, IRON_AGE_NW, ITALY, KAZAKH_ELITE_NOMADS, MAGHREB_CANARIES, MEDIEVAL_MED, MEDIEVAL_NW, NUBIA_KULUBNARTI, OCEANIA_ISEA, PUNIC_GREEK, REGIONS, REGIONAL_ROLES, SARMATIAN_WIELBARK, SILK_ROAD, SLAVIC_PERIOD,
-                              STEPPE, STEPPE_ALTAI, STUDY66_TRACK_B, SWAHILI_COAST, VIKING_SCANDINAVIA, active_regions, regional_rosters, check_family, check_intervals)
+                              STEPPE, STEPPE_ALTAI, STUDY66_TRACK_B, STUDY71_WEST_EURASIAN_ROOTS, SWAHILI_COAST, VIKING_SCANDINAVIA, active_regions, regional_rosters, check_family, check_intervals)
 
 HERE = Path(__file__).resolve().parent
 SCHEMA_DIGEST = "7e65fb357155cbf81542014e707918566a1d093a482b2cab79a3f7395f0a9c4b"
@@ -571,7 +571,7 @@ def merge(panels, approved, evidence, rosters=None, *, maps=None, evidence_layer
                           root=bool(roots), root_in=roots)
         if rosters is not None:
             person["master_id"] = rosters[next(iter(group))][who]["master_id"]
-            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai", "oceania_isea", "americas", "sarmatian_wielbark", "kazakh_elite_nomads", "swahili_coast", "slavic_period", "viking_scandinavia", "central_europe_steppe_ba", "central_europe_neolithic_ca", "pontic_volga_steppe_ba", *GLOBAL_EXPANSION, *STUDY66_TRACK_B):
+            for rname in ("middle_east", "iron_age_kazakhstan", "roman_iberia", "roman_italy", "roman_balkans", "roman_anatolia", "punic_greek_med", "carpathian_migration", "aegean_anatolia_ba", "iron_age_nw_europe", "medieval_mediterranean", "medieval_nw_europe", "maghreb_canaries", "nubia_kulubnarti", "steppe_altai", "oceania_isea", "americas", "sarmatian_wielbark", "kazakh_elite_nomads", "swahili_coast", "slavic_period", "viking_scandinavia", "central_europe_steppe_ba", "central_europe_neolithic_ca", "pontic_volga_steppe_ba", *GLOBAL_EXPANSION, *STUDY66_TRACK_B, *STUDY71_WEST_EURASIAN_ROOTS):
                 if rname in group:
                     person["archive_assessment"] = group[rname]["archive_assessment"]
         elif len(group) > 1:
@@ -912,6 +912,10 @@ def assemble(files, *, legacy_index=False):
     if study66_track_b:
         require(set(STUDY66_TRACK_B) <= main.keys() and global_expansion,
                 "Incomplete Study 66 Track B panel set")
+    study71_roots = bool(set(STUDY71_WEST_EURASIAN_ROOTS) & main.keys())
+    if study71_roots:
+        require(set(STUDY71_WEST_EURASIAN_ROOTS) <= main.keys() and study66_track_b,
+                "Incomplete Study 71 West Eurasian ancient roots panel set")
     regions = active_regions(main)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files

@@ -42,6 +42,10 @@ STUDY66_TRACK_B = (
     "late_medieval_early_modern_europe",
     "balkans_adriatic_ia",
 )
+STUDY71_WEST_EURASIAN_ROOTS = (
+    "anatolia_levant_early_neolithic",
+    "europe_paleo_meso",
+)
 SILK_ROAD_REGIONS = (*REGIONS, *SILK_ROAD)
 STEPPE_REGIONS = (*SILK_ROAD_REGIONS, *STEPPE)
 IBERIA_REGIONS = (*STEPPE_REGIONS, *IBERIA)
@@ -66,7 +70,8 @@ SLAVIC_PERIOD_REGIONS = (*SWAHILI_COAST_REGIONS, *SLAVIC_PERIOD)
 VIKING_SCANDINAVIA_REGIONS = (*SLAVIC_PERIOD_REGIONS, *VIKING_SCANDINAVIA)
 EUROPE_STEPPE_PREHISTORIC_REGIONS = (*VIKING_SCANDINAVIA_REGIONS, *EUROPE_STEPPE_PREHISTORIC)
 GLOBAL_EXPANSION_REGIONS = (*EUROPE_STEPPE_PREHISTORIC_REGIONS, *GLOBAL_EXPANSION)
-ALL_REGIONS = (*GLOBAL_EXPANSION_REGIONS, *STUDY66_TRACK_B)
+STUDY66_TRACK_B_REGIONS = (*GLOBAL_EXPANSION_REGIONS, *STUDY66_TRACK_B)
+ALL_REGIONS = (*STUDY66_TRACK_B_REGIONS, *STUDY71_WEST_EURASIAN_ROOTS)
 REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in REGIONS}
 ALL_REGIONAL_ROLES = {name: f"context/{name}/pedigrees.jsonl" for name in ALL_REGIONS}
 SEVAN_ROOTS = {"I15731", "I18166", "I18276", "I18483", "I19326"}
@@ -319,11 +324,18 @@ GLOBAL_EXPANSION_SHARED_LOTS = frozenset({
     ("tsaishi (tsatskhvi, zugdidi municipality, samegrelo)", "mmvas11;pit grave no2"),
     ("wadian (henan, yuzhou)", "2021wd6t0824m21"),
 })
+# Audited Çatalhöyük excavation unit 11739 shared by opposite-sex non-duplicate burials in anatolia_levant_early_neolithic:
+# cch477.SG (M, Y=J-PF5119, YüncüSomelScience2025) vs. cth739.SG (F, mt=K1b1, YakaSomelCurrBiol2021).
+STUDY71_SHARED_LOTS = frozenset({
+    ("çatalhöyük (konya, çumra)", "11739"),
+})
 
 
 def active_regions(mapping):
-    if any(n in mapping for n in STUDY66_TRACK_B) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in STUDY66_TRACK_B):
+    if any(n in mapping for n in STUDY71_WEST_EURASIAN_ROOTS) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in STUDY71_WEST_EURASIAN_ROOTS):
         return ALL_REGIONS
+    if any(n in mapping for n in STUDY66_TRACK_B) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in STUDY66_TRACK_B):
+        return STUDY66_TRACK_B_REGIONS
     if any(n in mapping for n in GLOBAL_EXPANSION) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in GLOBAL_EXPANSION):
         return GLOBAL_EXPANSION_REGIONS
     if any(n in mapping for n in EUROPE_STEPPE_PREHISTORIC) or any(f"context/{n}/pedigrees.jsonl" in mapping for n in EUROPE_STEPPE_PREHISTORIC):
@@ -382,7 +394,7 @@ def primary(name, r):
         return r["group"] in ("sevan", "outside")
     if name in CARPATHIAN:
         return r["group"] in ("focal", "steppe_bridge") and r["genetic_id"] not in CARPATHIAN_JEWISH_ARMS
-    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA or name in IRON_AGE_NW or name in MEDIEVAL_MED or name in MEDIEVAL_NW or name in MAGHREB_CANARIES or name in NUBIA_KULUBNARTI or name in STEPPE_ALTAI or name in OCEANIA_ISEA or name in AMERICAS or name in SARMATIAN_WIELBARK or name in KAZAKH_ELITE_NOMADS or name in SWAHILI_COAST or name in SLAVIC_PERIOD or name in VIKING_SCANDINAVIA or name in EUROPE_STEPPE_PREHISTORIC or name in GLOBAL_EXPANSION or name in STUDY66_TRACK_B:
+    if name == "dulan" or name in STEPPE or name in IBERIA or name in ITALY or name in BALKANS or name in ANATOLIA or name in PUNIC_GREEK or name in AEGEAN_BA or name in IRON_AGE_NW or name in MEDIEVAL_MED or name in MEDIEVAL_NW or name in MAGHREB_CANARIES or name in NUBIA_KULUBNARTI or name in STEPPE_ALTAI or name in OCEANIA_ISEA or name in AMERICAS or name in SARMATIAN_WIELBARK or name in KAZAKH_ELITE_NOMADS or name in SWAHILI_COAST or name in SLAVIC_PERIOD or name in VIKING_SCANDINAVIA or name in EUROPE_STEPPE_PREHISTORIC or name in GLOBAL_EXPANSION or name in STUDY66_TRACK_B or name in STUDY71_WEST_EURASIAN_ROOTS:
         return r["group"] == "focal"
     if name == "xinjiang":
         return True
@@ -624,8 +636,25 @@ def global_expansion_flags(r):
     return ", ".join(items) or "none"
 
 
-def _global_expansion_links(name, files, roster, table):
-    """Reconstruct strict within-site Study 64 surface links (Tier 1 main + Tier 2 tv_only rescue)."""
+def _is_damage_restricted(gid):
+    return "_d." in gid or gid.endswith("_d") or "_d_" in gid
+
+
+def study71_flags(r):
+    items = [] if r["assessment"] == "Pass" else [r["assessment"]]
+    if _is_damage_restricted(r["genetic_id"]):
+        items.append("damage-restricted fallback (tv-gated)")
+    if r["warnings"] not in ("", "..", "n/a"):
+        items.append("archive warning")
+    if r["dup_cluster"]:
+        items.append(f"collapsed within-cohort duplicate cluster {r['dup_cluster']}")
+    if "mt_discordant" in r["qc_flags"]:
+        items.append("mt-discordant duplicate cluster")
+    return ", ".join(items) or "none"
+
+
+def _global_expansion_links(name, files, roster, table, *, study71=False):
+    """Reconstruct strict within-site Study 64 / 66B / 71 surface links (Tier 1 main + Tier 2 tv_only rescue)."""
     base = f"context/{name}/"
     focal_ids = set(roster)
     ml = {tuple(sorted((r["a"], r["b"]))): r for r in table(files[base + "main_leads.tsv"])
@@ -662,6 +691,9 @@ def _global_expansion_links(name, files, roster, table):
 
     cs_trig = {u for pk, r in ml.items() if r["geo"] == "cross_site" and r["trigger"] == "1" for u in pk}
 
+    def is_deep_paleo(pk):
+        return int(roster[pk[0]]["mean_ce"]) < -10050 or int(roster[pk[1]]["mean_ce"]) < -10050
+
     def pocket_trips(pk, rv, rtv):
         pa, pb = roster[pk[0]], roster[pk[1]]
         if not (int(pa["mean_ce"]) < -6000 or int(pb["mean_ce"]) < -6000 or pk[0] in cs_trig or pk[1] in cs_trig):
@@ -681,6 +713,10 @@ def _global_expansion_links(name, files, roster, table):
         both_near = (sk in comp_main and sk in comp_tv
                      and (float(r["ratio"]) > med_main.get(sk, 1.0) - 0.05
                           or float(r["ratio_tv"]) > med_tv.get(sk, 1.0) - 0.05))
+        if study71 and is_deep_paleo(pk):
+            continue
+        if study71 and (_is_damage_restricted(pk[0]) or _is_damage_restricted(pk[1])) and not tv_ok_12cm(pk):
+            continue
         if pocket_trips(pk, float(r["ratio"]), float(r["ratio_tv"])) or both_near:
             continue
         if sk in comp_main and not tv_ok_12cm(pk):
@@ -702,6 +738,8 @@ def _global_expansion_links(name, files, roster, table):
                 and int(rt["date_gap_yr"]) <= 100 and sk not in comp_tv
                 and wt["both_alleles_excess"] == "1"
                 and Decimal(wt["tv_observed"]) < Decimal(wt["tv_expected"])):
+            continue
+        if study71 and is_deep_paleo(pk):
             continue
         if pocket_trips(pk, float(rt["ratio"]), float(rt["ratio_tv"])):
             continue
@@ -746,7 +784,8 @@ def regional_rosters(files, main, approved, table):
                         or (name in MEDIEVAL_NW and specimen in MEDIEVAL_NW_SHARED_LOTS)
                         or (name in SARMATIAN_WIELBARK and specimen in SARMATIAN_WIELBARK_SHARED_LOTS)
                         or (name in VIKING_SCANDINAVIA and specimen in VIKING_SCANDINAVIA_SHARED_LOTS)
-                        or (name in GLOBAL_EXPANSION and specimen in GLOBAL_EXPANSION_SHARED_LOTS)):
+                        or (name in GLOBAL_EXPANSION and specimen in GLOBAL_EXPANSION_SHARED_LOTS)
+                        or (name in STUDY71_WEST_EURASIAN_ROOTS and specimen in STUDY71_SHARED_LOTS)):
                     require(specimens.setdefault(specimen, who) == who, "Repeated specimen " + who)
             shared[who][name] = r
             if name not in regions:
@@ -945,6 +984,10 @@ def regional_rosters(files, main, approved, table):
                 root = True
             elif name in GLOBAL_EXPANSION or name in STUDY66_TRACK_B:
                 require(p["archive_assessment"]==r["assessment"] and p["review"]==global_expansion_flags(r),
+                        f"{name} review {who}")
+                root = True
+            elif name in STUDY71_WEST_EURASIAN_ROOTS:
+                require(p["archive_assessment"]==r["assessment"] and p["review"]==study71_flags(r),
                         f"{name} review {who}")
                 root = True
             elif name == "lake_sevan":
@@ -1209,11 +1252,13 @@ def check_family(name, files, bound, roster, table):
                 expected[mkey] = "unknown"
             elif sr["verdict"] in ("validated_within_site_lead_arm", "validated_cross_site_lead_arm"):
                 expected[mkey] = "lead"
-    elif name in GLOBAL_EXPANSION or name in STUDY66_TRACK_B:
+    elif name in GLOBAL_EXPANSION or name in STUDY66_TRACK_B or name in STUDY71_WEST_EURASIAN_ROOTS:
         gid_to_mid = {who: rr["master_id"] for who, rr in roster.items()}
         focal_ids = set(gid_to_mid)
         rep_map = {r["genetic_id"]: r["primary_rep"] for r in table(files[f"context/{name}/people.tsv"])}
-        _, linked_g, ml, tl = _global_expansion_links(name, files, roster, table)
+        _, linked_g, ml, tl = _global_expansion_links(
+            name, files, roster, table, study71=(name in STUDY71_WEST_EURASIAN_ROOTS)
+        )
         expected = {
             tuple(sorted((gid_to_mid[gkey[0]], gid_to_mid[gkey[1]]))): "screen_segment"
             for gkey in linked_g
@@ -1536,8 +1581,10 @@ def check_intervals(files, main, rosters, table):
                 expect[f"stage2_tracts.tsv/{key[0]}/{key[1]}/{pool}/chr{tr['chrom']}"] = (
                     key[0], key[1], [int(tr["chrom"]), int(tr["start_bp"]), int(tr["end_bp"]), tr["start_cm"], tr["end_cm"]]
                 )
-        elif name in GLOBAL_EXPANSION or name in STUDY66_TRACK_B:
-            expect, _, _, _ = _global_expansion_links(name, files, rosters[name], table)
+        elif name in GLOBAL_EXPANSION or name in STUDY66_TRACK_B or name in STUDY71_WEST_EURASIAN_ROOTS:
+            expect, _, _, _ = _global_expansion_links(
+                name, files, rosters[name], table, study71=(name in STUDY71_WEST_EURASIAN_ROOTS)
+            )
         elif name=="lake_sevan":
             shifts = {int(r["chrom"]):Decimal(r["offset_cm"]) for r in rows("map")}
             require(set(shifts)==set(range(1,23)), "Missing map shift")

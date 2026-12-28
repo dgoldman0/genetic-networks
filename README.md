@@ -1,27 +1,27 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The forty-three panels and twelve `role: evidence` layers in this collection cover **13,955 historical people**.
-Researchers reported 7,591 chromosome intervals linking 3,856 pairs.
-For 3,369 of those pairs, you can also [search 41,101 candidate intervals](GUIDE.md#search-regional-candidate-intervals)
+The forty-five panels and thirteen `role: evidence` layers in this collection cover **14,475 historical people**.
+Researchers reported 7,706 chromosome intervals linking 3,885 pairs.
+For 3,385 of those pairs, you can also [search 41,309 candidate intervals](GUIDE.md#search-regional-candidate-intervals)
 from the screens that selected the reported windows. These candidates stay outside the graph.
 The family records identify 878 parent–child pairs, including 208 with
 unknown direction. A review of first-degree relationships also identified
 506 full-sibling pairs. Some relatives have no measured segment in the collection.
 
-[Browse the forty-three-panel release](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/README.md)
+[Browse the forty-five-panel release](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/README.md)
 for the individual files, counts, and companion links. The primary
-panels span Mesolithic through Early Modern Europe (including Neolithic/Copper
+panels span Upper Paleolithic and Mesolithic through Early Modern Europe (including Initial/Upper Paleolithic, Late Glacial, and Mesolithic Europe, Neolithic/Copper
 Age and Steppe–Bronze Age Central Europe, Balkans/Adriatic Iron Age, Viking-Age
 Scandinavia and the Baltic, and Late Medieval/Early Modern Northern and Eastern
 Europe with named ENA historical genomes) and the Mediterranean, medieval Jewish communities (Erfurt, Tàrrega,
-and Norwich), the Near East and South Caucasus, Central Asia, Siberia, and the
+and Norwich), Epipaleolithic/Early Neolithic Anatolia and the Levant, the Near East and South Caucasus, Central Asia, Siberia, and the
 Eurasian Steppe (including the Mesolithic through Bronze Age Pontic–Volga Steppe
 and BMAC/Oxus corridor), East, South, and Mainland Southeast Asia, North, East,
 and Sub-Saharan Africa, Oceania, Australia, and Island Southeast Asia, and the
 continental Americas, bridged by same-map `role: evidence` layers
 (`pan_mediterranean`, `steppe_danube`, `viking_seams`,
-`isolated_connected_sweeps`, `network_sweep_32panel`, `ostorf_tangermunde_diploid`, `global_expansion_evidence`, `seima_turbino_kotias_diploid`, `study66_directed_pedigrees`, `study66_track_b_evidence`, `study67_unannotated_pedigrees`, and `study66_67_relationships`). The release publishes `pair-support-v1` pair assessments (`context/merged/validation.jsonl`), audited calendar overrides (`context/merged/date_overrides.tsv`), unified historical profiles (`context/merged/historical_profiles.tsv`), standalone alternative
+`isolated_connected_sweeps`, `network_sweep_32panel`, `ostorf_tangermunde_diploid`, `global_expansion_evidence`, `seima_turbino_kotias_diploid`, `study66_directed_pedigrees`, `study66_track_b_evidence`, `study67_unannotated_pedigrees`, `study66_67_relationships`, and `west_eurasian_roots_evidence`). The release publishes `pair-support-v1` pair assessments (`context/merged/validation.jsonl`), audited calendar overrides (`context/merged/date_overrides.tsv`), unified historical profiles (`context/merged/historical_profiles.tsv`), standalone alternative
 panels (the `8 cM` Jewish exploratory network and a post-0 CE
 Levant/Arabia/Nubia modern-entry panel), and portable BAM-recovered
 supplemental lineage tables (`context/supplemental/*.tsv`).
@@ -31,10 +31,10 @@ supplemental lineage tables (`context/supplemental/*.tsv`).
 | Question | File in the release |
 |---|---|
 | Who shares a measured chromosome segment? | `merged.jsonl` |
-| Where else did the same screen find possible sharing? | [Regional candidate intervals](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/context/merged/regional_intervals.jsonl) |
-| Which parent–child and reviewed sibling relationships can I look up? | [Relationship table](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/context/merged/relationships.tsv) |
+| Where else did the same screen find possible sharing? | [Regional candidate intervals](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/context/merged/regional_intervals.jsonl) |
+| Which parent–child and reviewed sibling relationships can I look up? | [Relationship table](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/context/merged/relationships.tsv) |
 | What family relationships or unresolved leads were recorded? | `context/merged/pedigrees.jsonl`, `context/merged/validation.jsonl`, and `context/merged/date_overrides.tsv` |
-| Which Jewish comparisons passed the screen, including previous tests of missing pairs? | [Pair decisions](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/context/jewish/review/decisions.tsv), `context/merged/validation.jsonl` and [regional candidates](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/context/jewish/review/regional.tsv) |
+| Which Jewish comparisons passed the screen, including previous tests of missing pairs? | [Pair decisions](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/context/jewish/review/decisions.tsv), `context/merged/validation.jsonl` and [regional candidates](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/context/jewish/review/regional.tsv) |
 | Which Y or mitochondrial branches were reported or recovered? | `context/merged/lineages.jsonl`, `context/supplemental/*.tsv` and the source files they identify |
 | Which studies included a person, and where did the evidence come from? | `membership.tsv` and `manifest.tsv` |
 
@@ -53,7 +53,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4"
+export COLLECTION="$PWD/releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

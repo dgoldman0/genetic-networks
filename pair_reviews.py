@@ -12,6 +12,7 @@ DIPLOID = "seima_turbino_kotias_diploid"
 STUDY66 = "study66_directed_pedigrees"
 STUDY66_TRACK_B = "study66_track_b_evidence"
 STUDY67 = "study67_unannotated_pedigrees"
+STUDY71 = "west_eurasian_roots_evidence"
 FAMILY = "study66_67_relationships"
 REVIEW = f"context/{FAMILY}/review.tsv"
 
@@ -38,6 +39,7 @@ def check(row, name, test, source, detail, *, outcome="pass", depends=(), protoc
             "66": "study66-module-a1",
             "66b": "study66-track-b",
             "67": "study67-unannotated-pedigrees",
+            "71": "study71-west-eurasian-roots",
         }[name.split("-")[0]]
     row["checks"].append(dict(id=name, test=test, scope=scope, source=source, detail=detail,
                               protocol=protocol,
@@ -619,6 +621,100 @@ def study67(pairs, exported_arms, read):
     return priors
 
 
+def study71_west_eurasian_roots(pairs, tracts, read):
+    """Replay Study 71 West Eurasian Ancient Roots Stage-2 global + local-peer decisions from archived tables."""
+    folder = "context/" + STUDY71 + "/"
+    decision, screen, local, local_tracts = [
+        folder + f + ".tsv"
+        for f in ("final_disposition", "stage2_global_summary", "local_sensitivity_summary", "local_sensitivity_tracts")
+    ]
+    ledger = indexed(read(decision), pair)
+    global_rows = indexed(read(screen), pair)
+    local_rows = indexed(read(local), pair)
+    tracts_by_pool = defaultdict(list)
+    for tr in read(local_tracts):
+        if tr.get("source") != "4way_phmm":
+            continue
+        if number(tr["length_cm"]) < 12 or int(tr["null_le_pair_all"]) != 0 or int(tr["null_le_pair_tv"]) != 0:
+            continue
+        tracts_by_pool[(tr["local_pool"], pair(tr))].append(tr)
+    require(ledger.keys() == global_rows.keys() == local_rows.keys(), "Study 71 result coverage")
+    require(set(tracts) == {k for k, r in ledger.items() if r["disposition"] == "promoted_evidence_layer"},
+            "Study 71 promotion mismatch")
+
+    def positive(r):
+        return (number(r["total_4way_12cm"]) >= 12 and int(r["zero_null_tracts_all"]) > 0
+                and int(r["zero_null_tracts_tv"]) > 0)
+
+    unpromoted_outcomes = {
+        "null_no_12cm_4way": "no_hit",
+        "collapsed_under_local_peers": "fail",
+        "excluded_small_deme_up_or_bottleneck": "fail",
+        "caveated_lead_withheld": "inconclusive",
+        "genome_wide_sparse_lead_no_12cm_4way": "inconclusive",
+        "audited_not_duplicate_sparse_lead": "inconclusive",
+    }
+
+    priors = []
+    for key, result in sorted(ledger.items()):
+        disposition = result["disposition"]
+        source = [decision, encode(key)]
+        g = global_rows[key]
+        chosen = local_rows[key]
+        require(chosen["local_pool"] == result["local_pool"], f"Study 71 pool mismatch {key}")
+        require(abs(number(result["global_4way_12cm"]) - number(g["total_4way_12cm"])) <= number("0.01"),
+                f"Study 71 global result mismatch {key}")
+        require(abs(number(result["local_4way_12cm"]) - number(chosen["total_4way_12cm"])) <= number("0.01"),
+                f"Study 71 local result mismatch {key}")
+        if key not in pairs:
+            require(disposition in unpromoted_outcomes, f"Unregistered Study 71 decision {key}: {disposition}")
+            priors.append(dict(kind="prior", a=key[0], b=key[1], test="study71-west-eurasian-roots",
+                               outcome=disposition, source=source))
+            continue
+        row = pairs[key]
+        if key not in tracts:
+            outcome = unpromoted_outcomes.get(disposition)
+            require(outcome and row["status"] != "held", f"Unknown Study 71 disposition {key}: {disposition}")
+            check(row, "71-screen", "screen", source, disposition, outcome=outcome)
+            review(row, source, "Earlier arm retained for review after " + disposition)
+            continue
+
+        zn_tracts = tracts_by_pool[(chosen["local_pool"], key)]
+        require(len(zn_tracts) == int(result["local_zn_tracts"]), f"Study 71 zero-null tract count mismatch {key}")
+        if int(result["promoted_tracts"]) < len(zn_tracts):
+            qual_tracts = [t for t in zn_tracts if int(t["sub_both_6"]) >= 5]
+        else:
+            qual_tracts = zn_tracts
+        qual_sum = sum(number(t["end_cm"]) - number(t["start_cm"]) for t in qual_tracts)
+        require(positive(g) and positive(chosen) and
+                len(qual_tracts) == int(result["promoted_tracts"]) == len(tracts[key]) and
+                abs(qual_sum - number(result["promoted_cm"])) <= number("0.02") * len(qual_tracts) and
+                all(span.length >= 12 for span in tracts[key]), f"Study 71 screen mismatch {key}")
+        check(row, "71-screen", "screen", [screen, encode(key)],
+              "Global four-way screen with both null comparisons")
+        check(row, "71-replay", "replay", source,
+              "Replayed pair decision from global, regional, and tract tables",
+              depends=["71-screen"])
+        pool = chosen["local_pool"]
+        ref = [local, encode([*key, pool])]
+        check(row, "71-pool-" + pool, "background", ref,
+              "Regional ancestry-matched result in " + pool, depends=["71-screen"],
+              outcome="pass")
+        balanced = (int(chosen["common_4way_sub_both6"]) == 6 and
+                    all(chosen["gk_best_" + m].startswith("onlyAB_") and
+                        number(chosen["gk_llr_" + m]) > 0 for m in ("all", "tv")))
+        stable = chosen["loco_tv"] == "22/22"
+        check(row, "71-markers", "markers", ref,
+              "All and transversion kinship calls, substitution classes " + chosen["common_4way_sub_both6"] + "/6",
+              depends=["71-screen"], outcome="pass" if balanced else "inconclusive")
+        check(row, "71-omit", "chromosomes", ref, "Stable transversion call " + chosen["loco_tv"],
+              depends=["71-screen"], outcome="pass" if stable else "inconclusive")
+        diagnostics = ["71-markers", "71-omit"]
+        review(row, source, "Regional screen reproduced. Full class coverage and chromosome stability "
+               "are required for the robustness tier.", "71-screen", ["71-replay", *diagnostics], diagnostics)
+    return priors
+
+
 def regional_windows(pairs, links, regions, paths, read):
     """Check the accepted intervals after check_intervals has resolved study IDs and gates."""
     groups = defaultdict(list)
@@ -731,6 +827,8 @@ def build(panel, pedigrees, files, manifest, table, regions):
         tatarka(pairs, layers[DIPLOID], read)
     if STUDY66_TRACK_B in layers:
         priors.extend(study66_track_b(pairs, layers[STUDY66_TRACK_B], read))
+    if STUDY71 in layers:
+        priors.extend(study71_west_eurasian_roots(pairs, layers[STUDY71], read))
     regional_windows(pairs, panel.links, regions, paths, read)
     if STUDY66 in layers:
         priors.extend(study66(pairs, layer_arms[STUDY66], read))

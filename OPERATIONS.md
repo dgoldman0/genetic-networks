@@ -14,13 +14,13 @@ Every release lives in an immutable folder under `releases/<SHA>/`, named by the
 | `alternatives/<name>.jsonl` | Standalone sensitivity or specialized panels kept outside the union (`jewish-exploratory.jsonl`, `levant_modern.jsonl`) |
 | `archive/<name>.jsonl` | Preserved earlier baselines and replays kept separate from primary panels |
 | `context/<panel>/pedigrees.jsonl` | Digest-bound birth bounds, recorded family arms, screened contacts, and holds for one panel (`context/jewish/exploratory.jsonl` for the exploratory Jewish panel) |
-| `context/merged/pedigrees.jsonl` | Combined family evidence, full `13,955`-person birth ranges, `670` directed parent–child arms, and holds rebound to `merged.jsonl` |
+| `context/merged/pedigrees.jsonl` | Combined family evidence, full `14,475`-person birth ranges, `670` directed parent–child arms, and holds rebound to `merged.jsonl` |
 | `context/merged/relationships.tsv` | All parent–child pairs, reviewed full siblings and five other archive revisions, bound to the panel digest |
 | `context/study66_67_relationships/review.tsv` | Pair decisions with the original classification, marker count and any incompatible parent–child comparisons |
 | `context/merged/validation.jsonl` | Release-bound `pair-support-v1` pair assessments, Study 66 & Study 67 relationship/direction checks, and prior results for Discovery `--validation` |
 | `context/merged/regional_intervals.jsonl` | Candidate intervals behind selected 12 cM windows, with the original screen, window measurements and marker selection results |
 | `context/merged/date_overrides.tsv` | Release-bound audited calendar corrections (`15` upstream AADR date typos) formatted for Discovery `--dates` |
-| `context/merged/historical_profiles.tsv` | Unified `13,955`-row historical, cultural, osteological, and site metadata table outside the measured graph |
+| `context/merged/historical_profiles.tsv` | Unified `14,475`-row historical, cultural, osteological, and site metadata table outside the measured graph |
 | `context/<panel>/lineages.jsonl` | Reported and BAM-recovered Y and mitochondrial observations for one panel (`context/jewish/exploratory_lineages.jsonl` for the exploratory Jewish panel) |
 | `context/merged/lineages.jsonl` | Standalone deduplicated lineage observations and holds for all historical people (`regional_lineages.jsonl` covers regional panels only) |
 | `context/merged/projection.jsonl` | Optional release-bound tree projection (`Yleaf YFull 14` and `PhyloTree RSRS 17.2`) built from `trees.tsv` and `y_crosswalk.tsv` |
@@ -109,6 +109,15 @@ calibrated IBD2/LOCO full-sibling pairs, and `5` refuted upstream AADR `1.0d`
 misannotations (recording `scope="relationship"` and `scope="direction"`
 checks plus `67-aadr-audit` `fail` checks without altering `V0`–`V3` pair
 tiers).
+
+For Study 71 (`west_eurasian_roots_evidence`), the adapter replays all `121`
+Stage-2 targets across the global 45-panel and five regional ancestry-matched
+local-peer pools (`final_disposition.tsv`, `stage2_global_summary.tsv`,
+`local_sensitivity_summary.tsv`, and `local_sensitivity_tracts.tsv`), verifying
+all `99` zero-null `>= 12 cM` 4-way tracts across `13` promoted pairs (`71-screen`,
+`71-replay`, `71-pool-*`, `71-markers`, `71-omit`), retaining unpromoted parked
+arms under review, and logging `16` explicit Paleolithic and cross-panel seam
+comparisons outside `pedigrees.jsonl` as `prior` records.
 
 ### Jewish study results
 

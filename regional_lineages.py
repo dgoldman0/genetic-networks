@@ -53,6 +53,11 @@ STUDY66_TRACK_B_NETWORKS = (
     "late_medieval_early_modern_europe",
     "balkans_adriatic_ia",
 )
+STUDY71_WEST_EURASIAN_ROOTS_NETWORKS = (
+    *STUDY66_TRACK_B_NETWORKS,
+    "anatolia_levant_early_neolithic",
+    "europe_paleo_meso",
+)
 PACIFIC_INPUTS = "context/pacific/inputs.tsv"
 ARCHIVE = "regional_annotations.tsv"
 MAPPING = "context/merged/regional_lineages.jsonl"
@@ -102,6 +107,7 @@ PRJEB43107_WIN1_SHA256 = "1267b8787ec58f95eac62fc1875b2c325c5a23c72aaa2b1aff72b4
 PRJEB43107_WIN2_FILE = "ERR5296633.sra"
 PRJEB43107_WIN2_ACCESSION = "ENA PRJEB43107 ERR5296633 SRA Normalized (Winstrup maternal grandson; doi:10.1016/j.jasrep.2021.102939)"
 PRJEB43107_WIN2_SHA256 = "52d60f48106af17c4a9ef6e2edf649c2fb6418f7d475e4b759cf2d15d8156d90"
+STUDY71_WEST_EURASIAN_ROOTS_SHA256 = "0e8383d20e3ca3d057565cbae4b3bf6ae3e4b3c7bf408af03493b563d2e3cbfd"
 STUDY66_TRACK_B_SHA256 = "45bf148d0ae3bf819b463c1720b6bbd3153980f288f69974d25841db765358fb"
 GLOBAL_EXPANSION_SHA256 = "5e33518d155cbb77f42e392764200b3ab5ab1fdd5023f7c115734da22c56582e"
 EUROPE_STEPPE_PREHISTORIC_SHA256 = "ffbaf8a544694dc442451d275d624b0285843b6e3479733438af3a609c531465"
@@ -121,7 +127,7 @@ STEPPE_SHA256 = "0defd71afde14a5326838183e15218528b7ef25d1688c673bd9fda7ed9c9098
 SILK_ROAD_SHA256 = "ed2c251bec3d86aefbf77493349f75f3360e3d4f36e6a9455b5102cd8ec84143"
 EXTENDED_SHA256 = "054e3d845826ece608c0c538663f975b49336702f1dd64c202d8992fd6043269"
 EXTRACT_SHA256 = "677b2731a5f5a5da49dc2b83ff17d5a08c950b992d084b918fdbe8222320339f"
-SEX_MAP = {"U": "?", "F": "F", "M": "M", "U (XXY)": "?", "M (XYY)": "?", "F (XXX)": "?"}
+SEX_MAP = {"U": "?", "F": "F", "M": "M", "U (XXY)": "?", "M (XYY)": "?", "F (XXX)": "?", "U (X0)": "?"}
 # Audited AADR v66.p1 clerical typos where col 36 (y_manual) repeats a verbatim token from col 45 (Libraries).
 # Pinned strictly to SHA256; activated only for opted-in releases and checked against col 45 during --annotation verification.
 AADR_V66P1_LIBRARY_Y_MANUAL = frozenset({
@@ -139,6 +145,7 @@ AADR_V66P1_BAM_REFUTED_Y = {
 
 
 def active_networks(container):
+    _s71_names = ("anatolia_levant_early_neolithic", "europe_paleo_meso")
     _tb_names = ("late_medieval_early_modern_europe", "balkans_adriatic_ia")
     _ge_names = (
         "mainland_se_asia", "oceania_australia_ext", "sub_saharan_africa",
@@ -146,6 +153,8 @@ def active_networks(container):
         "south_asia_himalayas", "siberia_far_east", "central_asia_bmac_steppe",
     )
     if hasattr(container, "__truediv__"):
+        if any((container / f"{n}.jsonl").exists() for n in _s71_names):
+            return STUDY71_WEST_EURASIAN_ROOTS_NETWORKS
         if any((container / f"{n}.jsonl").exists() for n in _tb_names):
             return STUDY66_TRACK_B_NETWORKS
         if any((container / f"{n}.jsonl").exists() for n in _ge_names):
@@ -197,6 +206,8 @@ def active_networks(container):
         if (container / "dulan.jsonl").exists() or (container / "xinjiang.jsonl").exists():
             return SILK_ROAD_NETWORKS
         return NETWORKS
+    if any(k in container for n in _s71_names for k in (n, f"{n}.jsonl", f"context/{n}/lineages.jsonl")):
+        return STUDY71_WEST_EURASIAN_ROOTS_NETWORKS
     if any(k in container for n in _tb_names for k in (n, f"{n}.jsonl", f"context/{n}/lineages.jsonl")):
         return STUDY66_TRACK_B_NETWORKS
     if any(k in container for n in _ge_names for k in (n, f"{n}.jsonl", f"context/{n}/lineages.jsonl")):
@@ -611,7 +622,9 @@ def build(files, main, rosters, merged, table, tsv, *, standalone=False, extra_h
     pending_mt = dict(maternal_flags or {})
     raw = files[ARCHIVE]
     nets = active_networks(main)
-    if nets == STUDY66_TRACK_B_NETWORKS:
+    if nets == STUDY71_WEST_EURASIAN_ROOTS_NETWORKS:
+        pin = STUDY71_WEST_EURASIAN_ROOTS_SHA256
+    elif nets == STUDY66_TRACK_B_NETWORKS:
         pin = STUDY66_TRACK_B_SHA256
     elif nets == GLOBAL_EXPANSION_NETWORKS:
         pin = GLOBAL_EXPANSION_SHA256
