@@ -225,6 +225,87 @@ def levant_modern_context(files, alt, merged):
     require(births == alt.people.keys() and arms, "Incomplete Levant modern pedigree context")
 
 
+# Pre-cleanup panels that already carried raw seam_leads.tsv or unfiltered lead tables in sources.tsv.
+# New panels must omit seam_leads.tsv and filter main_leads.tsv / tv_only_leads.tsv to replay-relevant rows.
+LEGACY_SEAM_LEADS_PANELS = frozenset({
+    *GLOBAL_EXPANSION, *STUDY66_TRACK_B, *STUDY71_WEST_EURASIAN_ROOTS,
+})
+LEGACY_UNFILTERED_LEADS_PANELS = frozenset({
+    *GLOBAL_EXPANSION, *STUDY66_TRACK_B, *STUDY71_WEST_EURASIAN_ROOTS,
+    *EUROPE_STEPPE_PREHISTORIC, *VIKING_SCANDINAVIA, *SLAVIC_PERIOD,
+    *SWAHILI_COAST, *SARMATIAN_WIELBARK, *KAZAKH_ELITE_NOMADS,
+    *AMERICAS, *OCEANIA_ISEA, *STEPPE_ALTAI, *NUBIA_KULUBNARTI,
+    *MAGHREB_CANARIES, *MEDIEVAL_NW, *MEDIEVAL_MED, *IRON_AGE_NW,
+    *AEGEAN_BA, *CARPATHIAN, *PUNIC_GREEK, *ANATOLIA, *BALKANS,
+    *ITALY, *IBERIA, *STEPPE, "xinjiang",
+})
+MAX_NONQUALIFYING_LEAD_ROWS = 50
+
+
+def _float_or_zero(value):
+    if not value or value in ("NA", "-"):
+        return 0.0
+    try:
+        return float(value)
+    except ValueError:
+        return 0.0
+
+
+def _lead_qualifies(row):
+    return (
+        row.get("trigger") == "1"
+        or row.get("joint") == "1"
+        or row.get("reproducible") == "1"
+        or row.get("original") == "quarantine"
+        or (
+            row.get("geo") == "cross_site"
+            and _float_or_zero(row.get("z")) >= 4.0
+            and _float_or_zero(row.get("z_tv")) >= 2.5
+        )
+    )
+
+
+def _pair_key(row):
+    a, b = row.get("a", ""), row.get("b", "")
+    return (a, b) if a <= b else (b, a)
+
+
+def check_context_hygiene(specs, files):
+    """Reject raw screening exhaust (seam_leads.tsv or bulk non-qualifying lead rows) on newly registered panels."""
+    for r in specs:
+        if r["role"] != "context":
+            continue
+        dest = Path(r["file"])
+        name = r["name"]
+        if dest.name == "seam_leads.tsv":
+            require(name in LEGACY_SEAM_LEADS_PANELS,
+                    f"Raw screening exhaust seam_leads.tsv stays in the study repository ({name})")
+        if dest.name in ("main_leads.tsv", "tv_only_leads.tsv") and name not in LEGACY_UNFILTERED_LEADS_PANELS:
+            rows = table(files[r["file"]])
+            cross_non_trig = sum(
+                1 for row in rows
+                if row.get("scope") == "cross_panel" and row.get("trigger") != "1" and row.get("reproducible") != "1"
+            )
+            require(cross_non_trig == 0,
+                    f"Unfiltered cross_panel exhaust ({cross_non_trig} rows) in {r['file']}; filter before registering")
+            parent_dir = dest.parent
+            allowed_pairs = set()
+            for companion in ("main_windows.tsv", "tv_only_windows.tsv", "aadr_family_edges.tsv", "distant_leads.tsv"):
+                cpath = str(parent_dir / companion)
+                if cpath in files:
+                    allowed_pairs.update(_pair_key(crow) for crow in table(files[cpath]))
+            sibling = "tv_only_leads.tsv" if dest.name == "main_leads.tsv" else "main_leads.tsv"
+            spath = str(parent_dir / sibling)
+            if spath in files:
+                allowed_pairs.update(_pair_key(srow) for srow in table(files[spath]) if _lead_qualifies(srow))
+            non_qual = sum(
+                1 for row in rows
+                if not _lead_qualifies(row) and _pair_key(row) not in allowed_pairs
+            )
+            require(non_qual <= MAX_NONQUALIFYING_LEAD_ROWS,
+                    f"Unfiltered screening exhaust ({non_qual} non-qualifying rows) in {r['file']}; filter before registering")
+
+
 def specifications():
     specs = table((HERE / "sources.tsv").read_bytes())
     require(len({r["file"] for r in specs}) == len(specs), "duplicate destination")
@@ -238,6 +319,9 @@ def specifications():
             is_table = r["role"] == "context" and r["file"] not in {
                 PACIFIC_ROLES, JEWISH_ROLES, EXPLORATORY_ROLES, LEVANT_MODERN_ROLES, *ALL_REGIONAL_ROLES.values()}
             require(p.suffix == (".tsv" if is_table else ".jsonl"), r)
+        if r["role"] == "context" and Path(r["file"]).name == "seam_leads.tsv":
+            require(r["name"] in LEGACY_SEAM_LEADS_PANELS,
+                    f"Raw screening exhaust seam_leads.tsv stays in the study repository ({r['name']})")
     return specs
 
 
@@ -282,6 +366,7 @@ def collect(parent, *, pair_policy=pair_reviews.POLICY):
             row["pair_policy"] = pair_policy
         files[dest] = data
     files["manifest.tsv"] = tsv(specs)
+    check_context_hygiene(specs, files)
     files["identities.tsv"] = (HERE / "identities.tsv").read_bytes()
     files["maps.tsv"] = (HERE / "maps.tsv").read_bytes()
     require(lineages.PACIFIC_INPUTS in files, "Missing Pacific annotation provenance")

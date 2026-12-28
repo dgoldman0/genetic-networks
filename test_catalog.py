@@ -2371,6 +2371,50 @@ class Collection(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Study 71 zero-null tract count mismatch"):
             assemble(self.files)
 
+    def test_context_exhaust_guardrails(self):
+        # New panels cannot register raw seam_leads.tsv or bulk non-qualifying lead exhaust
+        seam_spec = [dict(name="future_panel", role="context", repository="adna-cross-site-kinship",
+                          path="72_future/outputs/seam_leads.tsv", file="context/future_panel/seam_leads.tsv")]
+        with self.assertRaisesRegex(ValueError, "seam_leads.tsv"):
+            catalog.check_context_hygiene(seam_spec, {})
+
+        lead_spec = [dict(name="future_panel", role="context", repository="adna-cross-site-kinship",
+                          path="72_future/outputs/main_leads.tsv", file="context/future_panel/main_leads.tsv")]
+        compact_rows = [
+            dict(a="P1", b="P2", scope="within_cohort", geo="within_site", z="8.0", z_tv="5.0",
+                 trigger="1", joint="1", reproducible="1", original="segment"),
+            dict(a="P3", b="P4", scope="within_cohort", geo="within_site", z="3.9", z_tv="2.8",
+                 trigger="0", joint="0", reproducible="0", original="quarantine"),
+            *(dict(a=f"C{i}", b=f"D{i}", scope="within_cohort", geo="cross_site", z="4.2", z_tv="2.6",
+                   trigger="0", joint="0", reproducible="0", original="genome")
+              for i in range(catalog.MAX_NONQUALIFYING_LEAD_ROWS + 5)),
+            dict(a="TV1", b="TV2", scope="within_cohort", geo="within_site", z="2.0", z_tv="1.5",
+                 trigger="0", joint="0", reproducible="0", original="genome"),
+        ]
+        tv_rows = [
+            dict(a="TV1", b="TV2", scope="within_cohort", geo="within_site", z="5.0", z_tv="5.0",
+                 trigger="1", joint="1", reproducible="1", original="segment"),
+        ]
+        catalog.check_context_hygiene(lead_spec, {
+            "context/future_panel/main_leads.tsv": tsv(compact_rows),
+            "context/future_panel/tv_only_leads.tsv": tsv(tv_rows),
+        })
+
+        cross_exhaust = [
+            dict(a="P1", b="X1", scope="cross_panel", geo="cross_site", z="4.5", z_tv="3.0",
+                 trigger="0", joint="0", reproducible="0", original="genome"),
+        ]
+        with self.assertRaisesRegex(ValueError, "cross_panel exhaust"):
+            catalog.check_context_hygiene(lead_spec, {"context/future_panel/main_leads.tsv": tsv(cross_exhaust)})
+
+        bulk_exhaust = [
+            dict(a=f"P{i}", b=f"Q{i}", scope="within_cohort", geo="within_site", z="3.6", z_tv="1.8",
+                 trigger="0", joint="0", reproducible="0", original="genome")
+            for i in range(catalog.MAX_NONQUALIFYING_LEAD_ROWS + 1)
+        ]
+        with self.assertRaisesRegex(ValueError, "Unfiltered screening exhaust"):
+            catalog.check_context_hygiene(lead_spec, {"context/future_panel/main_leads.tsv": tsv(bulk_exhaust)})
+
 
 if __name__ == "__main__":
     unittest.main()
