@@ -2,6 +2,14 @@
 
 Maintenance is best-effort. Independent forks, mirrors, and standalone collections are welcome under the repository licenses.
 
+## Shared genotype inputs
+
+Follow the [genotype bundle procedure](GENOTYPES.md) when changing
+the registered population or its merged marker observations. Commit
+only the reviewed file sizes, digests, coverage and recovery instructions.
+Keep the bundle and its shadow outside Git. Verify both before use and
+preserve all prior bindings and original study inputs.
+
 ## Scope and Data Policy
 
 - **Public data only:** Include only strictly public ancient or modern genomic studies cited by published accession/DOI with SHA-256 provenance. Never submit personal or private genomes, raw sequencing intermediates, or local SQLite work histories.

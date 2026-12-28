@@ -1,0 +1,107 @@
+# Shared historical genotype bundle
+
+Genetic Networks maintains the merged genotype bundle for studies that
+need marker observations across panels. The portable collection still
+works on its own. Its graph, pedigree and interval searches require no
+genotype files.
+
+The registry records which bundle matches each reviewed collection in
+[genotype_bundles.tsv](genotype_bundles.tsv). Study repositories retain
+the source data, their original merges and the inputs cited in their
+results. Genetic Network Discovery supplies the packing, merging and
+identity checks. Genetic Pattern Atlas reads the shared observations
+and saves inferred allele profiles in its own `profiles.npz`.
+
+## Use a verified copy
+
+Set `REGISTRY` to this checkout. The collection identifier is the SHA-256
+of `checksums.tsv` and the bundle identifier is the SHA-256 of
+`merge_manifest.tsv`. The default location is
+`$REGISTRY/genotype-bundles/<bundle identifier>/`, outside Git and the
+portable release. To check a separately stored copy, add `--bundle DIR`.
+
+```sh
+set -eu
+COLLECTION=5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b
+RELEASE="$REGISTRY/releases/$COLLECTION"
+PANEL=$(python3 -B "$REGISTRY/genotype_bundle.py" "$RELEASE")
+```
+
+The [verifier](genotype_bundle.py) prints the absolute panel directory
+only after checking the registered collection digest and the sizes and
+SHA-256 digests of the release files and four bundle files. It uses
+Python 3.10 or later and streams the genotype archive. An unregistered
+collection, missing file or changed digest stops the command. Supply
+`"$RELEASE"` and `"$PANEL"` together to a consumer. Use
+`catalog.py --verify` for the registry's independent reconstruction
+of the portable release.
+
+## Coverage of the first registered bundle
+
+The [45-panel collection](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/README.md)
+contains 14,475 historical people. Its companion is the exact merge used
+by [Study 71](https://github.com/dgoldman0/adna-cross-site-kinship/tree/857cd8d07099dda0e2ae6b02161d1cec5148c429/71_west_eurasian_ancient_roots).
+It occupies 4,582,375,967 bytes across four files.
+
+| File | Contents |
+|---|---|
+| `panel.npz` | Two-bit calls, ordered assay identifiers and marker digest |
+| `panel.tsv` | 14,471 assay rows in matrix order with master identifiers and provenance |
+| `markers.snp` | 1,243,531 positions and alleles in column order on GRCh37, using the [AADR v66.p1](https://doi.org/10.7910/DVN/FFIDCW) 2M compatibility grid |
+| `merge_manifest.tsv` | Ordered source bundles, row counts and input and output digests |
+
+Of the 14,471 rows, 14,468 match registry profiles and three are retired
+assays whose representatives already occur in the matrix. Seven Tàrrega
+profiles in the registry have no row here. Among the matched rows, 76
+are on identity hold. The identity screen leaves 14,392 rows before
+study-specific quality filters. Reapply Discovery's
+[`Registry.screen`](https://github.com/dgoldman0/genetic-network-discovery/blob/main/IDENTITY.md)
+to the assay and master identifiers before selecting a sample.
+Missing rows leave coverage unknown. Retain each interval's source map and
+phase assumptions when selecting markers on the common grid.
+
+## Restore or rebuild
+
+Keep a verified primary copy and a shadow on a separate device. To
+restore either, copy the four files from the intact copy into a fresh
+directory, verify it with `--bundle`, then install it under the merge
+manifest digest and keep it read-only. Preserve existing copies until the new one
+has passed verification. Keep raw reads, study-specific panels and
+analysis caches in their source projects.
+
+If both copies are lost, use the three public source bundles below in
+order. Keep these directory names because the merge record includes them. Study 66 supplied the first
+bundle and Study 71 supplied the last two. Each input directory contains
+`panel.tsv`, `markers.snp` and `panel.npz`.
+
+| Input directory | Rows | SHA-256 of input `panel.npz` |
+|---|---:|---|
+| `track_b_merged_43panel` | 13,948 | `b7cc0953ab5c97bc1aacbe3fd5a383a9549632a1a3c70de3e677f737b0c80559` |
+| `bundle_01_anat_lev_en` | 185 | `8eb71e4bc26704c1819c1b07435d034431012ac3a300d01744cc2430143e386a` |
+| `bundle_02_eu_paleo_meso` | 338 | `c848b24d5ae34d855956e4a19654f5f4cf5b63c4a3287e792e30200c22270dae` |
+
+Set `DISCOVERY` to a checkout containing the [tested merger](https://github.com/dgoldman0/genetic-network-discovery/blob/e920368055adfccce80686a4b676c3f7ec6a97b5/tools/experimental/merge_panels.py),
+`STUDY66` and `STUDY71` to the two studies' working directories, and
+`OUT` to a fresh directory. The recovery check used Python 3.11.18 and
+NumPy 2.4.6. It reproduced all four files byte for byte. The script's
+SHA-256 was `816cde7c8d10e614ce107f88f0aea17154531d098c8a80c4538d3ace8afbb978`.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+nice -n 15 python3 -B "$DISCOVERY/tools/experimental/merge_panels.py" \
+  --bundle "$STUDY66/track_b_merged_43panel" \
+  --bundle "$STUDY71/bundle_01_anat_lev_en" \
+  --bundle "$STUDY71/bundle_02_eu_paleo_meso" \
+  --labels base_43panel,s71_01_anat_lev_en,s71_02_eu_paleo_meso --out "$OUT"
+python3 -B "$REGISTRY/genotype_bundle.py" "$RELEASE" --bundle "$OUT"
+```
+
+## Register another collection
+
+Review the source manifests, marker order and alleles, matrix dimensions,
+assay order, duplicate representatives, holds and uncovered profiles.
+Record the coverage differences. Check the merge record against the
+outputs and reproduce the merge before adding the four reviewed file
+pins under the new collection digest. Collections with identical
+genotype inputs can share a bundle. Keep previous bindings and study
+ledgers intact. A registry refresh alone never changes the bundle.

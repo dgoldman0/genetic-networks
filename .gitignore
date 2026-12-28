@@ -4,3 +4,6 @@ current
 releases/
 .refresh.lock
 .next-*
+
+/genotype-bundles/
+*.npz

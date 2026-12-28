@@ -26,6 +26,11 @@ panels (the `8 cM` Jewish exploratory network and a post-0 CE
 Levant/Arabia/Nubia modern-entry panel), and portable BAM-recovered
 supplemental lineage tables (`context/supplemental/*.tsv`).
 
+Studies that need individual marker observations can use the
+[shared historical genotype bundle](GENOTYPES.md). Genetic Networks
+maintains its release bindings and verification procedure. The four
+large files live separately. All searches below work without them.
+
 ## Choose a starting point
 
 | Question | File in the release |

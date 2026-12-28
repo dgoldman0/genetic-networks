@@ -2,6 +2,15 @@
 
 This reference covers the release directory layout, merge invariants, lineage gating and supplemental-table schemas, and how to refresh, verify, or replay releases locally. For research workflows, see [GUIDE.md](GUIDE.md); for per-panel details and sample-level exceptions, see [PANELS.md](PANELS.md).
 
+## Optional genotype storage
+
+The registry owns the [shared genotype bundle](GENOTYPES.md) and records
+compatible collections in [genotype_bundles.tsv](genotype_bundles.tsv).
+Run [the bundle verifier](genotype_bundle.py) before passing a directory
+to a numerical study. Its primary copy and separate shadow are durable
+inputs. Neither the release builder nor the portable verifier requires
+them. Original reads and study-specific panels remain with their sources.
+
 ## Release directory layout
 
 Every release lives in an immutable folder under `releases/<SHA>/`, named by the SHA-256 digest of its `checksums.tsv`.
