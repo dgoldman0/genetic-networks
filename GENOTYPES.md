@@ -60,6 +60,17 @@ to the assay and master identifiers before selecting a sample.
 Missing rows leave coverage unknown. Retain each interval's source map and
 phase assumptions when selecting markers on the common grid.
 
+## Complete 45-panel bundle (including Tàrrega)
+
+A companion bundle registered under the same collection digest (`--bundle-id 8baa81f0ea69c0d42334b4ea3313f770f698499d59fae51043329f8eec9d2c33`, `4,584,555,478` bytes across four files) appends the seven registered public `ENA:PRJEB107193` Tàrrega profiles (`ROQ12`, `ROQ13`, `ROQ2`, `ROQ3`, `ROQ4`, `ROQ5`, `ROQ7`) after Study 71's exact 14,471 rows, covering all `14,475 / 14,475` canonical registry profiles (`0` uncovered; `14,478` matrix rows total, with the first 14,471 rows bit-identical to `c8691e68...`). Study 71's original `c8691e68...` bundle remains the `default` pin when `--bundle-id` is omitted so historical replays stay unchanged.
+
+```sh
+PANEL=$(python3 -B "$REGISTRY/genotype_bundle.py" "$RELEASE" \
+  --bundle-id 8baa81f0ea69c0d42334b4ea3313f770f698499d59fae51043329f8eec9d2c33)
+```
+
+To reconstruct `8baa81f0...` from source bundles, include `bundle_03_tarrega_7` (`7` rows, `panel.npz` SHA-256 `76282c5b72b0787b7c9c5213f591cf87c5280cd421937933436ca1460ea64bf2`) as a fourth `--bundle` argument (`--labels base_43panel,s71_01_anat_lev_en,s71_02_eu_paleo_meso,tarrega_7`) in `merge_panels.py`.
+
 ## Restore or rebuild
 
 Keep a verified primary copy and a shadow on a separate device. To

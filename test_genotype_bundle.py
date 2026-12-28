@@ -62,3 +62,27 @@ class GenotypeBundleTests(unittest.TestCase):
         self.manifest.write_bytes(b"other release")
         with self.assertRaisesRegex(ValueError, "No genotype bundle"):
             bundles.verify(self.release, self.bundle, pins=self.pins)
+
+    def test_multi_bundle_selection_preserves_default(self):
+        collection = bundles.digest(self.manifest)
+        b1_id = sha256(b"merge_manifest.tsv").hexdigest()
+        b2_id = sha256(b"merge_manifest_v2").hexdigest()
+        b2 = self.root / "genotype-bundles" / b2_id
+        b2.mkdir(parents=True)
+        (b2 / "merge_manifest.tsv").write_bytes(b"merge_manifest_v2")
+        for name in ("panel.tsv", "markers.snp", "panel.npz"):
+            (b2 / name).write_bytes((name + "_v2").encode())
+
+        multi_pins = self.root / "multi_pins.tsv"
+        lines = ["collection_sha256\tbundle_id\trole\tfile\tbytes\tsha256\n"]
+        for name in bundles.FILES:
+            lines.append(f"{collection}\t{b1_id}\tdefault\t{pin(self.bundle / name)}")
+        for name in bundles.FILES:
+            lines.append(f"{collection}\t{b2_id}\tcomplete_45panel\t{pin(b2 / name)}")
+        multi_pins.write_text("".join(lines), encoding="utf8")
+
+        with patch.object(bundles, "ROOT", self.root):
+            self.assertEqual(bundles.verify(self.release, pins=multi_pins), self.bundle)
+            self.assertEqual(bundles.verify(self.release, bundle_id=b2_id, pins=multi_pins), b2)
+            with self.assertRaisesRegex(ValueError, "No genotype bundle"):
+                bundles.verify(self.release, bundle_id="0" * 64, pins=multi_pins)
