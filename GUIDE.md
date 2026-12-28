@@ -22,7 +22,7 @@ Keep three interpretive rules in mind before running any search:
 Every release sits in an immutable directory under `releases/<SHA>/`. Set `COLLECTION` once per analysis and verify the snapshot offline before querying it:
 
 ```sh
-export COLLECTION="$PWD/releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c"
+export COLLECTION="$PWD/releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b"
 python3 -B catalog.py --verify "$COLLECTION"
 ```
 
@@ -34,7 +34,7 @@ In a locally refreshed checkout, `COLLECTION="$(readlink -f current)"` resolves 
 - **Use a single `<panel>.jsonl`** when working inside one study's original register or inspecting pending measurement proposals.
 - **Use `alternatives/`** for sensitivity or specialized panels outside the union (the `8 cM` Jewish exploratory panel and the post-0 CE Levant/Arabia/Nubia modern-entry panel). Keep `archive/` baselines separate to avoid duplicating profiles.
 
-Browse [PANELS.md](PANELS.md) or the [release index](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/README.md) to pick a specific panel.
+Browse [PANELS.md](PANELS.md) or the [release index](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/README.md) to pick a specific panel.
 
 ### Search regional candidate intervals
 
@@ -82,7 +82,7 @@ Open `candidates.tsv` in each output folder. In the Erfurt run, `I14850.AG` rank
 
 ### Check the relationship between two people
 
-Find either ID in [relationships.tsv](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved. Each `full_sibling` row names a pair that passed family review. The table also includes five revised archive descriptions. Other relationships and holds remain in `pedigrees.jsonl`.
+Find either ID in [relationships.tsv](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved. Each `full_sibling` row names a pair that passed family review. The table also includes five revised archive descriptions. Other relationships and holds remain in `pedigrees.jsonl`.
 
 Discovery 0.8.3 follows full-sibling pairs as `recorded` contacts. Its trio search displays the source label but applies only the parent–child constraints. To test which of its dated models also give each verified sibling pair two shared parents, run the read-only [trio check](verify_trio.py) from the registry checkout with Discovery installed or in the neighboring checkout.
 
@@ -130,7 +130,7 @@ python3 -B -m genetic_network.lineages "$COLLECTION/middle_east.jsonl" \
 
 ### Whole-collection search
 
-Under `canonical-registry-v1`, `context/merged/lineages.jsonl` is standalone—no per-panel `--source` flags are needed:
+Search all panels with `context/merged/lineages.jsonl`. This standalone file includes the regional observations and holds. Discovery reads it without per-panel `--source` flags.
 
 ```sh
 python3 -B -m genetic_network.lineages "$COLLECTION/merged.jsonl" \

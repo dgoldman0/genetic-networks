@@ -10,9 +10,9 @@ import combined_lineages as full
 import regional_lineages as lineages
 from pair_reviews import FAMILY
 from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, LEVANT_MODERN_ROLES, MERGED_ROLES, PACIFIC_ROLES,
-                     person_networks, table, tsv, verify)
+                     compact_context, person_networks, table, tsv, verify)
 from schema_v1 import require
-from regional_sources import ALL_REGIONAL_ROLES
+from panel_registry import ALL_REGIONAL_ROLES
 
 
 def check_lineages(folder, merged, annotation, exhaustive, workers=1):
@@ -22,7 +22,9 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
     from genetic_network.model import Panel
 
     canonical = (folder / "maps.tsv").exists()
-    mappings = read(folder / lineages.MAPPING)
+    compact = compact_context(table((folder / "manifest.tsv").read_bytes()))
+    mappings = (lineages.regional_view(merged, read(folder / full.MAPPING)) if compact
+                else read(folder / lineages.MAPPING))
     sources, expected, holds = {}, {}, set()
     for name in lineages.active_networks(folder):
         panel = Panel.read(folder / (name + ".jsonl"))

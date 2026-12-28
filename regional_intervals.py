@@ -4,6 +4,7 @@ from hashlib import sha256
 from pathlib import PurePosixPath
 import re
 
+import lead_replay
 from schema_v1 import Span, decode, encode, number, require
 
 
@@ -223,6 +224,7 @@ def build(panel, validation, files, manifest, table):
     require(INPUTS <= files.keys() and panel.build == "GRCh37", "Incomplete regional interval inputs")
     metadata = {r["file"]: r for r in manifest}
     artifacts = {}
+    registered = lead_replay.pins(table) if any(r.get("source_sha256") for r in manifest) else {}
 
     def read(name, filename):
         path = f"context/{name}/{filename}"
@@ -236,8 +238,11 @@ def build(panel, validation, files, manifest, table):
                 f"Invalid regional source {path}")
         if filename in ("main.tsv", "main_pairs.tsv", "main_leads.tsv"):
             header = decode(files[name+".jsonl"].split(b"\n", 1)[0])
-            require(header["measurements"] == source["sha256"], f"Unbound measurements {path}")
+            original = lead_replay.measurement_hash(source, registered)
+            require(header["measurements"] == original, f"Unbound measurements {path}")
         artifacts[path] = {k: source[k] for k in ("repository", "path", "revision", "sha256")}
+        if source.get("source_sha256"):
+            artifacts[path]["source_sha256"] = source["source_sha256"]
         return path, table(files[path])
 
     checks = map(decode, validation.splitlines())

@@ -9,7 +9,7 @@ The family records identify 878 parent–child pairs, including 208 with
 unknown direction. A review of first-degree relationships also identified
 506 full-sibling pairs. Some relatives have no measured segment in the collection.
 
-[Browse the forty-five-panel release](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/README.md)
+[Browse the forty-five-panel release](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/README.md)
 for the individual files, counts, and companion links. The primary
 panels span Upper Paleolithic and Mesolithic through Early Modern Europe (including Initial/Upper Paleolithic, Late Glacial, and Mesolithic Europe, Neolithic/Copper
 Age and Steppe–Bronze Age Central Europe, Balkans/Adriatic Iron Age, Viking-Age
@@ -31,10 +31,10 @@ supplemental lineage tables (`context/supplemental/*.tsv`).
 | Question | File in the release |
 |---|---|
 | Who shares a measured chromosome segment? | `merged.jsonl` |
-| Where else did the same screen find possible sharing? | [Regional candidate intervals](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/context/merged/regional_intervals.jsonl) |
-| Which parent–child and reviewed sibling relationships can I look up? | [Relationship table](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/context/merged/relationships.tsv) |
+| Where else did the same screen find possible sharing? | [Regional candidate intervals](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/context/merged/regional_intervals.jsonl) |
+| Which parent–child and reviewed sibling relationships can I look up? | [Relationship table](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/context/merged/relationships.tsv) |
 | What family relationships or unresolved leads were recorded? | `context/merged/pedigrees.jsonl`, `context/merged/validation.jsonl`, and `context/merged/date_overrides.tsv` |
-| Which Jewish comparisons passed the screen, including previous tests of missing pairs? | [Pair decisions](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/context/jewish/review/decisions.tsv), `context/merged/validation.jsonl` and [regional candidates](releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c/context/jewish/review/regional.tsv) |
+| Which Jewish comparisons passed the screen, including previous tests of missing pairs? | [Pair decisions](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/context/jewish/review/decisions.tsv), `context/merged/validation.jsonl` and [regional candidates](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/context/jewish/review/regional.tsv) |
 | Which Y or mitochondrial branches were reported or recovered? | `context/merged/lineages.jsonl`, `context/supplemental/*.tsv` and the source files they identify |
 | Which studies included a person, and where did the evidence come from? | `membership.tsv` and `manifest.tsv` |
 
@@ -53,7 +53,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c"
+export COLLECTION="$PWD/releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

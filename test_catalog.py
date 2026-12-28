@@ -2,6 +2,7 @@
 from collections import Counter
 import json
 import family_review
+import lead_replay
 import pair_reviews
 import jewish_review
 import regional_intervals
@@ -25,37 +26,16 @@ from catalog import (EXPLORATORY_ROLES, HERE, JEWISH_ROLES, LEVANT_MODERN_ROLES,
 CORE_5_PANEL = "d59993f6d77ef741a91fb700c0747d34860d5278f9ede1f77550eba7f4d290c5"
 LEGACY_28_V0 = "dc80a7b6bedb8db195b3ad3a0367a9960c2357a7b09e26de7481b296d172ae5a"
 PREV_CANONICAL = "fefae2d7bd6f2e565c8e517b74bc5ad549d04cba6f22e1f48071a6184967c15d"
-# Full historical archive inventory; opt in with VERIFY_ALL_ARCHIVES=1 when refactoring legacy compatibility.
-ARCHIVED_RELEASES = (
-    "d161a081d1996c69996ca11a00ab9d09109cf79f7b9546dd69ac3633483f0ad3",
-    "c78b7e05cd8e84aa61dad7eb6591f0961ae1ea94de771eab0873a9910d9382c1",
-    "393ff1c403a9613b0b9c4381fd9216e3447b06d8bf5b285e8a927c086eada34c",
-    "d374a4414fffaf5727cf1d20e6e4c4803a7b03154c4d4bbd06e7ce6e61c167a5",
-    "ac3643e7e47b3d867428e1a0465212121fae27806141b762c2bf128841db6175",
-    "dcf30796a3b723b9e0aa716a14a69ad2887b56ec6455d699bf11bcc13b4b2a11",
-    "cdffac3fd021b5902c1ca759ecfd76219d65ad5d9ccf82fa38d01224a31ca209",
-    "5baabc1682f1870c73314012cdc4ab30120ff16dcfc6704e9db0b835a8a817d9",
-    "6791e2640deff360457838324ca529c883266cdd8353c32513e763f5e04b9ca3",
-    "a5cd52363113bce90d7d659ef0550c0a27af39c5508a30747c4ca75bde75ca48",
-    "325e517e1ce0620f4acaba827fe92c54e71c53f08be578119a81a0eb05704c78",
-    "6236c6ae1db4b901d7b431d449b22142774d71c3da9a832d16ef00428b5da4a5",
-    "da650205be64876c2617607b723ded141bec20ee7fe5d45eb8b24d343116dc5f",
-    "aeec015625d356661ea6e0454a48e4efd84e174e8534ebc90382f0bab9b8d80b",
-    "a12da9f71af1af11616c1c21410806f6240eab2b613e8077a56ba2de474f4525",
-    "073ec56aba7e41b30f4d0c8e9205b6fba10ceae189a7aa36d4cde8ab5125864b",
-    "cd1cc150202b1515f8860c976a29541755f3b283436b996a08c0a5ac684f043a",
-    "d9ddd37cd2a9c5d9e5466706c9f0d8bbc1c789629c45fbaa80bf65ef146f8d9c",
-    "95803805d819495fb9b2b20cf2f14bcf6b26a6fd69c2927fcb917a8bf6d028f1",
-    "d677899aeffd7e57a05ae9912dbf13b41a747791e225982a9c20bbf8ea033fdf",
-    "2fa6aa3bc88d68ed3d8f78e5aea589dd3af0fe35351a0dc4332681c3cabb61bf",
-    "d149e9c352d16064bcd1be39a5c7b49091a1bb405d7d447d692cfa22ad037003",
-    "7a520ab9a9f1c345d311d385ad904527ffd23996985d00abd31d7f679e9ccb1e",
-    "7348bc78c18b3d22ea4973e31ac9ca85fe36ea3d7542bf6155cc271c2b821c49",
-    "1702f433214e1fbc43bfd3131b117a3152ba4c738ca63ac293a4001c9c935037",
-    "0da4119fa5f4ff4be87548b70d832cfb356538c760dfa833c5f0f41da7e56ebd",
-    "aeae696a32e0949b0f52783f68877e0758d1001d1138f9ce80976d8256605947",
-    "ca634257abef6cd5e86aad45b3ee1530655a66a6a6e558ba88ae4988dbc09c35",
-)
+PRE_COMPACT = "a836c695d7c894c16a7893174d265b37286dad636b4b9d9513a86b7bc6a9509c"
+
+
+def published_archives():
+    """Check every published snapshot, keeping local trial folders outside the inventory."""
+    if (HERE / ".git").exists():
+        paths = subprocess.check_output(["git", "ls-files", "--", "releases/*/manifest.tsv"], cwd=HERE,
+                                        text=True).splitlines()
+        return {Path(path).parent.name for path in paths}
+    return {p.parent.name for p in (HERE / "releases").glob("*/manifest.tsv")}
 
 
 def sources(folder):
@@ -339,26 +319,23 @@ class Collection(unittest.TestCase):
     def test_regional_lineage_scope(self):
         result = self.base_result
         merged = self.base_merged
-        header, *reg_rows = map(json.loads, result[lineages.MAPPING].splitlines())
+        self.assertNotIn(lineages.MAPPING, result)
+        header, *reg_rows = lineages.regional_view(merged, map(json.loads, result[full.MAPPING].splitlines()))
         self.assertEqual(header, dict(kind="lineages", schema=1, release=merged.digest))
         self.assertFalse([r for r in reg_rows if r["kind"] == "mapping"])
         seen, keys, blocked = set(), set(), set()
-        for name in lineages.STUDY71_WEST_EURASIAN_ROOTS_NETWORKS:
+        aadr_people = {r["genetic_id"] for r in table(result[lineages.ARCHIVE])}
+        supp_shas = {digest(result[p]) for p in supplemental.tables(result)}
+        for name in lineages.active_networks(result):
             panel = parsed(result[name+".jsonl"])[1]
             head, *rows = map(json.loads, result[lineages.path(name)].splitlines())
             self.assertEqual(head["release"], panel.digest)
             self.assertTrue(seen.isdisjoint(panel.people))
             seen.update(panel.people)
-            allowed_sha = ({lineages.SHA256, lineages.CARRION_SHA256} if name == "roman_iberia"
-                           else {lineages.SHA256, lineages.FELDMAN_ZIP_SHA256} if name == "oceania_isea"
-                           else {lineages.SHA256, lineages.SIRAK_ZIP_SHA256} if name == "americas"
-                           else {lineages.SCHUETZ_ZIP_SHA256, lineages.GOLUBINSKI_ZIP_SHA256} if name == "sarmatian_wielbark"
-                           else {lineages.GHALICHI_ZIP_SHA256} if name == "kazakh_elite_nomads"
-                           else {lineages.GRETZINGER_ZIP_SHA256} if name == "slavic_period"
-                           else {lineages.SHA256, lineages.SKOURTANIOTI_JIA_ZIP_SHA256} if name == "south_caucasus"
-                           else {lineages.SHA256, lineages.PRJEB92396_SHA256, lineages.PRJEB43107_WIN1_SHA256} if name == "late_medieval_early_modern_europe"
-                           else {lineages.SHA256})
-            supp_shas = {digest(result[p]) for p in supplemental.tables(result)}
+            allowed_sha = {src.source_sha256 for src in lineages.PANEL_EXTERNAL_SOURCES.get(name, ())}
+            if panel.people.keys() & aadr_people:
+                allowed_sha.add(lineages.SHA256)
+            self.assertEqual(allowed_sha, {r["source_sha256"] for r in rows if r.get("method") == "archive"})
             for r in rows:
                 if r["kind"] == "hold":
                     blocked.add((r["a"], r["b"]))
@@ -419,7 +396,7 @@ class Collection(unittest.TestCase):
                   ("people","any_reported","y_reported","mt_reported","any_unflagged",
                    "y_unflagged","mt_unflagged","missing_calls","held_pairs")]
         self.assertEqual(totals, [14387,12609,7172,11468,10503,5592,10016,3146,34])
-        calls = {(r["person"],r["system"]): r for name in lineages.STUDY71_WEST_EURASIAN_ROOTS_NETWORKS
+        calls = {(r["person"],r["system"]): r for name in lineages.active_networks(result)
                  for r in map(json.loads, result[lineages.path(name)].splitlines())
                  if r["kind"] == "observation" and r["method"] == "archive"}
         self.assertNotIn(("QED-7.SG","Y"), calls)
@@ -580,15 +557,12 @@ class Collection(unittest.TestCase):
             assemble(self.core_files)
 
     def test_extended_release(self):
-        # Verify the 5-panel core fixture, pre-maps.tsv legacy milestone, and immediately preceding canonical release;
-        # set VERIFY_ALL_ARCHIVES=1 to replay all frozen historical release directories.
-        for sha in (CORE_5_PANEL, LEGACY_28_V0, PREV_CANONICAL):
-            folder = HERE / "releases" / sha
-            self.assertEqual(verify(folder), folder.name)
+        snapshots = {CORE_5_PANEL, LEGACY_28_V0, PREV_CANONICAL, PRE_COMPACT}
         if os.environ.get("VERIFY_ALL_ARCHIVES") == "1":
-            for sha in ARCHIVED_RELEASES:
-                folder = HERE / "releases" / sha
-                self.assertEqual(verify(folder), folder.name)
+            snapshots.update(published_archives())
+        for sha in sorted(snapshots):
+            with self.subTest(release=sha):
+                self.assertEqual(verify(HERE / "releases" / sha), sha)
         prev29_s57 = HERE / "releases" / PREV_CANONICAL
         result = self.base_result
         index_text = result["README.md"].decode()
@@ -704,15 +678,16 @@ class Collection(unittest.TestCase):
         result = self.base_result
         supp_path = "context/supplemental/prjeb53564_mt.tsv"
         supp_sha = digest(result[supp_path])
+        networks = lineages.active_networks(result)
         all_obs = [
-            r for name in lineages.MEDIEVAL_NW_NETWORKS
+            r for name in networks[:networks.index("medieval_nw_europe") + 1]
             for r in map(json.loads, result[lineages.path(name)].splitlines())
             if r["kind"] == "observation"
         ]
         supp_obs = {r["person"]: r for r in all_obs if r["method"] == "markers" and r["system"] == "mt"}
         supp_y_obs = {r["person"]: r for r in all_obs if r["method"] == "markers" and r["system"] == "Y"}
         arch_obs = {(r["person"], r["system"]): r for r in all_obs if r["method"] == "archive"}
-        # 117 PRJEB53564 mt recoveries + 1 Study 66 LAK009.AG Y recovery in MEDIEVAL_NW_NETWORKS
+        # 117 PRJEB53564 mt recoveries + 1 Study 66 LAK009.AG Y recovery through medieval NW Europe
         self.assertEqual(len(supp_obs), 117)
         self.assertEqual(set(supp_y_obs), {"LAK009.AG"})
         self.assertEqual((supp_y_obs["LAK009.AG"]["branch"], supp_y_obs["LAK009.AG"]["support"]), ("I-Z58", "supported"))
@@ -755,7 +730,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(fake_y["flags"], ["Review manual Y annotation UNLISTED_MANUAL_Y"])
         # Tampering with supplemental identity, assay, digest, or marker provenance fails verification
         main_panels = {n: parsed(result[f"{n}.jsonl"])[1]
-                       for n in (*lineages.STUDY71_WEST_EURASIAN_ROOTS_NETWORKS, "jewish")}
+                       for n in (*lineages.active_networks(result), "jewish")}
         for i, (mutate, pattern) in enumerate((
             (lambda rows: next(r for r in rows if r["genetic_id"] == "R11109.SG").update(master_id="WRONG"),
              "Supplemental identity or assay mismatch"),
@@ -1170,7 +1145,15 @@ class Collection(unittest.TestCase):
                     if row["repository"] == repo and row["role"] != "additional":
                         dest = folder / row["path"]
                         dest.parent.mkdir(parents=True, exist_ok=True)
-                        dest.write_bytes(self.files[row["file"]])
+                        raw = self.files[row["file"]]
+                        if row.get("source_sha256"):
+                            raw = (HERE / "releases" / PRE_COMPACT / row["file"]).read_bytes()
+                            self.assertEqual(digest(raw), row["source_sha256"])
+                        dest.write_bytes(raw)
+                if repo == "adna-cross-site-kinship":
+                    frozen = folder / family_review.PROFILE_INPUT
+                    frozen.parent.mkdir(parents=True, exist_ok=True)
+                    frozen.write_bytes((HERE / "releases" / PREV_CANONICAL / catalog.HISTORICAL_PROFILES).read_bytes())
                 git("add", ".")
                 git("commit", "-qm", "Test fixture", "--allow-empty")
             first = collect(root)
@@ -1184,6 +1167,13 @@ class Collection(unittest.TestCase):
             self.assertIn("additional/jewish-genetics/trial.jsonl", second)
             self.assertEqual(self.base_result["merged.jsonl"].splitlines()[1:],
                              second["merged.jsonl"].splitlines()[1:])
+            # Even a changed study input outside the live source list must fail collection.
+            folder = root / "adna-cross-site-kinship"
+            frozen.write_bytes(self.files[catalog.HISTORICAL_PROFILES])
+            git("add", ".")
+            git("commit", "-qm", "Replace the study snapshot with the larger union")
+            with self.assertRaisesRegex(ValueError, "frozen family profile"):
+                collect(root)
 
     def test_generic_poseidon_observations_adapter(self):
         # Generic poseidon_observations handles clean, missing, multi-branch, and provisional '(?)' calls
@@ -1407,7 +1397,7 @@ class Collection(unittest.TestCase):
         ))
         merged_lins = [json.loads(l) for l in result[full.MAPPING].splitlines()[1:]]
         self.assertIn(("PCA0333.SG", "PCA0386.SG"), {(r["a"], r["b"]) for r in merged_lins if r["kind"] == "hold"})
-        reg_lins = [json.loads(l) for l in result[lineages.MAPPING].splitlines()[1:]]
+        reg_lins = lineages.regional_view(self.base_merged, map(json.loads, result[full.MAPPING].splitlines()))
         self.assertIn(("PCA0333.SG", "PCA0386.SG"), {(r["a"], r["b"]) for r in reg_lins if r["kind"] == "hold"})
         # Tampering with viking_scandinavia focal window fails verification
         self.change_table("context/viking_scandinavia/main_windows.tsv",
@@ -1596,7 +1586,7 @@ class Collection(unittest.TestCase):
             p = parsed(result[f"{pname}.jsonl"])[1]
             self.assertEqual((len(p.people), len(p.links)), (n_people, n_links))
             self.assertIn(f"context/{pname}/distant_leads.tsv", result)
-            self.assertIn(f"context/{pname}/seam_leads.tsv", result)
+            self.assertNotIn(f"context/{pname}/seam_leads.tsv", result)
             # Surface-pass panels must contain strictly within-site links (0 cross-site links)
             roster = {r["genetic_id"]: r for r in table(result[f"context/{pname}/people.tsv"]) if r["group"] == "focal"}
             for lk in p.links:
@@ -2387,7 +2377,7 @@ class Collection(unittest.TestCase):
                  trigger="0", joint="0", reproducible="0", original="quarantine"),
             *(dict(a=f"C{i}", b=f"D{i}", scope="within_cohort", geo="cross_site", z="4.2", z_tv="2.6",
                    trigger="0", joint="0", reproducible="0", original="genome")
-              for i in range(catalog.MAX_NONQUALIFYING_LEAD_ROWS + 5)),
+              for i in range(lead_replay.MAX_NONQUALIFYING_LEAD_ROWS + 5)),
             dict(a="TV1", b="TV2", scope="within_cohort", geo="within_site", z="2.0", z_tv="1.5",
                  trigger="0", joint="0", reproducible="0", original="genome"),
         ]
@@ -2410,7 +2400,7 @@ class Collection(unittest.TestCase):
         bulk_exhaust = [
             dict(a=f"P{i}", b=f"Q{i}", scope="within_cohort", geo="within_site", z="3.6", z_tv="1.8",
                  trigger="0", joint="0", reproducible="0", original="genome")
-            for i in range(catalog.MAX_NONQUALIFYING_LEAD_ROWS + 1)
+            for i in range(lead_replay.MAX_NONQUALIFYING_LEAD_ROWS + 1)
         ]
         with self.assertRaisesRegex(ValueError, "Unfiltered screening exhaust"):
             catalog.check_context_hygiene(lead_spec, {"context/future_panel/main_leads.tsv": tsv(bulk_exhaust)})

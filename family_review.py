@@ -1,5 +1,6 @@
 """Reconcile the Study 66/67 family decisions without changing any measured link."""
 from collections import defaultdict
+from hashlib import sha256
 
 from pair_reviews import (FAMILY, REVIEW, STUDY66, STUDY67, indexed, pair, pair_ab)
 from schema_v1 import decode, encode, number, require
@@ -11,34 +12,30 @@ LATER = f"context/{STUDY67}/"
 MATERNAL = "CORRUPTED_PUB_MATERNAL_MTDNA_CONFLICT"
 
 
-STUDY66_PROFILES_BASELINE = (
-    "66_historical_metadata_and_pedigrees/outputs/unified_historical_profiles.tsv",
-    "78c8f05d9f8f79e23909b6f78ee86036b2a53937ba92750bde157b67d9a19e9b",
-)
+# The study used a 13,955-person snapshot. The eight score and evidence
+# files are needed for replay. The ninth input is a provenance reference.
+INPUTS_SHA256 = "6ae253dfe7782cd73ac155b2217e729872afce2f63028b8e3e37834a0811a951"
+PROFILE_INPUT = "66_historical_metadata_and_pedigrees/outputs/unified_historical_profiles.tsv"
+LEDGERS = frozenset({
+    EARLIER + "module_a1_final_disposition.tsv", EARLIER + "phase2a_first_degree_global.tsv",
+    f"evidence/{STUDY66}.jsonl", f"evidence/{STUDY67}.jsonl",
+    LATER + "study67_all_scored_first_degree.tsv", LATER + "study67_verified_pc_disposition.tsv",
+    LATER + "study67_verified_full_siblings.tsv", LATER + "study67_forensic_anomalies.tsv",
+})
 
 
 def check_inputs(files, table):
-    """Bind the exported review to the exact ledgers in this collection."""
-    rows = table(files[INPUTS])
-    ledger_paths = {EARLIER + "module_a1_final_disposition.tsv",
-                    EARLIER + "phase2a_first_degree_global.tsv", f"evidence/{STUDY66}.jsonl",
-                    f"evidence/{STUDY67}.jsonl", LATER + "study67_all_scored_first_degree.tsv",
-                    LATER + "study67_verified_pc_disposition.tsv", LATER + "study67_verified_full_siblings.tsv",
-                    LATER + "study67_forensic_anomalies.tsv"}
-    manifest_rows = table(files["manifest.tsv"])
-    manifest_by_file = {r["file"]: r for r in manifest_rows if r["repository"] == "adna-cross-site-kinship"}
-    prof_row = manifest_by_file.get("context/merged/historical_profiles.tsv")
-    require(prof_row is not None, "Missing historical profiles manifest row")
-    expected = {(manifest_by_file[f]["path"], manifest_by_file[f]["sha256"]) for f in ledger_paths if f in manifest_by_file}
-    if prof_row["path"] == STUDY66_PROFILES_BASELINE[0]:
-        expected.add((prof_row["path"], prof_row["sha256"]))
-    else:
-        expected.add(STUDY66_PROFILES_BASELINE)
-        prof_ids = {r["genetic_id"] for r in table(files["context/merged/historical_profiles.tsv"])}
-        review_ids = {r[k] for r in table(files[REVIEW]) for k in ("a", "b")}
-        require(review_ids <= prof_ids, "Extended historical profiles missing reviewed people")
-    require(len(rows) == len(expected) == len(ledger_paths) + 1 and
-            {(r["path"], r["sha256"]) for r in rows} == expected, "Changed family review inputs")
+    """Verify the nine original study references without consulting current union metadata."""
+    require(sha256(files[INPUTS]).hexdigest() == INPUTS_SHA256, "Changed family review inputs")
+    inputs = {r["path"]: r["sha256"] for r in table(files[INPUTS])}
+    ledgers = [r for r in table(files["manifest.tsv"])
+               if r["file"] in LEDGERS and r["repository"] == "adna-cross-site-kinship"]
+    require(len(ledgers) == len(LEDGERS) and {r["file"] for r in ledgers} == LEDGERS
+            and len(inputs) == len(LEDGERS) + 1 and PROFILE_INPUT in inputs
+            and {r["path"]: r["sha256"] for r in ledgers} ==
+                {path: value for path, value in inputs.items() if path != PROFILE_INPUT},
+            "Changed family review inputs")
+    return inputs[PROFILE_INPUT]
 
 
 def decisions(files, table, parents, old):

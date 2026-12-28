@@ -22,7 +22,7 @@ Every release lives in an immutable folder under `releases/<SHA>/`, named by the
 | `context/merged/date_overrides.tsv` | Release-bound audited calendar corrections (`15` upstream AADR date typos) formatted for Discovery `--dates` |
 | `context/merged/historical_profiles.tsv` | Unified `14,475`-row historical, cultural, osteological, and site metadata table outside the measured graph |
 | `context/<panel>/lineages.jsonl` | Reported and BAM-recovered Y and mitochondrial observations for one panel (`context/jewish/exploratory_lineages.jsonl` for the exploratory Jewish panel) |
-| `context/merged/lineages.jsonl` | Standalone deduplicated lineage observations and holds for all historical people (`regional_lineages.jsonl` covers regional panels only) |
+| `context/merged/lineages.jsonl` | Standalone deduplicated lineage observations and holds for all historical people |
 | `context/merged/projection.jsonl` | Optional release-bound tree projection (`Yleaf YFull 14` and `PhyloTree RSRS 17.2`) built from `trees.tsv` and `y_crosswalk.tsv` |
 | `context/supplemental/*.tsv` | Canonical 21-column BAM-recovered marker lineage tables attached alongside archive records |
 | `counts.tsv`, `membership.tsv`, `identities.tsv`, `maps.tsv`, `manifest.tsv`, `checksums.tsv` | Exact counts, panel participation and `map_id` ownership, reviewed shared identities, coordinate-map declarations, source tree revisions, and file digests |
@@ -35,7 +35,20 @@ Provenance stays separated by design. The network builder supplies measured inte
 - **Map-ID compatibility guard (`maps.tsv`):** Every `main` and `evidence` source declares a `map_id` in [maps.tsv](maps.tsv) (for example, `grch37_1240k_std` for standard GRCh37 AADR/Poseidon 1240K/2M screens vs. `grch37_pacific_offset`, `grch37_armenia_offset`, `grch37_mediterranean_legacy`, and `grch37_jewish_imputed`). Each segment keeps its original bounds, `map_id`, and source-prefixed reference. `min_cm: "4"` controls traversal overlap, not acceptance of new kin. Overlapping sources on the **same** `map_id` may contribute segments touching the same person; any endpoint carrying active intervals or entries from two different `map_id`s aborts publication.
 - **Overlapping cohort layers (`role: evidence`):** Slices over already-registered canonical people register as `role: evidence` JSONL files (`kind: "evidence_layer"`, `schema: 1`, `build: "GRCh37"`, `min_cm: "4"`, matching `map_id`). Records may include optional `person_check` assertions (`id`, `master_id`, `assay`), `link` segments (deduplicated cleanly if identical to an existing `(pair, span)`), and pedigree `arm` records (including `hold` arms). No `link` in `merged.jsonl` may cross any held pair.
 - **Pedigree rebinding, legacy compatibility, and review tables:** During refresh, [catalog.py](catalog.py) verifies source panel digests, reviewed identities, assays, and membership before rebinding `pedigrees.jsonl` records (`birth`, `recorded`, `parent_child`, `screen_segment`, `lead`, and `hold` arms) to the merged digest. Archived snapshots predating `maps.tsv` remain verifiable offline under the legacy `source-labelled-union-v1` protocol. Auxiliary review tables under `context/` stay outside the measured graph and never add edges on their own.
-- **Screening-exhaust boundary (`CONTRIBUTING.md`):** New panels registered in `sources.tsv` carry only compact replay tables (`catalog.py` rejects newly added `seam_leads.tsv` entries and bulk non-qualifying `trigger=0, joint=0` / `cross_panel` rows in `main_leads.tsv` or `tv_only_leads.tsv`), leaving raw prescreen and diagnostic exhaust in the originating study repository.
+
+## Regional panels and union metadata
+
+[The panel registry](panel_registry.py) orders the regional panels by admission group. Each release includes complete groups in order. A panel’s specification selects the screening protocol, roster exceptions and external annotation sources used to verify its people, pedigrees, measured intervals and lineage observations. The Pacific panel also contributes regional lineages. The Jewish panel supplies the remaining observations in the combined file.
+
+[The union input table](union_pins.tsv) records the reviewed SHA-256 digests of `regional_annotations.tsv`, `trees.tsv`, `y_crosswalk.tsv` and `historical_profiles.tsv`. The `through` column names the last panel in the release’s regional inventory. For inventories with several versions, `when_present` names the file that identifies a later version. A dash selects the default version or marks an absent table in a digest column. [The verifier](union_metadata.py) requires one matching version and checks each profile’s identifier, master identifier, panel memberships and primary panel against the merged graph. The earliest family releases predate the annotation extract.
+
+## Compact screening tables
+
+`context_policy=compact-v1` applies to every row of new manifests. The registry leaves `seam_leads.tsv` and bulk screening results in the study repository. [The screening checks](lead_replay.py) retain focal pairs that triggered either screen, met joint or reproducibility criteria, entered quarantine or qualified for the relaxed cross-site review. Window tables, relationship controls, family edges and distant leads also identify pairs needed for replay. The main and transversion-only screens share the selected pairs. New panel exports supply these rows directly.
+
+For 36 earlier tables from 19 panels, [lead_extracts.tsv](lead_extracts.tsv) identifies the reviewed source and extract by path and SHA-256. Each retained row preserves the original fields and adds `source_line`, the study file’s one-based line number including the header. In `manifest.tsv`, `sha256` and `bytes` describe the packaged file. Only extracts carry a `source_sha256` value, which identifies the complete study file. The panel’s `measurements` digest continues to identify its original main screen.
+
+Offline verification checks each extract against the registered digest pair, panel owner, source path and revision. A refresh or `--check` also reads the original committed tables, repeats the selection and checks the resulting bytes. The pair validation and interval headers identify the packaged tables. The interval header also records the original digest for each extract. Earlier releases without `context_policy` retain their original full tables and indexes.
 
 ## Pair reviews and archived pedigree merges
 
@@ -128,7 +141,9 @@ The validation file includes previous tests only for missing pairs whose exact a
 
 ### Reviewing family relationships together
 
-When `study66_67_relationships` is present, [family_review.py](family_review.py) checks the hashes of nine archived inputs and reconstructs the decisions from the Study 66 and 67 ledgers. The layer adds no intervals. Only this reviewed layer can replace an equally ranked `recorded` description. The original descriptions and failed checks remain in the source files and validation record. Identity holds, previously identified parents and the direction of every existing parent–child record remain protected.
+[The family review](family_review.py) verifies the original nine-entry `study66_67_relationships/inputs.tsv` ledger by digest. Eight score and evidence files travel with the release and reproduce the Study 66 and 67 decisions offline. The ninth entry identifies the 13,955-person profile table used by Study 66. A refresh or `--check` verifies that table at the recorded source revision. Offline verification checks its original digest in the ledger. The live union has 14,475 profiles and its own reviewed digest.
+
+The family review layer adds no intervals. Only this reviewed layer can replace an equally ranked `recorded` description. The original descriptions and failed checks remain in the source files and validation record. Identity holds, previously identified parents and the direction of every existing parent–child record remain protected.
 
 The [trio check](verify_trio.py) uses the accepted `full_sibling` rows in the release alongside Discovery's parent–child constraints and audited dates. The two observed arms are evaluated separately. A shared sibling never creates another pair. A direct comparison inconsistent with the implied shared parent keeps the sibling classification under review. The review leaves the measured evidence and the pair validation tier intact.
 
@@ -157,7 +172,7 @@ describes one selected link and all the candidates in its source row.
 |---|---|
 | `a`, `b`, `ref` | Sorted canonical assay IDs and the exact measured link reference, including the original study IDs |
 | `network`, `map_id`, `protocol`, `pair_status` | Owning panel, genetic map, `regional-main` or `regional-tv-only`, and the existing assessment of the pair |
-| `sources` | The screen and window each cite a file and one-based row number including the header. When present, the draws file uses the canonical assay IDs, arm and draw number. |
+| `sources` | The screen and window each cite a release file and one-based line number including the header. In an extract, follow `source_line` to the original study row. When present, the draws file uses the canonical assay IDs, arm and draw number. |
 | `screen` | Genome-wide marker counts (`overlap`, `tv`), mismatch ratios, standardized scores and original decisions. The `trigger` flag records entry through the genome-wide threshold. |
 | `selected.span` | Chromosome, inclusive physical start and end in base pairs, then genetic start and end in cM, as in the measured link |
 | `selected.markers` | Window-specific site counts, observed and expected mismatches, ratios and allele excess. In a transversion-only run, the two marker columns describe the same sites. |
@@ -216,6 +231,8 @@ this companion. Older releases lack all three and replay unchanged.
 
 ## Lineage gating, supplemental BAM standard, and tree projection
 
+[The regional view](regional_lineages.py) selects observations for people with at least one regional membership in `merged.jsonl` and holds whose two endpoints qualify. A shared person therefore remains visible. `context/lineage_counts.tsv` reports counts by regional panel. For older releases the verifier still rebuilds `context/merged/regional_lineages.jsonl` in its original format, including source mappings where required.
+
 ### Automatic-grouping eligibility
 
 When a shared person's observation appears in both the Jewish and regional exports, [combined_lineages.py](combined_lineages.py) verifies exact agreement across exports and emits the deduplicated observation once in standalone `context/merged/lineages.jsonl` (requiring zero `--source` arguments in Discovery). Modern participants have no lineage records here.
@@ -255,9 +272,11 @@ From the repository root, run `python3 -B catalog.py` to refresh the local colle
 
 Each release is built in a temporary directory and verified byte-for-byte before the relative `current` symlink swaps atomically. Identical refreshes leave `current` unchanged, earlier directories under `releases/` remain verifiable, and any malformed panel, build mismatch, unreviewed duplicate, or cross-map active overlap aborts publication with the last valid snapshot intact.
 
+Keep every published release under its original digest so that cited results remain reproducible. Refreshes never prune older snapshots. A portable copy needs just the chosen release and the registry code and verification tables for offline checking. The local `current` pointer is independent of the published links. The full archive test selects Git-tracked releases in a checkout and all release folders in an exported copy.
+
 | Command | Verification scope |
 |---|---|
-| `python3 -B catalog.py --check` | Compare `current` byte-for-byte with committed sibling sources and the rebuilt union |
+| `python3 -B catalog.py --check` | Compare `current` byte-for-byte with a fresh assembly from committed sibling inputs |
 | `python3 -B catalog.py --verify current` | Verify a release offline from its saved panel inputs and `checksums.tsv` |
 | `python3 -B verify.py` | Replay lineage mappings, shared identities, holds, historical starts, and modern placement routes in Discovery |
 | `python3 -B verify.py --all-lineages` | Replay every regional, Jewish, and combined lineage search and check pair counts |
