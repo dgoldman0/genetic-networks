@@ -1,12 +1,13 @@
 # Research guide
 
-Use this guide to run pedigree and lineage searches on the collection with [Genetic Network Discovery](https://github.com/dgoldman0/genetic-network-discovery) and read the results without overinterpreting them.
+Search regional candidate intervals here with Python, or use [Genetic Network Discovery](https://github.com/dgoldman0/genetic-network-discovery) to trace pedigree paths and compare lineages.
 
 ## How the collection is organized
 
-Every published release contains three layers of data:
+The current collection separates four kinds of evidence.
 
 - **Measured DNA segments** (`merged.jsonl` or `<panel>.jsonl`) — published chromosome intervals linking pairs of individuals, plus modern starting entries where available.
+- **Regional candidate intervals** (`context/merged/regional_intervals.jsonl`) — all stretches from the original screen behind each selected regional window, with separate repeatability results where available.
 - **Family context and holds** (`context/.../pedigrees.jsonl`) — burial date bounds, recorded relationships, screened contacts, and pairs held back as duplicates, twins, sparse-coverage checks, or disputed dates.
 - **Uniparental lineages** (`context/.../lineages.jsonl`, plus optional `context/merged/projection.jsonl`) — reported and BAM-recovered Y and mitochondrial haplogroups.
 
@@ -21,7 +22,7 @@ Keep three interpretive rules in mind before running any search:
 Every release sits in an immutable directory under `releases/<SHA>/`. Set `COLLECTION` once per analysis and verify the snapshot offline before querying it:
 
 ```sh
-export COLLECTION="$PWD/releases/cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3"
+export COLLECTION="$PWD/releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4"
 python3 -B catalog.py --verify "$COLLECTION"
 ```
 
@@ -33,7 +34,33 @@ In a locally refreshed checkout, `COLLECTION="$(readlink -f current)"` resolves 
 - **Use a single `<panel>.jsonl`** when working inside one study's original register or inspecting pending measurement proposals.
 - **Use `alternatives/`** for sensitivity or specialized panels outside the union (the `8 cM` Jewish exploratory panel and the post-0 CE Levant/Arabia/Nubia modern-entry panel). Keep `archive/` baselines separate to avoid duplicating profiles.
 
-Browse [PANELS.md](PANELS.md) or the [release index](releases/cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3/README.md) to pick a specific panel.
+Browse [PANELS.md](PANELS.md) or the [release index](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/README.md) to pick a specific panel.
+
+### Search regional candidate intervals
+
+To find where else two people might share DNA, search their original
+regional screen by the exact person IDs in `merged.jsonl`. Run the
+[interval search](search_intervals.py) from the registry checkout.
+
+```sh
+python3 -B search_intervals.py "$COLLECTION" --pair A1821.AG KFP-6.SG
+python3 -B search_intervals.py "$COLLECTION" --person I1946.AG --region 2 170 180 --min-overlap-cm 4 --jsonl
+```
+
+The first search returns six candidates. On chromosome 1, the study
+selected 50.03–62.03 centimorgans (cM) within a candidate spanning
+13.94–183.55 cM. All 20 marker selections covered the selected window.
+How far the sharing extends on either side remains open.
+
+The second search finds a chromosome 2 candidate for I1946.AG and
+I1947.AG. Within it, 19 of 20 selections covered 162.71–174.71 cM.
+The four-centimorgan filter applies to the broader candidate. Check
+the narrower window separately. Omit the person to search everyone,
+or use `--chrom 2` for a whole chromosome.
+
+The [evidence labels](OPERATIONS.md#regional-candidate-intervals) distinguish
+a repeated window, a failed repeatability test and missing repeat data.
+Use these intervals for review. They supply no new paths through the network.
 
 ## 3. Find a family intermediary
 
@@ -55,7 +82,7 @@ Open `candidates.tsv` in each output folder. In the Erfurt run, `I14850.AG` rank
 
 ### Check the relationship between two people
 
-Find either ID in [relationships.tsv](releases/cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved. Each `full_sibling` row names a pair that passed family review. The table also includes five revised archive descriptions. Other relationships and holds remain in `pedigrees.jsonl`.
+Find either ID in [relationships.tsv](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved. Each `full_sibling` row names a pair that passed family review. The table also includes five revised archive descriptions. Other relationships and holds remain in `pedigrees.jsonl`.
 
 Discovery 0.8.3 follows full-sibling pairs as `recorded` contacts. Its trio search displays the source label but applies only the parent–child constraints. To test which of its dated models also give each verified sibling pair two shared parents, run the read-only [trio check](verify_trio.py) from the registry checkout with Discovery installed or in the neighboring checkout.
 
@@ -77,7 +104,7 @@ python3 -B -m genetic_network.pedigrees "$COLLECTION/merged.jsonl" \
   --max-intermediaries 2 --out work/erfurt-review
 ```
 
-For a chromosome search, include the regional candidates explicitly. In `intervals.tsv`, `basis=screen` identifies proposed spans. The inventory lists short calls even when they fall below the 4 cM minimum for grouping.
+To search the Jewish regional candidates with physical coordinates, include their screen file explicitly. In `intervals.tsv`, `basis=screen` identifies proposed spans. The inventory lists short calls even when they fall below the 4 cM minimum for grouping.
 
 ```sh
 python3 -B -m genetic_network.loci "$COLLECTION/merged.jsonl" \

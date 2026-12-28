@@ -4,6 +4,7 @@ import json
 import family_review
 import pair_reviews
 import jewish_review
+import regional_intervals
 import catalog
 import os
 from pathlib import Path
@@ -2090,6 +2091,59 @@ class Collection(unittest.TestCase):
         rows[0]["audit"] = "unrecognized"
         with self.assertRaisesRegex(ValueError,"Unmatched reserved window"):
             list(jewish_review.window_history(tables.__getitem__,pairs))
+
+    def test_regional_interval_release_preserves_existing_evidence(self):
+        before = HERE / "releases" / "cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3"
+        after = HERE / "releases" / "81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4"
+        self.assertEqual(verify(before), before.name)
+        self.assertEqual(digest((after/"checksums.tsv").read_bytes()), after.name)
+        old = {r["file"]: r["sha256"] for r in table((before / "checksums.tsv").read_bytes())}
+        new = {r["file"]: r["sha256"] for r in table((after / "checksums.tsv").read_bytes())}
+        self.assertEqual(new.keys()-old.keys(), regional_intervals.INPUTS | {regional_intervals.OUTPUT})
+        self.assertEqual({k for k, v in old.items() if new[k] != v}, {"manifest.tsv", "README.md"})
+        self.assertEqual([r for r in table((after / "manifest.tsv").read_bytes())
+                          if r["file"] not in regional_intervals.INPUTS],
+                         table((before / "manifest.tsv").read_bytes()))
+
+    def test_regional_intervals_recover_the_cited_source_rows(self):
+        result = self.base_result
+        header, *rows = map(json.loads, result[regional_intervals.OUTPUT].splitlines())
+        self.assertEqual(header["release"], self.base_merged.digest)
+        self.assertEqual(header["validation_sha256"], digest(result[pair_reviews.OUTPUT]))
+        self.assertEqual((header["pairs"], header["intervals"]), (3369, 41101))
+        self.assertEqual(len({r["network"] for r in rows}), 36)
+        self.assertEqual(Counter(r["protocol"] for r in rows), {"regional-main":3284, "regional-tv-only":85})
+        self.assertEqual(Counter(r["pair_status"] for r in rows), {"retained":3350, "unassessed":19})
+        self.assertEqual(header["relation"], dict(contains_selected=3369, same_chromosome=855,
+                                                  other_chromosome=36877))
+        self.assertEqual(header["support"], dict(selected_window=3369, baseline_only=37626,
+                                                 recurrent_window=85, below_threshold=21))
+        measured = {s.ref: s for s in self.base_merged.links if s.ref.split("/")[1] in regional_intervals.WINDOWS}
+        self.assertEqual(len(rows), len(measured))
+        # Recover the exact baseline strings and selected window from the cited input rows.
+        by_path = {}
+        for r in rows:
+            link = measured.pop(r["ref"])
+            self.assertEqual([r["a"],r["b"]], sorted((link.a,link.b)))
+            self.assertEqual(r["map_id"], self.base_merged.link_maps[link])
+            self.assertEqual(r["selected"]["span"], link.span.values())
+            self.assertEqual(sum(i["relation"]=="contains_selected" for i in r["intervals"]), 1)
+            for scope in ("screen","window"):
+                path, line = r["sources"][scope]
+                if path not in by_path:
+                    self.assertEqual(header["artifacts"][path]["sha256"], digest(result[path]))
+                    by_path[path] = result[path].decode().splitlines()
+                raw = by_path[path]
+                original = table((raw[0]+"\n"+raw[line-1]+"\n").encode())[0]
+                self.assertEqual(sorted([original["a"],original["b"]]), sorted(r["ref"].split("/")[2:]))
+                if scope == "screen":
+                    self.assertEqual(original["baseline"], ",".join(
+                        f"{i['chrom']}:{i['start_cm']}:{i['end_cm']}" for i in r["intervals"]))
+                else:
+                    self.assertEqual(original["window"], f"{link.span.chrom}:{link.span.start_cm}:{link.span.end_cm}")
+        self.assertFalse(measured)
+        self.assertEqual(sum(i["start_cm"]=="-0.03" for r in rows for i in r["intervals"]),37)
+        self.assertEqual(sum(i["replay"] is not None for r in rows for i in r["intervals"]),123)
 
     def test_jewish_replay_rejects_changed_decisions(self):
         data = table(self.files[jewish_review.PREFIX + "reserved.tsv"])

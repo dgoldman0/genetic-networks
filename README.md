@@ -3,11 +3,13 @@
 Explore published DNA matches across archaeological sites and periods.
 The forty-three panels and twelve `role: evidence` layers in this collection cover **13,955 historical people**.
 Researchers reported 7,591 chromosome intervals linking 3,856 pairs.
+For 3,369 of those pairs, you can also [search 41,101 candidate intervals](GUIDE.md#search-regional-candidate-intervals)
+from the screens that selected the reported windows. These candidates stay outside the graph.
 The family records identify 878 parent–child pairs, including 208 with
 unknown direction. A review of first-degree relationships also identified
 506 full-sibling pairs. Some relatives have no measured segment in the collection.
 
-[Browse the forty-three-panel release](releases/cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3/README.md)
+[Browse the forty-three-panel release](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/README.md)
 for the individual files, counts, and companion links. The primary
 panels span Mesolithic through Early Modern Europe (including Neolithic/Copper
 Age and Steppe–Bronze Age Central Europe, Balkans/Adriatic Iron Age, Viking-Age
@@ -29,9 +31,10 @@ supplemental lineage tables (`context/supplemental/*.tsv`).
 | Question | File in the release |
 |---|---|
 | Who shares a measured chromosome segment? | `merged.jsonl` |
-| Which parent–child and reviewed sibling relationships can I look up? | [Relationship table](releases/cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3/context/merged/relationships.tsv) |
+| Where else did the same screen find possible sharing? | [Regional candidate intervals](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/context/merged/regional_intervals.jsonl) |
+| Which parent–child and reviewed sibling relationships can I look up? | [Relationship table](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/context/merged/relationships.tsv) |
 | What family relationships or unresolved leads were recorded? | `context/merged/pedigrees.jsonl`, `context/merged/validation.jsonl`, and `context/merged/date_overrides.tsv` |
-| Which Jewish comparisons passed the screen, including previous tests of missing pairs? | [Pair decisions](releases/cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3/context/jewish/review/decisions.tsv), `context/merged/validation.jsonl` and [regional candidates](releases/cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3/context/jewish/review/regional.tsv) |
+| Which Jewish comparisons passed the screen, including previous tests of missing pairs? | [Pair decisions](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/context/jewish/review/decisions.tsv), `context/merged/validation.jsonl` and [regional candidates](releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4/context/jewish/review/regional.tsv) |
 | Which Y or mitochondrial branches were reported or recovered? | `context/merged/lineages.jsonl`, `context/supplemental/*.tsv` and the source files they identify |
 | Which studies included a person, and where did the evidence come from? | `membership.tsv` and `manifest.tsv` |
 
@@ -50,7 +53,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/cdf547bc42e35c12c6c73db7c172854750ee4291c9e349a49b2ebdcac312e4c3"
+export COLLECTION="$PWD/releases/81238c086aa9522981d22c516322e27394250057fdc1b8e86fb78487de1954c4"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

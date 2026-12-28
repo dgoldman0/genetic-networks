@@ -15,6 +15,7 @@ import extensions
 import family_review
 import pair_reviews
 import jewish_review
+import regional_intervals
 import regional_lineages as lineages
 import combined_lineages as combined
 import supplemental_lineages as supplemental
@@ -227,6 +228,7 @@ def levant_modern_context(files, alt, merged):
 def specifications():
     specs = table((HERE / "sources.tsv").read_bytes())
     require(len({r["file"] for r in specs}) == len(specs), "duplicate destination")
+    require(regional_intervals.INPUTS <= {r["file"] for r in specs}, "Missing regional interval sources")
     for r in specs:
         require(r["role"] in {"main", "evidence", "alternative", "archive", "replay", "context"}, r)
         require(Path(r["repository"]).name == r["repository"], r)
@@ -700,6 +702,11 @@ def release_readme(inventories, paths, files):
         lines.append(f"- **Pedigrees and holds:** [context/merged/pedigrees.jsonl]({MERGED_ROLES})")
     if pair_reviews.OUTPUT in files:
         lines.append(f"- [Pair validation and prior results]({pair_reviews.OUTPUT})")
+    if regional_intervals.OUTPUT in files:
+        summary = decode(files[regional_intervals.OUTPUT].split(b"\n", 1)[0])
+        lines.append(f"- [Regional candidate intervals]({regional_intervals.OUTPUT}) for "
+                     f"{summary['pairs']:,} linked pairs. The {summary['intervals']:,} candidate intervals "
+                     "retain their source coordinates and add no graph links.")
     if jewish_review.SCREENS in files:
         lines.append(f"- [Jewish regional candidate spans for --screens]({jewish_review.SCREENS})"
                      " · [All regional tests](context/jewish/review/regional.tsv)"
@@ -1089,6 +1096,10 @@ def assemble(files, *, legacy_index=False):
             prof_ids = {r["genetic_id"] for r in prof_rows}
             require(len(prof_rows) == len(prof_ids) and prof_ids == panel.people.keys(),
                     "Historical profiles roster mismatch")
+    if regional_intervals.INPUTS & files.keys():
+        require(policy and pair_reviews.OUTPUT in files, "Regional intervals require pair reviews")
+        files[regional_intervals.OUTPUT] = regional_intervals.build(
+            panel, files[pair_reviews.OUTPUT], files, table(files["manifest.tsv"]), table)
     # Earlier portable releases predate the fourth archive manifest and lineage extract.
     if lineages.PACIFIC_INPUTS in files or lineages.ARCHIVE in files:
         require(expanded and lineages.PACIFIC_INPUTS in files and lineages.ARCHIVE in files,

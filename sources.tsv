@@ -96,6 +96,8 @@ lake_sevan	context	adna-cross-site-kinship	14_south_caucasus/armenia/outputs/evi
 middle_east	context	adna-cross-site-kinship	20_middle_east/outputs/people.tsv	context/middle_east/people.tsv
 middle_east	context	adna-cross-site-kinship	20_middle_east/outputs/inputs.tsv	context/middle_east/inputs.tsv
 middle_east	context	adna-cross-site-kinship	20_middle_east/outputs/relationships.tsv	context/middle_east/relationships.tsv
+middle_east	context	adna-cross-site-kinship	20_middle_east/outputs/main.tsv	context/middle_east/main.tsv
+middle_east	context	adna-cross-site-kinship	20_middle_east/outputs/main_draws.tsv	context/middle_east/main_draws.tsv
 middle_east	context	adna-cross-site-kinship	20_middle_east/outputs/main_windows.tsv	context/middle_east/main_windows.tsv
 middle_east	context	adna-cross-site-kinship	20_middle_east/outputs/comparisons.tsv	context/middle_east/comparisons.tsv
 middle_east	context	adna-cross-site-kinship	20_middle_east/outputs/evidence.jsonl	context/middle_east/pedigrees.jsonl
@@ -150,6 +152,7 @@ dulan	context	adna-cross-site-kinship	28_silk_road/dulan/outputs/people.tsv	cont
 dulan	context	adna-cross-site-kinship	28_silk_road/outputs/inputs.tsv	context/dulan/inputs.tsv
 dulan	context	adna-cross-site-kinship	28_silk_road/dulan/outputs/relationships.tsv	context/dulan/relationships.tsv
 dulan	context	adna-cross-site-kinship	28_silk_road/dulan/outputs/main_pairs.tsv	context/dulan/main_pairs.tsv
+dulan	context	adna-cross-site-kinship	28_silk_road/dulan/outputs/main_draws.tsv	context/dulan/main_draws.tsv
 dulan	context	adna-cross-site-kinship	28_silk_road/dulan/outputs/main_windows.tsv	context/dulan/main_windows.tsv
 dulan	context	adna-cross-site-kinship	28_silk_road/dulan/outputs/evidence.jsonl	context/dulan/pedigrees.jsonl
 xinjiang	context	adna-cross-site-kinship	28_silk_road/xinjiang/outputs/people.tsv	context/xinjiang/people.tsv

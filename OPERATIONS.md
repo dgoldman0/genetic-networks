@@ -18,6 +18,7 @@ Every release lives in an immutable folder under `releases/<SHA>/`, named by the
 | `context/merged/relationships.tsv` | All parent–child pairs, reviewed full siblings and five other archive revisions, bound to the panel digest |
 | `context/study66_67_relationships/review.tsv` | Pair decisions with the original classification, marker count and any incompatible parent–child comparisons |
 | `context/merged/validation.jsonl` | Release-bound `pair-support-v1` pair assessments, Study 66 & Study 67 relationship/direction checks, and prior results for Discovery `--validation` |
+| `context/merged/regional_intervals.jsonl` | Candidate intervals behind selected 12 cM windows, with the original screen, window measurements and marker selection results |
 | `context/merged/date_overrides.tsv` | Release-bound audited calendar corrections (`15` upstream AADR date typos) formatted for Discovery `--dates` |
 | `context/merged/historical_profiles.tsv` | Unified `13,955`-row historical, cultural, osteological, and site metadata table outside the measured graph |
 | `context/<panel>/lineages.jsonl` | Reported and BAM-recovered Y and mitochondrial observations for one panel (`context/jewish/exploratory_lineages.jsonl` for the exploratory Jewish panel) |
@@ -122,6 +123,86 @@ When `study66_67_relationships` is present, [family_review.py](family_review.py)
 The [trio check](verify_trio.py) uses the accepted `full_sibling` rows in the release alongside Discovery's parent–child constraints and audited dates. The two observed arms are evaluated separately. A shared sibling never creates another pair. A direct comparison inconsistent with the implied shared parent keeps the sibling classification under review. The review leaves the measured evidence and the pair validation tier intact.
 
 A disagreement between a verified mother and child cannot identify the faulty mitochondrial call. The registry flags each of the two original observations before building regional and combined lineage files and tree projections. It checks the exact archive labels and owning panel and leaves Y observations, independent marker calls and earlier releases unchanged.
+
+## Regional candidate intervals
+
+[The interval builder](regional_intervals.py) follows each measured link
+whose reference names `main_windows.tsv` or `tv_only_windows.tsv`.
+It requires an exact match to the owning study, map, unordered assay
+or master IDs, window coordinates in base pairs and centimorgans (cM),
+and the original screen's chosen window. It rejects missing or ambiguous
+matches and held pairs. The main and transversion-only runs can select
+different windows for the same pair. Only the run that supplied the link
+enters this collection. A missing pair gives no information about what
+other searches found.
+
+The first JSON line names the `regional-intervals-v1` policy and schema 1.
+`release` is the SHA-256 digest of `merged.jsonl`, and `validation_sha256`
+binds the pair assessments. The header gives the build, counts, voting
+rule and an `artifacts` index mapping release paths to the source
+repository, revision, path and SHA-256 digest. Each subsequent line
+describes one selected link and all the candidates in its source row.
+
+| Field | Scope |
+|---|---|
+| `a`, `b`, `ref` | Sorted canonical assay IDs and the exact measured link reference, including the original study IDs |
+| `network`, `map_id`, `protocol`, `pair_status` | Owning panel, genetic map, `regional-main` or `regional-tv-only`, and the existing assessment of the pair |
+| `sources` | The screen and window each cite a file and one-based row number including the header. When present, the draws file uses the canonical assay IDs, arm and draw number. |
+| `screen` | Genome-wide marker counts (`overlap`, `tv`), mismatch ratios, standardized scores and original decisions. The `trigger` flag records entry through the genome-wide threshold. |
+| `selected.span` | Chromosome, inclusive physical start and end in base pairs, then genetic start and end in cM, as in the measured link |
+| `selected.markers` | Window-specific site counts, observed and expected mismatches, ratios and allele excess. In a transversion-only run, the two marker columns describe the same sites. |
+| `outside_chromosome` | Study 20 counted observed and expected mismatches after omitting the selected chromosome. Its window-specific markers are null. Other panels leave this field null. |
+| `selection` | Priority votes for the selected window, optional reverse schedule votes, counts passing anywhere, source reproducibility flag and the density control's own best vote total and window where reported |
+| `intervals` | Original ordered `baseline` candidates. Each carries `chrom`, `start_cm`, `end_cm`, `relation`, `support` and `replay`. Genetic positions and decimal measurements use strings. |
+
+The relation is `contains_selected`, `same_chromosome` for another
+interval on the selected chromosome, or `other_chromosome`. Only the
+selected window has measured physical bounds in this collection.
+Preserve the signed genetic coordinates when comparing candidates.
+Discovery's `--screens` requires physical bounds as well, so use
+[the interval search](search_intervals.py) for these genetic coordinates.
+
+### Reading the support for one candidate
+
+For the Middle East and Dulan panels, each of 20 priority selections
+can vote once for a full 12 cM window within a candidate. The replay
+keeps the earliest window with the most votes and applies the same
+procedure separately to the 20 density controls. The best result across
+all candidates must reproduce the study's window and vote count in
+each arm. Each candidate's `replay` gives both results. A window uses
+`chrom:start_cm:end_cm` and is null at zero votes. A null `replay` means
+the individual selections were unavailable.
+
+| `support` | Evidence for a 12 cM window inside the candidate |
+|---|---|
+| `selected_window` | Contains the measured link. Read its votes from `selection.priority_votes`. |
+| `recurrent_window` | A further window received at least 11 priority votes in the replay. |
+| `below_threshold` | No window reached 11 priority votes in the replay. |
+| `baseline_only` | The source lists this candidate without enough information to replay its votes. |
+
+These votes measure sensitivity to marker selection. They do not
+establish sharing across the entire candidate or transmission of a
+particular chromosome copy. The screen and the measured link reuse
+observations. In a blind evaluation, withhold the corresponding candidate
+records from the search and report agreement with them separately from
+recovery of the measured window.
+
+The search returns one row per matching interval. `--region` requires
+positive genetic overlap and `--min-overlap-cm` includes equality.
+`--support` filters on the labels above. `--jsonl` emits the pair fields
+with one `interval`, the build and `overlap_cm` (null without a region).
+An empty search writes no rows.
+
+For batch analysis, call `header, pairs = search_intervals.read(folder)`
+once and index the records by `(a, b, ref)`. Both the returned header and
+the JSON search results give the panel digest in `release` and the SHA-256
+digest of `checksums.tsv` in `collection`. Record both because collections
+can share the same graph and differ in their companion files. The reader
+checks the panel, review and interval file digests. Use
+`catalog.py --verify` for full offline regeneration.
+
+Registration of the Middle East screen and both draw tables enables
+this companion. Older releases lack all three and replay unchanged.
 
 ## Lineage gating, supplemental BAM standard, and tree projection
 
