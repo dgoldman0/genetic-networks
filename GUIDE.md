@@ -22,7 +22,7 @@ Keep three interpretive rules in mind before running any search:
 Every release sits in an immutable directory under `releases/<SHA>/`. Set `COLLECTION` once per analysis and verify the snapshot offline before querying it:
 
 ```sh
-export COLLECTION="$PWD/releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b"
+export COLLECTION="$PWD/releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2"
 python3 -B catalog.py --verify "$COLLECTION"
 ```
 
@@ -30,11 +30,11 @@ In a locally refreshed checkout, `COLLECTION="$(readlink -f current)"` resolves 
 
 ## 2. Choose a panel
 
-- **Use `merged.jsonl`** for cross-study exploration, intermediary searches, and whole-collection lineage lookups (`14,475` historical people across `45` primary panels and `13` same-map `role: evidence` layers). Pending proposals are stripped so the union stays read-only.
+- **Use `merged.jsonl`** for cross-study exploration, intermediary searches, and whole-collection lineage lookups (`14,475` historical people across `45` primary panels and `14` same-map `role: evidence` layers). Pending proposals are stripped so the union stays read-only.
 - **Use a single `<panel>.jsonl`** when working inside one study's original register or inspecting pending measurement proposals.
 - **Use `alternatives/`** for sensitivity or specialized panels outside the union (the `8 cM` Jewish exploratory panel and the post-0 CE Levant/Arabia/Nubia modern-entry panel). Keep `archive/` baselines separate to avoid duplicating profiles.
 
-Browse [PANELS.md](PANELS.md) or the [release index](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/README.md) to pick a specific panel.
+Browse [PANELS.md](PANELS.md) or the [release index](releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2/README.md) to pick a specific panel.
 
 ### Search regional candidate intervals
 
@@ -82,7 +82,7 @@ Open `candidates.tsv` in each output folder. In the Erfurt run, `I14850.AG` rank
 
 ### Check the relationship between two people
 
-Find either ID in [relationships.tsv](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved; each `full_sibling` row names a pair that passed family review, and earlier contacts, screens, and holds remain in `pedigrees.jsonl`. When comparing two releases, match unordered pairs first before comparing relationship labels and directions so newly oriented parent–child edges stay distinct from newly observed pairs.
+Find either ID in [relationships.tsv](releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved; each `full_sibling` row names a pair that passed family review, and earlier contacts, screens, and holds remain in `pedigrees.jsonl`. When comparing two releases, match unordered pairs first before comparing relationship labels and directions so newly oriented parent–child edges stay distinct from newly observed pairs.
 
 To test which dated pedigree models also give each accepted full-sibling pair two shared parents, pass three IDs in order `A B C` to the read-only [trio check](verify_trio.py) from the registry checkout with Discovery installed or available in the neighboring checkout:
 
@@ -143,13 +143,15 @@ Set `STORE` to the [verified descriptive catalog](https://github.com/dgoldman0/g
 Match the first two digests below to `metadata.source_collection` and
 `metadata.source_release` in the store manifest. Record the third
 digest to identify the store. Stop if either input differs. Use the
-`master_id` for the person query and choose a long core from the
-returned rows to inspect.
+`master_id` for the person query. The example selects the first supported
+long core. For a specific comparison choose the row at your locus.
 
 ```sh
 sha256sum "$COLLECTION/checksums.tsv" "$COLLECTION/merged.jsonl" "$STORE/manifest.json"
 pattern-atlas person "$STORE" --person-id "${MASTER:?unknown assay}" --include-unsupported --limit 0
-pattern-atlas inspect "$STORE" --vertex vtx_310d43e04408965c
+CORE=$(pattern-atlas person "$STORE" --person-id "$MASTER" --limit 0 |
+  awk -F '\t' '$4 == "ibd_clade" && !found {print $3; found=1}')
+pattern-atlas inspect "$STORE" --vertex "${CORE:?no supported long core}"
 ```
 
 Check the core's source maps and exploratory status. Compare genetic
@@ -198,10 +200,10 @@ Two useful flags extend this command:
 
 Read `groups.tsv` for grouped matches and `comparisons.tsv` for individual rows, and always compare burial date ranges across each group because a shared uniparental branch can span millennia: in the `I7003.AG` run above, two burials on Soqotra match the Yehud burial on `J-M205` even though their calendar ranges (`783–880 CE` and `850–1100 CE` vs. `2000–1550 BCE`) sit more than two millennia apart. To order matches by reviewed burial ranges rather than raw means, run `--backward --backward-by burial` with the [matching Discovery source](https://github.com/dgoldman0/genetic-network-discovery/blob/main/LINEAGE_SEARCH.md) and `--dates "$COLLECTION/context/merged/date_overrides.tsv"` (overlapping ranges permit either order).
 
-Two built-in safeguards apply automatically. First, Discovery excludes flagged, provisional, and low-QC calls from automatic grouping (they remain in the files for manual review). Second, all reviewed duplicate, twin, sparse-coverage, and chronology holds apply even if `--evidence` is omitted.
+Two built-in safeguards apply automatically. First, Discovery excludes calls flagged in the lineage file from automatic grouping. Also check the source panel’s `qc_flags` for provisional calls and replicate disagreements that appear only in the study table. Second, all reviewed duplicate, twin, sparse-coverage, and chronology holds apply even if `--evidence` is omitted.
 
 ## Where to go next
 
-- **[PANELS.md](PANELS.md)** — browse the 45 primary panels, 13 evidence layers, cross-panel overlaps, regional coordinate conventions, upstream lineage archives, and sample-level exclusions.
+- **[PANELS.md](PANELS.md)** — browse the 45 primary panels, 14 evidence layers, cross-panel overlaps, regional coordinate conventions, upstream lineage archives, and sample-level exclusions.
 - **[OPERATIONS.md](OPERATIONS.md)** — full release directory layout, 21-column supplemental BAM lineage schema, exact archive-flagging rules, and how to refresh, verify, or replay a collection.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — public-data policy, merge invariants, and PR checks for adding or updating panels.

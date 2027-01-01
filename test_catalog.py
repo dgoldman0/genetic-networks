@@ -191,7 +191,7 @@ class Collection(unittest.TestCase):
                           "late_medieval_early_modern_europe","balkans_adriatic_ia",
                           "anatolia_levant_early_neolithic","europe_paleo_meso"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="main"})
-        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps", "network_sweep_32panel", "ostorf_tangermunde_diploid", "global_expansion_evidence", "seima_turbino_kotias_diploid", "study66_directed_pedigrees", "study66_track_b_evidence", "study67_unannotated_pedigrees", pair_reviews.FAMILY, "west_eurasian_roots_evidence"},
+        self.assertEqual({"pan_mediterranean", "steppe_danube", "viking_seams", "isolated_connected_sweeps", "network_sweep_32panel", "ostorf_tangermunde_diploid", "global_expansion_evidence", "seima_turbino_kotias_diploid", "study66_directed_pedigrees", "study66_track_b_evidence", "study67_unannotated_pedigrees", pair_reviews.FAMILY, "west_eurasian_roots_evidence", "carpathian_calendar"},
                          {r["name"] for r in table(result["manifest.tsv"]) if r["role"]=="evidence"})
         by_id = {r["id"]:r for r in table(result["membership.tsv"])}
         self.assertEqual(by_id["I21116.AG"], dict(id="I21116.AG", panels="jewish,middle_east",
@@ -572,7 +572,7 @@ class Collection(unittest.TestCase):
         merged = self.base_merged
         before = parsed((prev29_s57 / "merged.jsonl").read_bytes())[1]
         self.assertTrue(all(merged.people[k]["master_id"] == r["master_id"] for k, r in before.people.items()))
-        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots), len(merged.entries)), (14475, 7706, 14175, 1918))
+        self.assertEqual((len(merged.people), len(merged.links), len(merged.roots), len(merged.entries)), (14475, 7769, 14175, 1918))
         self.assertTrue(set(before.links) <= set(merged.links))
         header, *records = map(json.loads, result["context/merged/projection.jsonl"].splitlines())
         self.assertEqual(header["release"], merged.digest)
@@ -1912,7 +1912,14 @@ class Collection(unittest.TestCase):
         self.assertEqual(merged_arms[("KFJ009.AG", "KFJ010.AG")]["parent"], "KFJ009.AG")
         # Release-bound calendar date overrides and unified historical profiles
         ov_rows = table(result[catalog.DATE_OVERRIDES])
-        self.assertEqual(len(ov_rows), 15)
+        self.assertEqual(len(ov_rows), 20)
+        corrections = {r["person"]: (r["early"], r["late"]) for r in ov_rows[15:]}
+        self.assertEqual(corrections, {
+            "XingyiM2.SG": ("-1879", "-1632"), "XingyiM3.AG": ("-1862", "-1624"),
+            "XingyiM5.AG": ("-1862", "-1624"), "XingyiM19.SG": ("-1873", "-1622"),
+            "QLSZ2.AG": ("257", "530"),
+        })
+        self.assertNotIn("ukr161.TW", {r["person"] for r in ov_rows})
         self.assertEqual({r["release"] for r in ov_rows}, {merged.digest})
         pca = next(r for r in ov_rows if r["person"] == "PCA0156.SG")
         self.assertEqual((pca["kind"], pca["early"], pca["late"], pca["age_min"], pca["age_max"]),
@@ -1935,7 +1942,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(val_rows[0]["policy"], pair_reviews.POLICY)
         val_pairs = {pair_reviews.pair(r): r for r in val_rows[1:] if r["kind"] == "pair"}
         val_priors = [r for r in val_rows[1:] if r["kind"] == "prior"]
-        self.assertEqual(len(val_pairs), 7587)
+        self.assertEqual(len(val_pairs), 7594)
         self.assertEqual(sum(not r["test"].startswith("jewish-") for r in val_priors), 240)
         self.assertEqual(len(val_priors), 1577)
         self.assertTrue(any(
@@ -2109,13 +2116,20 @@ class Collection(unittest.TestCase):
         header, *rows = map(json.loads, result[regional_intervals.OUTPUT].splitlines())
         self.assertEqual(header["release"], self.base_merged.digest)
         self.assertEqual(header["validation_sha256"], digest(result[pair_reviews.OUTPUT]))
-        self.assertEqual((header["pairs"], header["intervals"]), (3385, 41309))
-        self.assertEqual(len({r["network"] for r in rows}), 38)
-        self.assertEqual(Counter(r["protocol"] for r in rows), {"regional-main":3300, "regional-tv-only":85})
-        self.assertEqual(Counter(r["pair_status"] for r in rows), {"retained":3366, "unassessed":19})
-        self.assertEqual(header["relation"], dict(contains_selected=3385, same_chromosome=861,
-                                                  other_chromosome=37063))
-        self.assertEqual(header["support"], dict(selected_window=3385, baseline_only=37818,
+        self.assertEqual((header["pairs"], header["intervals"]), (3448, 42285))
+        self.assertEqual(len({r["network"] for r in rows}), 39)
+        extra = [r for r in rows if r["network"] == "carpathian_calendar"]
+        self.assertEqual(len(extra), 63)
+        self.assertEqual(len({r[k] for r in extra for k in ("a","b")}), 55)
+        for row in extra:
+            self.assertEqual(row["pair_status"], "retained")
+            for scope in ("screen", "window"):
+                self.assertTrue(row["sources"][scope][0].startswith("context/carpathian_migration/"))
+        self.assertEqual(Counter(r["protocol"] for r in rows), {"regional-main":3363, "regional-tv-only":85})
+        self.assertEqual(Counter(r["pair_status"] for r in rows), {"retained":3429, "unassessed":19})
+        self.assertEqual(header["relation"], dict(contains_selected=3448, same_chromosome=880,
+                                                  other_chromosome=37957))
+        self.assertEqual(header["support"], dict(selected_window=3448, baseline_only=38731,
                                                  recurrent_window=85, below_threshold=21))
         measured = {s.ref: s for s in self.base_merged.links if s.ref.split("/")[1] in regional_intervals.WINDOWS}
         self.assertEqual(len(rows), len(measured))

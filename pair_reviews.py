@@ -3,6 +3,7 @@ from collections import defaultdict
 from hashlib import sha256
 
 import jewish_review
+from regional_intervals import screen_owner
 from schema_v1 import Span, decode, encode, number, require
 
 POLICY = "pair-support-v1"
@@ -720,10 +721,10 @@ def regional_windows(pairs, links, regions, paths, read):
     groups = defaultdict(list)
     for link in links:
         parts = link.ref.split("/")
-        if (len(parts) == 4 and parts[0] in regions and
+        if (len(parts) == 4 and screen_owner(parts[0]) in regions and
                 parts[1] in {"main_windows.tsv", "tv_only_windows.tsv"}):
             name, filename, a, b = parts
-            groups[name, filename].append((tuple(sorted((a, b))), link))
+            groups[screen_owner(name), filename].append((tuple(sorted((a, b))), link))
     for (name, filename), observations in sorted(groups.items()):
         windows = f"context/{name}/{filename}"
         leads = windows.replace("_windows.tsv", "_leads.tsv")

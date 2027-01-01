@@ -28,7 +28,7 @@ Every release lives in an immutable folder under `releases/<SHA>/`, named by the
 | `context/study66_67_relationships/review.tsv` | Pair decisions with the original classification, marker count and any incompatible parent–child comparisons |
 | `context/merged/validation.jsonl` | Release-bound `pair-support-v1` pair assessments, Study 66 & Study 67 relationship/direction checks, and prior results for Discovery `--validation` |
 | `context/merged/regional_intervals.jsonl` | Candidate intervals behind selected 12 cM windows, with the original screen, window measurements and marker selection results |
-| `context/merged/date_overrides.tsv` | Release-bound audited calendar corrections (`15` upstream AADR date typos) formatted for Discovery `--dates` |
+| `context/merged/date_overrides.tsv` | Twenty reviewed burial ranges bound to the graph for Discovery `--dates`. The Study 71 source table also includes one sensitivity test excluded from this file. |
 | `context/merged/historical_profiles.tsv` | Unified `14,475`-row historical, cultural, osteological, and site metadata table outside the measured graph |
 | `context/<panel>/lineages.jsonl` | Reported and BAM-recovered Y and mitochondrial observations for one panel (`context/jewish/exploratory_lineages.jsonl` for the exploratory Jewish panel) |
 | `context/merged/lineages.jsonl` | Standalone deduplicated lineage observations and holds for all historical people |
@@ -170,6 +170,12 @@ different windows for the same pair. Only the run that supplied the link
 enters this collection. A missing pair gives no information about what
 other searches found.
 
+The `carpathian_calendar` evidence layer uses the original
+`carpathian_migration` screen and window tables. Follow `sources` to
+those rows. The builder verifies the layer digest, map, source revision
+and assay membership. A measured contact without a pedigree arm must
+have a retained pair review covering its exact link references.
+
 The first JSON line names the `regional-intervals-v1` policy and schema 1.
 `release` is the SHA-256 digest of `merged.jsonl`, and `validation_sha256`
 binds the pair assessments. The header gives the build, counts, voting
@@ -253,7 +259,7 @@ To enter automatic grouping in Discovery, an observation must carry a reported l
 - Semicolon-delimited multi-branch `pathPhynder` Y assignments or provisional strings (`possibly`, `likely`, `(?)`, trailing `?`).
 - Archive Y entries coded `n/a (female)` for a male, non-standard `rCRS` mtDNA labels, sex-chromosome aneuploidies (`XXY`, `XYY`), mt-discordant replicate clusters, or study-specific release-expansion flags.
 
-Flagged observations stay inspectable in the lineage files. Missing calls emit unresolved records, with Y records restricted to males. All reviewed holds apply to lineage searches even when `--evidence` is omitted.
+Warnings in a panel’s `qc_flags` can be more specific than the lineage file’s flags. Check [the panel exclusions](PANELS.md#coverage-and-tree-projection) before interpreting a label. Flagged observations stay inspectable in the lineage files. Missing calls emit unresolved records, with Y records restricted to males. All reviewed holds apply to lineage searches even when `--evidence` is omitted.
 
 ### Supplemental BAM-recovered lineage standard
 

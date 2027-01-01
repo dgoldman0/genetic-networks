@@ -22,7 +22,7 @@ portable release. To check a separately stored copy, add `--bundle DIR`.
 
 ```sh
 set -eu
-COLLECTION=5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b
+COLLECTION=5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2
 RELEASE="$REGISTRY/releases/$COLLECTION"
 PANEL=$(python3 -B "$REGISTRY/genotype_bundle.py" "$RELEASE")
 ```
@@ -38,7 +38,7 @@ of the portable release.
 
 ## Coverage of the first registered bundle
 
-The [45-panel collection](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/README.md)
+The [45-panel collection](releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2/README.md)
 contains 14,475 historical people. Its companion is the exact merge used
 by [Study 71](https://github.com/dgoldman0/adna-cross-site-kinship/tree/857cd8d07099dda0e2ae6b02161d1cec5148c429/71_west_eurasian_ancient_roots).
 It occupies 4,582,375,967 bytes across four files.

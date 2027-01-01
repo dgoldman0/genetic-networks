@@ -979,6 +979,15 @@ def assemble(files, *, legacy_index=False):
             family_review.check_inputs(files, table)
         if STUDY66_DATE_OVERRIDES in files:
             ov_rows = table(files[STUDY66_DATE_OVERRIDES])
+            calendar = "context/study71_calendar/calendar.tsv"
+            if calendar in files:
+                # Only five dated corrections were reviewed for use in selection.
+                # Keep the reservoir-offset sensitivity row as source context.
+                require(digest(files[calendar]) ==
+                        "abd99d34ad86d7837d2b157e98455d274f6c1cd61d1bcb755dfcfb097c96e442",
+                        "Changed Study 71 calendar supplement")
+                dated = {"XingyiM2.SG", "XingyiM3.AG", "XingyiM5.AG", "XingyiM19.SG", "QLSZ2.AG"}
+                ov_rows.extend(row for row in table(files[calendar]) if row["person"] in dated)
             seen_ov = set()
             bound_ov = []
             for r in ov_rows:

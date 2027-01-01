@@ -19,6 +19,11 @@ MAP = "grch37_1240k_std"
 WIDTH, DRAWS, MAJORITY = 12, 20, 11
 
 
+def screen_owner(name):
+    # A supplementary layer references the existing roster and screen.
+    return "carpathian_migration" if name == "carpathian_calendar" else name
+
+
 def intervals(raw):
     """Read the original 0.01 cM grid without imposing a physical span or shifting the map."""
     result = []
@@ -227,6 +232,7 @@ def build(panel, validation, files, manifest, table):
     registered = lead_replay.pins(table) if any(r.get("source_sha256") for r in manifest) else {}
 
     def read(name, filename):
+        name = screen_owner(name)
         path = f"context/{name}/{filename}"
         owner = metadata[name+".jsonl"]
         source = metadata.get(path)
@@ -258,7 +264,16 @@ def build(panel, validation, files, manifest, table):
         name, filename, a, b = parts
         ids = tuple(sorted((a, b)))
         persons = (link.a, link.b)
-        require(all(name in panel.people[p]["source_networks"] for p in persons)
+        source = screen_owner(name)
+        if source != name:
+            layer = metadata[f"evidence/{name}.jsonl"]
+            main = metadata[source+".jsonl"]
+            require(filename == "main_windows.tsv" and layer["role"] == "evidence"
+                    and layer["name"] == name and layer["repository"] == main["repository"]
+                    and layer["revision"] == main["revision"]
+                    and layer["sha256"] == "fe90968adb27f533f38f3bbc2f82f5a073d59da54e8abbb9e0e710e5541f2cf7",
+                    "Unverified Study 37 replay")
+        require(all(source in panel.people[p]["source_networks"] for p in persons)
                 and ids in (tuple(sorted(persons)), tuple(sorted(panel.people[p]["master_id"] for p in persons))),
                 f"Regional identity mismatch {link.ref}")
         group = groups[name, filename]

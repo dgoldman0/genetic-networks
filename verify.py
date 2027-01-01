@@ -327,6 +327,19 @@ def permitted_change(record, current, reviewed):
     return order.index(new) > order.index(old)
 
 
+def supplemental_contact(layer, key, prefixes):
+    """An interval can add a contact without asserting a family relationship."""
+    if key in layer.evidence:
+        return layer.evidence[key]["source"].startswith(prefixes)
+    links = layer.links.get(key, ())
+    if not links or layer.validation is None or key in layer.holds:
+        return False
+    review = layer.validation.pairs.get(key)
+    return (review is not None and review["status"] == "retained"
+            and all(link.ref.startswith(prefixes) and link.ref in review["links"]
+                    for link in links))
+
+
 def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
     sys.path.insert(0, str(tool.resolve()))
     from genetic_network.model import Panel
@@ -402,7 +415,7 @@ def compare(folder, tool, annotation=None, exhaustive=False, workers=1):
                     dropped = original.adj[person] - contacts
                     require(
                         all(
-                            combined.evidence[tuple(sorted((person, other)))]["source"].startswith(evidence_prefixes)
+                            supplemental_contact(combined, tuple(sorted((person, other))), evidence_prefixes)
                             for other in extra
                         ) and all(
                             combined.evidence[tuple(sorted((person, other)))]["evidence"] == "hold"
