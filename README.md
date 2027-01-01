@@ -10,12 +10,23 @@ unknown direction. A review of first-degree relationships also identified
 506 full-sibling pairs. Some relatives have no measured segment in the collection.
 
 [Browse the forty-five-panel release](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/README.md)
-for its files, counts and companion tables. Use the [panel catalog](PANELS.md)
-to choose a region or period, check which studies cover the same people
-and find the coordinate map for a segment. Each person has one record in
-the merged graph. Additional evidence layers contribute observations
-about people already in the collection. Alternative panels support
-separate comparisons with different samples or selection criteria.
+for its individual files, counts, and companion links. The primary
+panels span Upper Paleolithic through Early Modern Europe and the
+Mediterranean, medieval Jewish communities (Erfurt, Tàrrega, and
+Norwich), Epipaleolithic and Neolithic Anatolia and the Levant, the
+Near East and South Caucasus, Central Asia, Siberia, and the Eurasian
+Steppe (including the Pontic–Volga Steppe and BMAC/Oxus corridor),
+East, South, and Mainland Southeast Asia, North, East, and Sub-Saharan
+Africa, Oceania, Australia, and Island Southeast Asia, and the
+continental Americas. Thirteen same-map `role: evidence` layers bridge
+registered profiles across studies (enumerated with coordinate maps and
+overlaps in [PANELS.md](PANELS.md)). Alongside the graph, the release
+publishes `pair-support-v1` assessments (`context/merged/validation.jsonl`),
+audited calendar overrides (`context/merged/date_overrides.tsv`), unified
+historical profiles (`context/merged/historical_profiles.tsv`), standalone
+alternative panels (the `8 cM` Jewish exploratory network and a post-0 CE
+Levant/Arabia/Nubia modern-entry panel), and BAM-recovered supplemental
+lineage tables (`context/supplemental/*.tsv`).
 
 Studies that need individual marker observations can use the
 [shared historical genotype bundle](GENOTYPES.md). Genetic Networks
@@ -34,6 +45,8 @@ large files live separately. All searches below work without them.
 | Which Y or mitochondrial branches were reported or recovered? | `context/merged/lineages.jsonl`, `context/supplemental/*.tsv` and the source files they identify |
 | Which studies included a person, and where did the evidence come from? | `membership.tsv` and `manifest.tsv` |
 
+Each person has one record in the merged graph, even when several
+studies included them. Membership in two studies creates no genetic link.
 Each interval retains the source study's map and evidence reference.
 A path through several people can involve different chromosome copies.
 

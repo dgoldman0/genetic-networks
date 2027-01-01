@@ -11,12 +11,11 @@ The current collection separates four kinds of evidence.
 - **Family context and holds** (`context/.../pedigrees.jsonl`) — burial date bounds, recorded relationships, screened contacts, and pairs held back as duplicates, twins, sparse-coverage checks, or disputed dates.
 - **Uniparental lineages** (`context/.../lineages.jsonl`, plus optional `context/merged/projection.jsonl`) — reported and BAM-recovered Y and mitochondrial haplogroups.
 
-Use `membership.tsv` to trace a person's records across studies. For each
-segment, check the coordinate map (`map_id`), source bounds and evidence
-reference. The 4 cM rule controls which paths the search can follow.
-To support a modern placement, look for a measured interval on every
-step of the path. Proposals, review rows and lineage matches provide
-context for investigating the people along it.
+Keep three interpretive rules in mind before running any search:
+
+1. **Shared study membership is not a genetic link.** When the same burial appears in multiple studies (for example, `I21116.AG` on Soqotra, included in both the Jewish comparison set and the Middle East panel), `merged.jsonl` deduplicates it after metadata review and `membership.tsv` traces every study record. Panel tags record study participation, not ancestry or relatedness.
+2. **Panels do not share one genetic map or threshold.** Each segment carries its coordinate map (`map_id`), source bounds, and evidence reference; incompatible maps never join on a shared person. The `4 cM` path rule governs graph traversal, not acceptance of a new relative.
+3. **Proposals, review tables, and lineage matches are not measured segments.** Only measured intervals carry modern placements. Proposals, review rows, and shared Y or mitochondrial labels—exact or tree-projected—supply investigative context rather than evidence of recent kinship or a shared autosomal segment.
 
 ## 1. Point your shell at a release
 
@@ -83,28 +82,15 @@ Open `candidates.tsv` in each output folder. In the Erfurt run, `I14850.AG` rank
 
 ### Check the relationship between two people
 
-Search for either person in [relationships.tsv](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/context/merged/relationships.tsv).
-A parent–child row with `parent=unknown` leaves the generations unresolved.
-Use `pedigrees.jsonl` to check for earlier contacts, screens and holds.
-When comparing releases, match the unordered pair first, then compare
-its relationship and direction. This distinguishes a newly identified
-parent from a first observation of the pair.
+Find either ID in [relationships.tsv](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved; each `full_sibling` row names a pair that passed family review, and earlier contacts, screens, and holds remain in `pedigrees.jsonl`. When comparing two releases, match unordered pairs first before comparing relationship labels and directions so newly oriented parent–child edges stay distinct from newly observed pairs.
 
-For a trio, supply the IDs in order A, B, C. From the registry checkout,
-run the read-only [trio check](verify_trio.py) with Discovery installed
-or in the neighboring checkout.
+To test which dated pedigree models also give each accepted full-sibling pair two shared parents, pass three IDs in order `A B C` to the read-only [trio check](verify_trio.py) from the registry checkout with Discovery installed or available in the neighboring checkout:
 
 ```sh
 python3 -B verify_trio.py --folder "$COLLECTION" I5319.SG I5320.AG I5321.AG
 ```
 
-Compare `feasible_before_sibling_check` with `compatible_count`. The
-check applies the release's [reviewed dates](https://github.com/dgoldman0/genetic-network-discovery/blob/main/PEDIGREES.md#which-years-can-fit-together)
-and requires any accepted full siblings on A–B or B–C to share both
-parents. It reserves A–C for comparison and respects identity holds
-on all three pairs. Read `compatible_templates` for the surviving
-models. An empty list means the supplied constraints match none of
-the available templates.
+For these three burials in Alaska, only the three-full-sibling model survives (`compatible_templates`). The check applies the release's [reviewed dates](https://github.com/dgoldman0/genetic-network-discovery/blob/main/PEDIGREES.md#which-years-can-fit-together) to pairs `A–B` and `B–C`, requires accepted full siblings on either pair to share both parents, reserves `A–C` for comparison, and respects identity holds across all three pairs. Comparing `feasible_before_sibling_check` against `compatible_count` isolates the sibling filter's effect; an empty template list means the supplied constraints match none of the 70 available templates.
 
 ### Look up prior tests and chromosome candidates
 
@@ -160,13 +146,7 @@ Two useful flags extend this command:
 
 ### Reading the output safely
 
-Read `groups.tsv` for grouped matches and `comparisons.tsv` for individual
-rows. Compare the date ranges of the people in each group. A shared
-branch can span many generations. To order observations by the range
-of possible burial years, use `--backward --backward-by burial` with the
-[matching Discovery source](https://github.com/dgoldman0/genetic-network-discovery/blob/main/LINEAGE_SEARCH.md)
-and `--dates "$COLLECTION/context/merged/date_overrides.tsv"`.
-Overlapping ranges permit either order.
+Read `groups.tsv` for grouped matches and `comparisons.tsv` for individual rows, and always compare burial date ranges across each group because a shared uniparental branch can span millennia: in the `I7003.AG` run above, two burials on Soqotra match the Yehud burial on `J-M205` even though their calendar ranges (`783–880 CE` and `850–1100 CE` vs. `2000–1550 BCE`) sit more than two millennia apart. To order matches by reviewed burial ranges rather than raw means, run `--backward --backward-by burial` with the [matching Discovery source](https://github.com/dgoldman0/genetic-network-discovery/blob/main/LINEAGE_SEARCH.md) and `--dates "$COLLECTION/context/merged/date_overrides.tsv"` (overlapping ranges permit either order).
 
 Two built-in safeguards apply automatically. First, Discovery excludes flagged, provisional, and low-QC calls from automatic grouping (they remain in the files for manual review). Second, all reviewed duplicate, twin, sparse-coverage, and chronology holds apply even if `--evidence` is omitted.
 
