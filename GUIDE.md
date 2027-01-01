@@ -92,6 +92,10 @@ python3 -B verify_trio.py --folder "$COLLECTION" I5319.SG I5320.AG I5321.AG
 
 For these three burials in Alaska, only the model with three full siblings survives. The check uses the first and second pairs in order (A–B and B–C). It leaves A–C out of the relationship constraints and respects identity holds on all three pairs. An empty result can reflect the limited set of 70 templates.
 
+**Which finding changed?** In the [merged relationships](releases/5b5f6c49e43a5d416ecfbb9a874afc4afc3c019d36966f75db30f7582571552b/context/merged/relationships.tsv), 670 parent–child pairs have a direction. The 15-panel collection (`da650205` at revision `250994d`) had 20. Of the 650 additions, 383 join two people already present. Their earlier pedigrees held 357 recorded contacts and five screening results. The remaining 21 pairs were absent. Check the earlier contact before describing a new relative. These counts measure the change in the record across all methods.
+
+For a historical claim, check the dates of both people against the source and apply [reviewed amendments](https://github.com/dgoldman0/genetic-network-discovery/blob/main/PEDIGREES.md#which-years-can-fit-together) for the selected graph. At Xingyi the genetic evidence for M11 and M14 survives, but [the burial ranges](https://doi.org/10.1126/science.adq9792) put them at least 550 years apart. Withhold the direction inferred from those dates. Retain the pair for review.
+
 ### Look up prior tests and chromosome candidates
 
 To examine two people in Erfurt, require each step of an indirect route to have a reproducible screen. The last column of `candidates.tsv` gives earlier tests of the endpoint pair. A candidate can appear even when a particular interval failed its audit.
