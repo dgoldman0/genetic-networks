@@ -115,6 +115,56 @@ python3 -B -m genetic_network.loci "$COLLECTION/merged.jsonl" \
 
 This query shows joined and unjoined calls under separate sources. The [review tables](PANELS.md#medieval-jewish-network) also cover assays that have no exact match in the merged panel.
 
+### Follow a person into Genetic Pattern Atlas
+
+When two comparisons overlap in one person, ask whether that person
+could have shared the same chromosome copy with both partners. First
+look up the exact assay in the source review. From the registry
+checkout, select the chromosome 5 rows for one assay and
+retrieve its biological identifier from the same release.
+
+```sh
+ASSAY=I13867.AG
+awk -F '\t' -v id="$ASSAY" 'NR == 1 || (($1 == id || $2 == id) && $5 == 5)' \
+  "$COLLECTION/context/jewish/erfurt_reviews.tsv"
+MASTER=$(awk -F '\t' -v id="$ASSAY" '$1 == id {print $2}' \
+  "$COLLECTION/context/merged/historical_profiles.tsv")
+```
+
+Check each original line, assay alias, interval and audit outcome.
+Follow the evidence reference into the source panel and check
+`merged.jsonl` separately. A `pair_review` can have a passing audit
+without a measured link in the merged graph. An absent link leaves
+sharing open. Before using a person in a test, resolve repeated assays
+and apply the [identity screen](https://github.com/dgoldman0/genetic-network-discovery/blob/main/IDENTITY.md)
+and the study's eligibility rules. Keep held comparisons out of the test.
+
+Set `STORE` to the [verified descriptive catalog](https://github.com/dgoldman0/genetic-pattern-atlas/blob/main/GUIDE.md#2-verify-a-store-before-reading-it).
+Match the first two digests below to `metadata.source_collection` and
+`metadata.source_release` in the store manifest. Record the third
+digest to identify the store. Stop if either input differs. Use the
+`master_id` for the person query and choose a long core from the
+returned rows to inspect.
+
+```sh
+sha256sum "$COLLECTION/checksums.tsv" "$COLLECTION/merged.jsonl" "$STORE/manifest.json"
+pattern-atlas person "$STORE" --person-id "${MASTER:?unknown assay}" --include-unsupported --limit 0
+pattern-atlas inspect "$STORE" --vertex vtx_310d43e04408965c
+```
+
+Check the core's source maps and exploratory status. Compare genetic
+distances only on the same map. Across maps, align the physical interval
+on a common build and check marker order and alleles on both grids.
+Use the [verified genotype bundle](GENOTYPES.md#complete-45-panel-bundle-including-tàrrega)
+that matches the store's merge manifest. Retain the source study's
+own read and phase evidence.
+
+At a site where the two partners are homozygous for opposite alleles,
+one copy of the intermediary's chromosome cannot match both calls.
+Check genotype uncertainty and independent reads before ruling out
+continuity. Keep both pair assessments intact. Where either copy fits,
+record which missing observations could distinguish them.
+
 ## 4. Search Y and mitochondrial lineages
 
 ### Single-panel search
