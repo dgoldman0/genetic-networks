@@ -143,15 +143,18 @@ Set `STORE` to the [verified descriptive catalog](https://github.com/dgoldman0/g
 Match the first two digests below to `metadata.source_collection` and
 `metadata.source_release` in the store manifest. Record the third
 digest to identify the store. Stop if either input differs. Use the
-`master_id` for the person query. The example selects the first supported
-long core. For a specific comparison choose the row at your locus.
+`master_id` for the person query, and intersect with `find` at the
+chromosome 5 interval because `person` output omits genomic coordinates.
 
 ```sh
 sha256sum "$COLLECTION/checksums.tsv" "$COLLECTION/merged.jsonl" "$STORE/manifest.json"
 pattern-atlas person "$STORE" --person-id "${MASTER:?unknown assay}" --include-unsupported --limit 0
+LOCUS=$(pattern-atlas find "$STORE" --chrom 5 --start-cm 88 --end-cm 98 --builder ibd_clade --limit 0 |
+  awk -F '\t' 'NR > 1 {print $1}')
 CORE=$(pattern-atlas person "$STORE" --person-id "$MASTER" --limit 0 |
-  awk -F '\t' '$4 == "ibd_clade" && !found {print $3; found=1}')
-pattern-atlas inspect "$STORE" --vertex "${CORE:?no supported long core}"
+  awk -F '\t' -v ids="$LOCUS" 'BEGIN {n = split(ids, a, "\n"); for (i = 1; i <= n; i++) seen[a[i]] = 1}
+    $4 == "ibd_clade" && ($3 in seen) {print $3; exit}')
+pattern-atlas inspect "$STORE" --vertex "${CORE:?no supported core at locus}"
 ```
 
 Check the core's source maps and exploratory status. Compare genetic

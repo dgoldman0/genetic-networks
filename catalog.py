@@ -987,7 +987,9 @@ def assemble(files, *, legacy_index=False):
                         "abd99d34ad86d7837d2b157e98455d274f6c1cd61d1bcb755dfcfb097c96e442",
                         "Changed Study 71 calendar supplement")
                 dated = {"XingyiM2.SG", "XingyiM3.AG", "XingyiM5.AG", "XingyiM19.SG", "QLSZ2.AG"}
-                ov_rows.extend(row for row in table(files[calendar]) if row["person"] in dated)
+                added = [row for row in table(files[calendar]) if row["person"] in dated]
+                require(len(added) == len(dated), "Missing Study 71 calendar rows")
+                ov_rows.extend(added)
             seen_ov = set()
             bound_ov = []
             for r in ov_rows:
