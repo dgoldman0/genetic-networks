@@ -2,6 +2,7 @@
 from collections import defaultdict
 from hashlib import sha256
 
+import akbari
 import jewish_review
 from regional_intervals import screen_owner
 from schema_v1 import Span, decode, encode, number, require
@@ -851,6 +852,8 @@ def build(panel, pedigrees, files, manifest, table, regions):
                   outcome="inconclusive" if pending or d["relationship"] == "unresolved" else "pass")
     if jewish_review.FILES & files.keys():
         priors.extend(jewish_review.attach(panel, pairs, read, check, files, cite))
+    if "akbari" in main:
+        priors.extend(akbari.attach(panel, pairs, read, check, review))
     header = dict(kind="validation", schema=1, policy=POLICY, release=panel.digest,
                   evidence_sha256=sha256(encode(records).encode()).hexdigest(),
                   state_sha256=None, artifacts=artifacts)

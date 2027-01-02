@@ -23,6 +23,7 @@ class Screen(Enum):
     VIKING = "viking"
     PREHISTORIC = "prehistoric"
     SURFACE = "surface"
+    CAPTURE = "capture"
 
 
 class AdditionalLeads(Enum):
@@ -149,6 +150,9 @@ GROUPS = (
     (PanelSpec("anatolia_levant_early_neolithic", Screen.SURFACE,
                Roster(shared_lots=reviews.STUDY71_SHARED_LOTS), deep_time=True),
      PanelSpec("europe_paleo_meso", Screen.SURFACE, deep_time=True)),
+    (PanelSpec("akbari", Screen.CAPTURE,
+               Roster(missing_code_publication="Akbari et al. 2026", accepted=("Capture",),
+                      verbatim_external_warnings=True), external=(sources.AKBARI_SOURCE,)),),
 )
 
 PANELS = {spec.name: spec for group in GROUPS for spec in group}

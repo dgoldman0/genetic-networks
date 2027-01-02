@@ -20,6 +20,7 @@ import combined_lineages as combined
 import supplemental_lineages as supplemental
 from schema_v1 import Panel, Span, decode, encode, label, number, require
 import union_metadata
+import akbari
 import lead_replay
 from panel_registry import PANELS, REGIONAL_ROLES, ALL_REGIONAL_ROLES, active_regions
 from regional_sources import regional_rosters, check_family, check_intervals
@@ -124,6 +125,8 @@ def rebind(data, source, merged, network="pacific", roster=None, deferred=None):
         unshared = {w for w in source.people if eligible(w)}
         require(births in (source.roots, unshared) and arms and used_deferred == deferred.keys(),
                 "Incomplete family context")
+    elif network == "akbari":
+        require(not births and arms and not deferred, "Akbari reports means without birth bounds")
     else:
         require(births == source.people.keys() and arms and used_deferred == deferred.keys(),
                 "Incomplete family context")
@@ -752,6 +755,11 @@ def release_readme(inventories, paths, files, *, compact):
         lines.append(f"- **Audited calendar overrides (`--dates`):** [context/merged/date_overrides.tsv]({DATE_OVERRIDES})")
     if HISTORICAL_PROFILES in files:
         lines.append(f"- **Unified historical profiles:** [context/merged/historical_profiles.tsv]({HISTORICAL_PROFILES})")
+    if "akbari.jsonl" in files:
+        lines.append("- [Akbari capture measurements](context/akbari/measurements.tsv)"
+                     " · [Identity exclusions](context/akbari/excluded.tsv)"
+                     " · [Within-cohort holds](context/akbari/identity.tsv)"
+                     " · [Imputed intervals and shorter comparisons](context/akbari_se/intervals.tsv)")
     lineage_links = []
     if combined.MAPPING in files:
         lineage_links.append(f"[combined]({combined.MAPPING})")
@@ -877,6 +885,8 @@ def assemble(files, *, legacy_index=False):
                     "original" in main["mediterranean"][1][0] or set(REGIONAL_ROLES.values()) & files.keys())
     regions = active_regions(main) if expanded else ()
     require(expanded or set(main) == {"pacific", "mediterranean", "jewish"}, "Review primary panel inventory")
+    if "akbari" in main:
+        files[HISTORICAL_PROFILES] = akbari.profiles(files, table, tsv)
     union_metadata.check(files, regions, table)
     reg_roles = {n: ALL_REGIONAL_ROLES[n] for n in regions}
     extended = "archive/lake-sevan-original.jsonl" in files

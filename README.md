@@ -1,15 +1,15 @@
 # Portable genetic networks
 
 Explore published DNA matches across archaeological sites and periods.
-The forty-five panels and fourteen `role: evidence` layers in this collection cover **14,475 historical people**.
-Researchers reported 7,769 chromosome intervals linking 3,948 pairs.
+The forty-six panels and sixteen `role: evidence` layers in this collection cover **23,846 historical people**.
+Researchers reported 8,379 chromosome intervals linking 4,003 pairs.
 For 3,448 of those pairs, you can also [search 42,285 candidate intervals](GUIDE.md#search-regional-candidate-intervals)
 from the screens that selected the reported windows. These candidates stay outside the graph.
 The family records identify 878 parent–child pairs, including 208 with
 unknown direction. A review of first-degree relationships also identified
 506 full-sibling pairs. Some relatives have no measured segment in the collection.
 
-[Browse the forty-five-panel release](releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2/README.md)
+[Browse the forty-six-panel release](releases/d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039/README.md)
 for its individual files, counts, and companion links. The primary
 panels span Upper Paleolithic through Early Modern Europe and the
 Mediterranean, medieval Jewish communities (Erfurt, Tàrrega, and
@@ -18,7 +18,7 @@ Near East and South Caucasus, Central Asia, Siberia, and the Eurasian
 Steppe (including the Pontic–Volga Steppe and BMAC/Oxus corridor),
 East, South, and Mainland Southeast Asia, North, East, and Sub-Saharan
 Africa, Oceania, Australia, and Island Southeast Asia, and the
-continental Americas. Fourteen same-map `role: evidence` layers bridge
+continental Americas. Sixteen same-map `role: evidence` layers bridge
 registered profiles across studies (enumerated with coordinate maps and
 overlaps in [PANELS.md](PANELS.md)). Alongside the graph, the release
 publishes `pair-support-v1` assessments (`context/merged/validation.jsonl`),
@@ -38,16 +38,19 @@ large files live separately. All searches below work without them.
 | Question | File in the release |
 |---|---|
 | Who shares a measured chromosome segment? | `merged.jsonl` |
-| Where else did the same screen find possible sharing? | [Regional candidate intervals](releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2/context/merged/regional_intervals.jsonl) |
-| Which parent–child and reviewed sibling relationships can I look up? | [Relationship table](releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2/context/merged/relationships.tsv) |
+| Where else did the same screen find possible sharing? | [Regional candidate intervals](releases/d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039/context/merged/regional_intervals.jsonl) |
+| Which parent–child and reviewed sibling relationships can I look up? | [Relationship table](releases/d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039/context/merged/relationships.tsv) |
 | What family relationships or unresolved leads were recorded? | `context/merged/pedigrees.jsonl`, `context/merged/validation.jsonl`, and `context/merged/date_overrides.tsv` |
-| Which Jewish comparisons passed the screen, including previous tests of missing pairs? | [Pair decisions](releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2/context/jewish/review/decisions.tsv), `context/merged/validation.jsonl` and [regional candidates](releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2/context/jewish/review/regional.tsv) |
+| Which Jewish comparisons passed the screen, including previous tests of missing pairs? | [Pair decisions](releases/d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039/context/jewish/review/decisions.tsv), `context/merged/validation.jsonl` and [regional candidates](releases/d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039/context/jewish/review/regional.tsv) |
 | Which Y or mitochondrial branches were reported or recovered? | `context/merged/lineages.jsonl`, `context/supplemental/*.tsv` and the source files they identify |
 | Which studies included a person, and where did the evidence come from? | `membership.tsv` and `manifest.tsv` |
 
 Each person has one record in the merged graph, even when several
 studies included them. Membership in two studies creates no genetic link.
 Each interval retains the source study's map and evidence reference.
+For the Akbari capture cohort, the published mean dates give no
+calendar bounds. Use the [panel catalog](PANELS.md) to check date
+coverage and identity holds before selecting people.
 A path through several people can involve different chromosome copies.
 
 ## Try a search
@@ -60,7 +63,7 @@ The example hides their recorded comparison so the other evidence
 can be examined on its own.
 
 ```sh
-export COLLECTION="$PWD/releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2"
+export COLLECTION="$PWD/releases/d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039"
 python3 -B catalog.py --verify "$COLLECTION"
 genetic-network-pedigrees "$COLLECTION/merged.jsonl" \
   --evidence "$COLLECTION/context/merged/pedigrees.jsonl" \

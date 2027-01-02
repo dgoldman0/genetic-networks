@@ -1,0 +1,5 @@
+span	markers	grid_start	grid_end	start	end	joint	cm	assigned	at_five	absent	read5_opposite
+before_gap	all	8729638	8729638	NA	NA	0	NA	0	0	0	0
+before_gap	tv	8729638	8729638	NA	NA	0	NA	0	0	0	0
+after_gap	all	9371116	11030465	9371116	11030465	726	1.0607	699	287	0	0
+after_gap	tv	9371116	11030465	9379592	11022799	180	1.0526	175	76	0	0

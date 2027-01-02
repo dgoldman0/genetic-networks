@@ -318,7 +318,16 @@ def check_family(name, files, bound, roster, table, measured):
 
     ids = {r["master_id"]:who for who,r in roster.items()}
     spec = PANELS[name]
-    if spec.screen == Screen.MEDITERRANEAN:
+    if spec.screen == Screen.CAPTURE:
+        def masters(key):
+            return tuple(sorted(roster[w]["master_id"] for w in key))
+        expected = {masters((r["a"], r["b"])): "lead" for r in rows("leads")}
+        expected.update({masters(k): "screen_segment" for k in measured})
+        for r in rows("identity"):
+            key = masters((r["a"], r["b"]))
+            require(key not in expected, "Akbari evidence on hold")
+            expected[key] = "hold"
+    elif spec.screen == Screen.MEDITERRANEAN:
         records = rows("controls")
         expected = {(r["a"],r["b"]):"unknown" for r in records}
         expected["QED-2","QED-7"] = "unknown"
@@ -451,7 +460,13 @@ def check_intervals(files, main, rosters, table):
             return table(files[base+stem+".tsv"])
         ids = {r["master_id"]:who for who,r in rosters[name].items()}
         expect = {}
-        if spec.screen == Screen.DULAN:
+        if spec.screen == Screen.CAPTURE:
+            for r in rows("measurements"):
+                if r["action"] == "panel":
+                    span = [int(r["chrom"]), int(r["start_bp"]), int(r["end_bp"]),
+                            r["start_cm"], r["end_cm"]]
+                    expect[r["ref"]] = (r["a"], r["b"], span)
+        elif spec.screen == Screen.DULAN:
             qual = {(r["a"], r["b"]) for r in rows("main_pairs")
                     if r["pair_role"] == "focal" and r["trigger"] == "1" and r["joint"] == "1"
                     and r["priority_votes"] != "NA" and int(r["priority_votes"]) >= 11}

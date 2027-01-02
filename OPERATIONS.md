@@ -23,13 +23,13 @@ Every release lives in an immutable folder under `releases/<SHA>/`, named by the
 | `alternatives/<name>.jsonl` | Standalone sensitivity or specialized panels kept outside the union (`jewish-exploratory.jsonl`, `levant_modern.jsonl`) |
 | `archive/<name>.jsonl` | Preserved earlier baselines and replays kept separate from primary panels |
 | `context/<panel>/pedigrees.jsonl` | Digest-bound birth bounds, recorded family arms, screened contacts, and holds for one panel (`context/jewish/exploratory.jsonl` for the exploratory Jewish panel) |
-| `context/merged/pedigrees.jsonl` | Combined family evidence, full `14,475`-person birth ranges, `670` directed parent–child arms, and holds rebound to `merged.jsonl` |
+| `context/merged/pedigrees.jsonl` | Combined family evidence, birth ranges for `14,475` people, `670` directed parent–child arms, and holds rebound to `merged.jsonl` |
 | `context/merged/relationships.tsv` | All parent–child pairs, reviewed full siblings and five other archive revisions, bound to the panel digest |
 | `context/study66_67_relationships/review.tsv` | Pair decisions with the original classification, marker count and any incompatible parent–child comparisons |
 | `context/merged/validation.jsonl` | Release-bound `pair-support-v1` pair assessments, Study 66 & Study 67 relationship/direction checks, and prior results for Discovery `--validation` |
 | `context/merged/regional_intervals.jsonl` | Candidate intervals behind selected 12 cM windows, with the original screen, window measurements and marker selection results |
 | `context/merged/date_overrides.tsv` | Twenty reviewed burial ranges bound to the graph for Discovery `--dates`. The Study 71 source table also includes one sensitivity test excluded from this file. |
-| `context/merged/historical_profiles.tsv` | Unified `14,475`-row historical, cultural, osteological, and site metadata table outside the measured graph |
+| `context/merged/historical_profiles.tsv` | Unified `23,846`-row historical, cultural, osteological, and site metadata table outside the measured graph |
 | `context/<panel>/lineages.jsonl` | Reported and BAM-recovered Y and mitochondrial observations for one panel (`context/jewish/exploratory_lineages.jsonl` for the exploratory Jewish panel) |
 | `context/merged/lineages.jsonl` | Standalone deduplicated lineage observations and holds for all historical people |
 | `context/merged/projection.jsonl` | Optional release-bound tree projection (`Yleaf YFull 14` and `PhyloTree RSRS 17.2`) built from `trees.tsv` and `y_crosswalk.tsv` |
@@ -50,6 +50,13 @@ Provenance stays separated by design. The network builder supplies measured inte
 [The panel registry](panel_registry.py) orders the regional panels by admission group. Each release includes complete groups in order. A panel’s specification selects the screening protocol, roster exceptions and external annotation sources used to verify its people, pedigrees, measured intervals and lineage observations. The Pacific panel also contributes regional lineages. The Jewish panel supplies the remaining observations in the combined file.
 
 [The union input table](union_pins.tsv) records the reviewed SHA-256 digests of `regional_annotations.tsv`, `trees.tsv`, `y_crosswalk.tsv` and `historical_profiles.tsv`. The `through` column names the last panel in the release’s regional inventory. For inventories with several versions, `when_present` names the file that identifies a later version. A dash selects the default version or marks an absent table in a digest column. [The verifier](union_metadata.py) requires one matching version and checks each profile’s identifier, master identifier, panel memberships and primary panel against the merged graph. The earliest family releases predate the annotation extract.
+
+[The Akbari adapter](akbari.py) verifies the original Study 71 table
+in `context/merged/study71_profiles.tsv` and adds the capture roster to
+produce the current historical profiles. It derives measured-link flags
+from all primary panels and evidence layers. The capture export supplies sex and
+mean dates but leaves birth ranges unknown. The verifier checks sex
+against the roster and rejects birth records for this panel.
 
 ## Compact screening tables
 
@@ -142,6 +149,17 @@ all `99` zero-null `>= 12 cM` 4-way tracts across `13` promoted pairs (`71-scree
 arms under review, and logging `16` explicit Paleolithic and cross-panel seam
 comparisons outside `pedigrees.jsonl` as `prior` records.
 
+For the Akbari capture panel, `measurements.tsv` identifies each original
+tract and pair test by line number including the header. The adapter
+rechecks four-way intervals of at least 12 cM, the local comparisons on
+all markers and transversions, and the chromosome omission results.
+For imputed intervals it verifies the shared map positions and the
+read comparisons in the corresponding study table. Both protocols
+receive V1 for a successful replay of the same observations. Shorter
+intervals and comparisons across incompatible maps remain in the
+review tables. A test without a pair in the graph can appear as a
+`prior` record.
+
 ### Jewish study results
 
 The [Jewish review adapter](jewish_review.py) reads the 25 tables in `context/jewish/review/`. It also accepts the earlier 20-table review and releases predating the review. The window index covers 33 earlier marker tests on missing pairs. One chromosome 7 test already has an Erfurt recheck, leaving 32 additional prior results. A sparse window had too few markers for a decision. Study 21 copy assignments and their controls remain context for specific groups and intervals. The adapter recomputes both reserved-marker decisions from counts, matches every accepted reference and span to its merged map, and checks the study decision for each pair. The primary test requires at least 30 sites inside and 300 outside, including six and 60 transversions respectively. Inside mismatch rates must fall below 90% of the outside rate overall and below the outside rate on transversions. Both partitions must pass. Later density and region checks have interval scope. Repeated fits on the same reads provide no independent replication.
@@ -150,7 +168,7 @@ The validation file includes previous tests only for missing pairs whose exact a
 
 ### Reviewing family relationships together
 
-[The family review](family_review.py) verifies the original nine-entry `study66_67_relationships/inputs.tsv` ledger by digest. Eight score and evidence files travel with the release and reproduce the Study 66 and 67 decisions offline. The ninth entry identifies the 13,955-person profile table used by Study 66. A refresh or `--check` verifies that table at the recorded source revision. Offline verification checks its original digest in the ledger. The live union has 14,475 profiles and its own reviewed digest.
+[The family review](family_review.py) verifies the original nine-entry `study66_67_relationships/inputs.tsv` ledger by digest. Eight score and evidence files travel with the release and reproduce the Study 66 and 67 decisions offline. The ninth entry identifies the 13,955-person profile table used by Study 66. A refresh or `--check` verifies that table at the recorded source revision. Offline verification checks its original digest in the ledger. The live union has 23,846 profiles and its own reviewed digest.
 
 The family review layer adds no intervals. Only this reviewed layer can replace an equally ranked `recorded` description. The original descriptions and failed checks remain in the source files and validation record. Identity holds, previously identified parents and the direction of every existing parent–child record remain protected.
 
@@ -252,7 +270,7 @@ this companion. Older releases lack all three and replay unchanged.
 
 When a shared person's observation appears in both the Jewish and regional exports, [combined_lineages.py](combined_lineages.py) verifies exact agreement across exports and emits the deduplicated observation once in standalone `context/merged/lineages.jsonl` (requiring zero `--source` arguments in Discovery). Modern participants have no lineage records here.
 
-To enter automatic grouping in Discovery, an observation must carry a reported label, a passing archive assessment (`Pass`, or curated inclusion on Poseidon panels), and zero archive warnings. The registry flags and withholds observations from automatic grouping when any of these conditions hold (even if a warning concerns a different measurement):
+To enter automatic grouping in Discovery, an observation must carry a reported label, a passing archive assessment (`Pass`, or reviewed inclusion on Poseidon and Akbari capture panels), and zero archive warnings. The registry flags and withholds observations from automatic grouping when any of these conditions hold (even if a warning concerns a different measurement):
 
 - Non-passing assessments (`MERGE_PASS`, `PROVISIONAL_PASS`, `Questionable`) or any archive warning.
 - Manual Y annotations unless cleared by a SHA-256-pinned clerical library-token exemption in `regional_lineages.py`.
@@ -274,6 +292,11 @@ supporting_ref  conflicting_ref  missing_ref  callable_ref  qc_tier
 - `supported` (high QC) and `reported` (moderate QC) calls enter unflagged automatic searches.
 - `uncertain` (low QC) calls remain flagged and excluded from automatic grouping.
 - In Discovery, unflagged blank archive placeholders (`branch=null, support="uncertain", flags=[]`) coexist transparently with recovered marker calls, and multi-origin projections declare explicit `origins` on `project` rows.
+
+For the capture cohort, the verifier checks concordant mitochondrial
+labels against both the library and read sources. Disagreements remain
+flagged. Two raw labels on different named tree versions cannot establish
+a match by spelling alone.
 
 ### Tree projection and audited Y crosswalk
 

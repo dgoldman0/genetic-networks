@@ -101,11 +101,12 @@ class CompactContext(unittest.TestCase):
 
     def test_inventory_and_context_policy(self):
         primary = {r["name"] for r in self.manifest if r["role"] == "main"}
-        self.assertEqual(primary, {"pacific", "jewish", *panel_registry.PANELS})
+        original = [name for name in panel_registry.PANELS if name != "akbari"]
+        self.assertEqual(primary, {"pacific", "jewish", *original})
         names = panel_registry.active_regions(primary)
         self.assertEqual(names, panel_registry.active_regions(AFTER))
         self.assertEqual(names, panel_registry.active_regions(checksums(AFTER)))
-        self.assertEqual(list(names), list(panel_registry.PANELS))
+        self.assertEqual(list(names), original)
         for missing in ("lake_sevan", "roman_italy", "europe_paleo_meso"):
             with self.subTest(missing=missing), self.assertRaisesRegex(ValueError, "Incomplete regional"):
                 panel_registry.active_regions(primary - {missing})

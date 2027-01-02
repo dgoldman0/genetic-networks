@@ -183,6 +183,11 @@ def external_observations(person, row, spec: ExternalSource):
 
 def validate(name, roster, members, archive, records, non_aadr_people=()):
     births = {r["person"]: r["sex"] for r in records if r["kind"] == "birth"}
+    if name == "akbari":
+        require(not births and set(non_aadr_people) == members.keys() and
+                all(r["sex"] in {"M", "F", "U"} and not r["early"] and not r["late"]
+                    for r in roster.values()), "Akbari roster or calendar bounds")
+        return
     require(births.keys() == members.keys(), name + " lineage birth records")
     for person, profile in members.items():
         source = roster[person]
@@ -268,6 +273,8 @@ def build(files, main, rosters, merged, table, tsv, *, standalone=False, extra_h
         records = [decode(line) for line in files[f"context/{name}/pedigrees.jsonl"].decode().splitlines()]
         validate(name, rosters[name], people, archive, records, non_aadr)
         births = {r["person"]: r["sex"] for r in records if r["kind"] == "birth"}
+        if name == "akbari":
+            births = {w: r["sex"] for w, r in rosters[name].items()}
         calls = [
             r for who in sorted(people)
             for r in (

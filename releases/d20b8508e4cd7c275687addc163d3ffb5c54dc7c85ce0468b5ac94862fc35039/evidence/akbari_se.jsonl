@@ -1,0 +1,19 @@
+{"build":"GRCh37","inputs":"e13ce169da667d0fca37bc4161ce34d0c85e729a87b0c571ba16aa1aff524fbe","kind":"evidence_layer","map_id":"grch37_jewish_imputed","measurements":"e8d9efae421192d508a447b052edbbb523677d933a3ea52762f426793452a8d2","min_cm":"4","name":"Akbari southeastern cohort and medieval comparisons","schema":1}
+{"a":"akbari4:I15861.AG.TW","b":"akbari4:I22433.AG","kind":"link","ref":"intervals.tsv/2","span":[9,129481232,137647314,"138.797605","156.925595"]}
+{"a":"akbari4:I15867.AG.TW","b":"akbari4:I22433.AG","kind":"link","ref":"intervals.tsv/3","span":[12,53515032,68364283,"67.847103","82.734197"]}
+{"a":"akbari4:I15867.AG.TW","b":"akbari4:I22433.AG","kind":"link","ref":"intervals.tsv/4","span":[14,77637752,91061309,"73.548400","88.055402"]}
+{"a":"akbari4:I15867.AG.TW","b":"akbari4:I22433.AG","kind":"link","ref":"intervals.tsv/5","span":[7,153622306,159119486,"173.238599","187.152600"]}
+{"a":"akbari4:I37241.TW","b":"akbari4:I37242.TW","kind":"link","ref":"intervals.tsv/17","span":[15,48210354,71148408,"60.620499","88.443899"]}
+{"a":"akbari4:I22428.AG.TW","b":"akbari4:I6858.AG","kind":"link","ref":"intervals.tsv/18","span":[16,72007399,84304309,"88.683599","115.788901"]}
+{"a":"akbari4:I37241.TW","b":"akbari4:I37242.TW","kind":"link","ref":"intervals.tsv/19","span":[2,54572152,80088493,"82.998198","109.098804"]}
+{"a":"akbari4:I37241.TW","b":"akbari4:I37242.TW","kind":"link","ref":"intervals.tsv/20","span":[7,618938,9785253,"1.089100","19.511500"]}
+{"a":"akbari4:I37241.TW","b":"akbari4:I37242.TW","kind":"link","ref":"intervals.tsv/21","span":[9,85960840,101104363,"85.626203","102.474403"]}
+{"a":"akbari4:I37241.TW","b":"akbari4:I37242.TW","kind":"link","ref":"intervals.tsv/22","span":[6,107465718,127878338,"113.030601","129.350400"]}
+{"a":"I13864.AG","b":"akbari4:I34375.TW","kind":"link","ref":"intervals.tsv/23","span":[1,22891409,34530895,"47.138801","60.127997"]}
+{"a":"I14897.AG.TW","b":"akbari4:I34375.TW","kind":"link","ref":"intervals.tsv/24","span":[16,54532641,62674058,"69.622302","82.049501"]}
+{"a":"akbari4:I15861.AG.TW","b":"akbari4:I22433.AG","copy":"unknown","detection":null,"evidence":"screen_segment","kind":"arm","markers":793,"parent":"unknown","source":"intervals.tsv/2"}
+{"a":"akbari4:I15867.AG.TW","b":"akbari4:I22433.AG","copy":"unknown","detection":null,"evidence":"screen_segment","kind":"arm","markers":994,"parent":"unknown","source":"intervals.tsv/3"}
+{"a":"akbari4:I37241.TW","b":"akbari4:I37242.TW","copy":"unknown","detection":null,"evidence":"screen_segment","kind":"arm","markers":10068,"parent":"unknown","source":"intervals.tsv/17"}
+{"a":"akbari4:I22428.AG.TW","b":"akbari4:I6858.AG","copy":"unknown","detection":null,"evidence":"screen_segment","kind":"arm","markers":4456,"parent":"unknown","source":"intervals.tsv/18"}
+{"a":"I13864.AG","b":"akbari4:I34375.TW","copy":"unknown","detection":null,"evidence":"screen_segment","kind":"arm","markers":2682,"parent":"unknown","source":"intervals.tsv/23"}
+{"a":"I14897.AG.TW","b":"akbari4:I34375.TW","copy":"unknown","detection":null,"evidence":"screen_segment","kind":"arm","markers":1662,"parent":"unknown","source":"intervals.tsv/24"}

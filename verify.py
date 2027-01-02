@@ -3,8 +3,12 @@ import argparse
 from collections import Counter, defaultdict
 import json
 import multiprocessing
+
 from pathlib import Path
 import sys
+
+import akbari
+from lineage_sources import AKBARI_SUPPLEMENT
 
 import combined_lineages as full
 import regional_lineages as lineages
@@ -198,17 +202,26 @@ def check_lineages(folder, merged, annotation, exhaustive, workers=1):
 _REPLAY_CTX = None
 
 
+def expected_replicate_pair(a, b):
+    """Accept the reviewed capture library plus the separately reported read call."""
+    if a["method"] == "markers":
+        a, b = b, a
+    if (a["method"], b["method"]) != ("archive", "markers"):
+        return False
+    if (a["branch"] is None and a["support"] == "uncertain") or a["flags"]:
+        return True
+    return (a["person"] == b["person"] and a["system"] == b["system"] == "mt"
+            and a["source_sha256"] == AKBARI_SUPPLEMENT
+            and b["source_sha256"] == akbari.PINS["context/supplemental/prjeb106907.tsv"]
+            and (a["branch"] == b["branch"] or bool(b["flags"])))
+
+
 def _replay_chunk(chunk):
     from genetic_network.lineages.evidence import SYSTEMS
     from genetic_network.lineages.search import comparisons, grouped, scope
 
-    merged, evidence, layer, blocked, holds, by_person, by_label, owners, exhaustive = _REPLAY_CTX
+    merged, evidence, layer, blocked, trees, by_person, by_label, owners, exhaustive = _REPLAY_CTX
     expected = evidence.observations
-
-    def expected_replicate_pair(left, right):
-        a, b = expected[left], expected[right]
-        return any(x["method"] == "archive" and ((x["branch"] is None and x["support"] == "uncertain") or bool(x["flags"]))
-                   and y["method"] == "markers" for x, y in ((a, b), (b, a)))
 
     pairs = Counter()
     for person in chunk:
@@ -220,10 +233,11 @@ def _replay_chunk(chunk):
             for label in by_person[person]
             for other, sys_name in by_label[label]
             if other != person and tuple(sorted((person, other))) not in blocked
+            and len(trees[person, sys_name] | trees[other, sys_name]) <= 1
         }
         actual = {(r["b"], r["system"]) for r in res if r["finding"] == "label_only"}
         grouped_set = {(other, r["system"]) for r in grps for other in json.loads(r["members"])}
-        bad_reps = [r for r in reps if not expected_replicate_pair(r["left"], r["right"])]
+        bad_reps = [r for r in reps if not expected_replicate_pair(expected[r["left"]], expected[r["right"]])]
         require(grouped_set == actual == matches and not bad_reps,
                 "Changed lineage search for " + person)
         if exhaustive and owners:
@@ -254,19 +268,26 @@ def replay_labels(name, merged, mappings, sources, families, evidence, examples,
         h_res, _, _ = comparisons(evidence, h_people, h_pairs, SYSTEMS, False, empty_layer)
         require(b not in {r["b"] for r in h_res}, "Held comparison returned")
 
-    def expected_replicate_pair(left, right):
-        a, b = expected[left], expected[right]
-        return any(x["method"] == "archive" and ((x["branch"] is None and x["support"] == "uncertain") or bool(x["flags"]))
-                   and y["method"] == "markers" for x, y in ((a, b), (b, a)))
+    # Two clean concordant calls have the same effect as one for label searches.
+    def needs_review(x, y):
+        if blank_archive(x) != blank_archive(y):
+            return False
+        return not (x["branch"] and x["branch"] == y["branch"] and
+                    all(not r["flags"] and r["support"] != "uncertain" for r in (x, y)))
 
     reviewed = {(who, sys_name) for (who, sys_name), keys in evidence.calls.items()
-                if len(keys) > 1 and any(blank_archive(expected[x]) == blank_archive(expected[y])
+                if len(keys) > 1 and any(needs_review(expected[x], expected[y])
                                          for i, x in enumerate(keys) for y in keys[i + 1:])}
     by_person = defaultdict(set)
     by_label = defaultdict(set)
+    # Raw labels on two named, different tree versions are incomparable.
+    # The separate projected search uses the reviewed crosswalk where available.
+    trees = defaultdict(set)
     for r in expected.values():
         if r["branch"] and not r["flags"] and (r["person"], r["system"]) not in reviewed:
             label = (r["system"], r["branch"])
+            if r["tree"]:
+                trees[r["person"], r["system"]].add((r["tree"], r["version"]))
             by_person[r["person"]].add(label)
             by_label[label].add((r["person"], r["system"]))
 
@@ -279,18 +300,18 @@ def replay_labels(name, merged, mappings, sources, families, evidence, examples,
         full_res = report(merged, mappings, sources=sources, start=probe, records=families)
         p_actual = {(r["b"], r["system"]) for r in full_res["comparisons"][0] if r["finding"] == "label_only"}
         p_grouped = {(o, r["system"]) for r in full_res["groups"][0] for o in json.loads(r["members"])}
-        p_bad = [r for r in full_res["replicates"][0] if not expected_replicate_pair(r["left"], r["right"])]
+        p_bad = [r for r in full_res["replicates"][0] if not expected_replicate_pair(expected[r["left"]], expected[r["right"]])]
         scoped, scoped_pairs = scope(merged, evidence, SYSTEMS, probe, None, False, blocked)
         f_res, _, f_reps = comparisons(evidence, scoped, scoped_pairs, SYSTEMS, False, layer)
         f_grps = list(grouped(evidence, f_res))
         f_actual = {(r["b"], r["system"]) for r in f_res if r["finding"] == "label_only"}
         f_grouped = {(o, r["system"]) for r in f_grps for o in json.loads(r["members"])}
-        f_bad = [r for r in f_reps if not expected_replicate_pair(r["left"], r["right"])]
+        f_bad = [r for r in f_reps if not expected_replicate_pair(expected[r["left"]], expected[r["right"]])]
         require(p_actual == f_actual and p_grouped == f_grouped and p_bad == f_bad,
                 "Fast replay diverged from report() for " + probe)
 
     global _REPLAY_CTX
-    _REPLAY_CTX = (merged, evidence, layer, blocked, holds, by_person, by_label, owners, exhaustive)
+    _REPLAY_CTX = (merged, evidence, layer, blocked, trees, by_person, by_label, owners, exhaustive)
     pairs = Counter()
     try:
         use_workers = min(max(int(workers), 1), len(targets))

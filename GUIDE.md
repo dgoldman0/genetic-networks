@@ -22,7 +22,7 @@ Keep three interpretive rules in mind before running any search:
 Every release sits in an immutable directory under `releases/<SHA>/`. Set `COLLECTION` once per analysis and verify the snapshot offline before querying it:
 
 ```sh
-export COLLECTION="$PWD/releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2"
+export COLLECTION="$PWD/releases/d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039"
 python3 -B catalog.py --verify "$COLLECTION"
 ```
 
@@ -30,11 +30,20 @@ In a locally refreshed checkout, `COLLECTION="$(readlink -f current)"` resolves 
 
 ## 2. Choose a panel
 
-- **Use `merged.jsonl`** for cross-study exploration, intermediary searches, and whole-collection lineage lookups (`14,475` historical people across `45` primary panels and `14` same-map `role: evidence` layers). Pending proposals are stripped so the union stays read-only.
+- **Use `merged.jsonl`** for cross-study exploration, intermediary searches, and whole-collection lineage lookups (`23,846` historical people across `46` primary panels and `16` same-map `role: evidence` layers). Pending proposals are stripped so the union stays read-only.
 - **Use a single `<panel>.jsonl`** when working inside one study's original register or inspecting pending measurement proposals.
 - **Use `alternatives/`** for sensitivity or specialized panels outside the union (the `8 cM` Jewish exploratory panel and the post-0 CE Levant/Arabia/Nubia modern-entry panel). Keep `archive/` baselines separate to avoid duplicating profiles.
 
-Browse [PANELS.md](PANELS.md) or the [release index](releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2/README.md) to pick a specific panel.
+Browse [PANELS.md](PANELS.md) or the [release index](releases/d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039/README.md) to pick a specific panel.
+
+For an Akbari sample, look up `source_genetic_id` in
+[`people.tsv`](releases/d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039/context/akbari/people.tsv)
+and use the full `genetic_id`, including the `akbari4:` prefix, in searches.
+The [capture measurements](releases/d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039/context/akbari/measurements.tsv)
+and [imputed intervals](releases/d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039/context/akbari_se/intervals.tsv)
+use different genetic maps. Check the action or role before treating
+a row as a link. The published mean dates support a rough ordering.
+Searches that require calendar bounds omit this cohort.
 
 ### Search regional candidate intervals
 
@@ -82,7 +91,7 @@ Open `candidates.tsv` in each output folder. In the Erfurt run, `I14850.AG` rank
 
 ### Check the relationship between two people
 
-Find either ID in [relationships.tsv](releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved; each `full_sibling` row names a pair that passed family review, and earlier contacts, screens, and holds remain in `pedigrees.jsonl`. When comparing two releases, match unordered pairs first before comparing relationship labels and directions so newly oriented parent–child edges stay distinct from newly observed pairs.
+Find either ID in [relationships.tsv](releases/d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039/context/merged/relationships.tsv). A parent–child row with `parent=unknown` establishes the relationship while leaving the generations unresolved; each `full_sibling` row names a pair that passed family review, and earlier contacts, screens, and holds remain in `pedigrees.jsonl`. When comparing two releases, match unordered pairs first before comparing relationship labels and directions so newly oriented parent–child edges stay distinct from newly observed pairs.
 
 To test which dated pedigree models also give each accepted full-sibling pair two shared parents, pass three IDs in order `A B C` to the read-only [trio check](verify_trio.py) from the registry checkout with Discovery installed or available in the neighboring checkout:
 
@@ -140,6 +149,8 @@ and apply the [identity screen](https://github.com/dgoldman0/genetic-network-dis
 and the study's eligibility rules. Keep held comparisons out of the test.
 
 Set `STORE` to the [verified descriptive catalog](https://github.com/dgoldman0/genetic-pattern-atlas/blob/main/GUIDE.md#2-verify-a-store-before-reading-it).
+For this example, select the collection recorded in that store before
+looking up the assay. An earlier store can still use its original release.
 Match the first two digests below to `metadata.source_collection` and
 `metadata.source_release` in the store manifest. Record the third
 digest to identify the store. Stop if either input differs. Use the
@@ -160,7 +171,7 @@ pattern-atlas inspect "$STORE" --vertex "${CORE:?no supported core at locus}"
 Check the core's source maps and exploratory status. Compare genetic
 distances only on the same map. Across maps, align the physical interval
 on a common build and check marker order and alleles on both grids.
-Use the [verified genotype bundle](GENOTYPES.md#complete-45-panel-bundle-including-tàrrega)
+Use the [verified genotype bundle](GENOTYPES.md#use-a-verified-copy)
 that matches the store's merge manifest. Retain the source study's
 own read and phase evidence.
 
@@ -207,6 +218,6 @@ Two built-in safeguards apply automatically. First, Discovery excludes calls fla
 
 ## Where to go next
 
-- **[PANELS.md](PANELS.md)** — browse the 45 primary panels, 14 evidence layers, cross-panel overlaps, regional coordinate conventions, upstream lineage archives, and sample-level exclusions.
+- **[PANELS.md](PANELS.md)** — browse the 46 primary panels, 16 evidence layers, cross-panel overlaps, regional coordinate conventions, upstream lineage archives, and sample-level exclusions.
 - **[OPERATIONS.md](OPERATIONS.md)** — full release directory layout, 21-column supplemental BAM lineage schema, exact archive-flagging rules, and how to refresh, verify, or replay a collection.
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — public-data policy, merge invariants, and PR checks for adding or updating panels.

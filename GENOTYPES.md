@@ -22,7 +22,7 @@ portable release. To check a separately stored copy, add `--bundle DIR`.
 
 ```sh
 set -eu
-COLLECTION=5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2
+COLLECTION=d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039
 RELEASE="$REGISTRY/releases/$COLLECTION"
 PANEL=$(python3 -B "$REGISTRY/genotype_bundle.py" "$RELEASE")
 ```
@@ -36,9 +36,46 @@ collection, missing file or changed digest stops the command. Supply
 `catalog.py --verify` for the registry's independent reconstruction
 of the portable release.
 
+## Complete 46-panel bundle
+
+The [46-panel collection](releases/d20b8508e4cd7c275687addc163d3ffb5c54dc7c85ce0468b5ac94862fc35039/README.md)
+covers all 23,846 historical profiles. Its default bundle
+`5f8bfa548075b5e17a92cc4aafa375a34389f81cca8d86093fbe05bff6039e3f`
+occupies 7,501,494,337 bytes. The first 14,478 assay rows preserve the
+complete 45-panel merge, including Tàrrega. The next 9,371 contain observed
+Akbari capture calls in source order. The two panels share 711,580
+autosomal positions on the 1,243,531-marker grid. Other positions in the
+capture rows are missing. The imputed intervals in the graph do not
+supply genotypes to this matrix.
+
+Discovery’s `Registry.screen` excludes three retired assays and 89 people
+on identity hold, leaving 23,757 people before study filters. Of the
+9,426 Akbari assays, 55 possible repeats were omitted before merging and
+13 of the included profiles remain on hold. The published means supply
+no calendar bounds.
+
+To rebuild this bundle, set `AKBARI` to the [capture study](https://github.com/dgoldman0/adna-cross-site-kinship/tree/a1da273c31ab989327a084131491d0260f97f793/akbari_1240k),
+`CAPTURE` to its original packed panel, `DISCOVERY` to the [tested toolkit](https://github.com/dgoldman0/genetic-network-discovery/tree/c8ce6a219d297095e39413d5c6535008dccb0912)
+and `OUT` to a fresh directory. Use the verified 46-panel release above
+for `RELEASE`. Two builds with Python 3.13 and NumPy 2.5.5 reproduced all
+four files byte for byte.
+
+```sh
+BASE_RELEASE="$REGISTRY/releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2"
+BASE=$(python3 -B "$REGISTRY/genotype_bundle.py" "$BASE_RELEASE" \
+  --bundle-id 8baa81f0ea69c0d42334b4ea3313f770f698499d59fae51043329f8eec9d2c33)
+mkdir "$OUT"
+python3 -B "$AKBARI/network/subset.py" "$CAPTURE" "$OUT/capture_9371"
+python3 -B "$DISCOVERY/tools/merge_panels.py" \
+  --bundle "$BASE" --bundle "$OUT/capture_9371" \
+  --labels complete_45panel,akbari --out "$OUT/merged"
+python3 -B "$AKBARI/network/subset.py" "$CAPTURE" "$OUT/merged" --verify-against "$BASE"
+python3 -B "$REGISTRY/genotype_bundle.py" "$RELEASE" --bundle "$OUT/merged"
+```
+
 ## Coverage of the first registered bundle
 
-The [45-panel collection](releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2/README.md)
+The earlier 45-panel collection
 contains 14,475 historical people. Its companion is the exact merge used
 by [Study 71](https://github.com/dgoldman0/adna-cross-site-kinship/tree/857cd8d07099dda0e2ae6b02161d1cec5148c429/71_west_eurasian_ancient_roots).
 It occupies 4,582,375,967 bytes across four files.
@@ -65,6 +102,7 @@ phase assumptions when selecting markers on the common grid.
 A companion bundle registered under the same collection digest (`--bundle-id 8baa81f0ea69c0d42334b4ea3313f770f698499d59fae51043329f8eec9d2c33`, `4,584,555,478` bytes across four files) appends the seven registered public `ENA:PRJEB107193` Tàrrega profiles (`ROQ12`, `ROQ13`, `ROQ2`, `ROQ3`, `ROQ4`, `ROQ5`, `ROQ7`) after Study 71's exact 14,471 rows, covering all `14,475 / 14,475` canonical registry profiles (`0` uncovered; `14,478` matrix rows total, with the first 14,471 rows bit-identical to `c8691e68...`). Study 71's original `c8691e68...` bundle remains the `default` pin when `--bundle-id` is omitted so historical replays stay unchanged.
 
 ```sh
+RELEASE="$REGISTRY/releases/5d425938e5e2fcfd1a4af90c77b7a8faa437fa19b6bc5e8adb6f177e433e0fd2"
 PANEL=$(python3 -B "$REGISTRY/genotype_bundle.py" "$RELEASE" \
   --bundle-id 8baa81f0ea69c0d42334b4ea3313f770f698499d59fae51043329f8eec9d2c33)
 ```
@@ -80,7 +118,8 @@ manifest digest and keep it read-only. Preserve existing copies until the new on
 has passed verification. Keep raw reads, study-specific panels and
 analysis caches in their source projects.
 
-If both copies are lost, use the three public source bundles below in
+To rebuild the original Study 71 bundle, use the 45-panel release above
+for `RELEASE` and the three public source bundles below in
 order. Keep these directory names because the merge record includes them. Study 66 supplied the first
 bundle and Study 71 supplied the last two. Each input directory contains
 `panel.tsv`, `markers.snp` and `panel.npz`.

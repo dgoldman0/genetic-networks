@@ -184,3 +184,18 @@ PRJEB43107_SOURCE = ExternalSource(
     version="12.03",
     female_y_codes=DEFAULT_FEMALE_Y_MISSING,
 )
+
+
+AKBARI_SUPPLEMENT = "0f1ffa445752d37c2df5a2686b972a9d6092c6b8e1e3767c7132702819a1a0c1"
+AKBARI_SOURCE = ExternalSource(
+    dataset="DVN/7RVV9N", label="Akbari",
+    source="Akbari et al. 2026 doi:10.1038/s41586-026-10358-1 MOESM3",
+    source_sha256=AKBARI_SUPPLEMENT,
+    required_inputs=(
+        ("supplement", "doi:10.1038/s41586-026-10358-1 MOESM3", AKBARI_SUPPLEMENT),
+        ("TGENO.geno", "doi:10.7910/DVN/7RVV9N v4.0 file 13596747",
+         "d550e26d29b0dc5bcad7241d5bf9e6c6bfd46f7a987c2ed75b2ab7651d9ace13"),
+    ),
+    valid_assessments=("Capture",), mt_resolution="Concordant published library label",
+    y_resolution="No published Y assignment in this extract",
+)

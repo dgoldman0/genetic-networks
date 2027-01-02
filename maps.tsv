@@ -58,3 +58,6 @@ study67_unannotated_pedigrees	grch37_1240k_std	study67_unannotated_pedigrees_evi
 study66_67_relationships	grch37_1240k_std	family_review	Studies 66 and 67 reviewed relationships on existing profiles, no coordinate links
 west_eurasian_roots_evidence	grch37_1240k_std	west_eurasian_roots_evidence	Study 71 45-panel Stage-2 local-peer 4-way zero-null rescues, Deriivka cross-panel reunion, Kongemose-Tudse Hage cross-site bridge, and Ranis IUP nuclear pedigree on GRCh37 1240K/2M map
 carpathian_calendar	grch37_1240k_std	adaptive_kinship_12cm	Study 37 replay on the original GRCh37 AADR map
+akbari	grch37_1240k_std	adaptive_kinship_12cm	Observed Akbari capture intervals with transversion and local peer checks
+akbari_links	grch37_1240k_std	adaptive_kinship_12cm	Observed comparisons with existing profiles on the same map
+akbari_se	grch37_jewish_imputed	glimpse_ancibd	Imputed intervals with read checks and concordant map positions
